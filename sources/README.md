@@ -5,9 +5,17 @@
 ## 目录
 
 - `swust-innovation/`：从默认应用撤出的创新实践班/特色培养独立 Flutter 包，可独立运行 `flutter test`（依赖自行解析）。
-- `swust-legacy/`：2026-12-22 前期从主应用 `lib/` 与 `test/` 物理撤出的页面、插件与测试源码（成绩、考试、综合页、培养方案、学分、AI 工具设置等）。它们仍引用旧宿主的相对路径，属于**待解耦迁移源码**，目前不随应用默认构建，也不作为可安装 `.gnplugin` 发布；后续按模块迁到独立包或声明式流程。
+- `swust-school/`：学校档案、学校抽象层、常用入口、电话班车、通识学分要求。
+- `swust-calendar/`：校历、节假日、讲次分带、作息来源数据与校历抓取器。
+- `swust-auth/`：统一身份认证、CAS 手机号/RSA 登录、随机浏览器标识（UA）实现。
+- `swust-jwglxt/`：正方新教务抓取/解析、培养方案 PDF 链接与解析、学位课/培养方案模型。
+- `swust-aexp/`：实验教务课表抓取与解析。
+- `swust-matrix/`：旧教务矩阵抓取与通用表格解析器。
+- `swust-sync/`：校本统一认证会话驱动的多教务系统同步引擎与文档检查点实现源码。
+- `swust-legacy/`：2026-12-22 从主应用 `lib/` 与 `test/` 撤出的页面、贡献壳、旧测试，以及 `sync_changes_sheet.dart`、`captcha_dialog.dart` 等依赖旧宿主的界面。
 
-## 与可安装制品的关系
+## 说明
 
-- `plugins/<id>/<version>/` 只存放已经构建、签名并写入 `catalog.json` 的不可变声明式插件制品；当前可用的是 `cn.swust.campus-index@0.1.0`。
-- `sources/` 中的代码不会被主应用默认编译或执行。宿主运行时只安装验签通过的 `.gnplugin`；源码迁移不等于已可一键安装，迁移状态以 `MIGRATION.md` 为准。
+- `plugins/<id>/<version>/` 仅存放已构建、签名并写入 `catalog.json` 的不可变声明式插件制品；当前可用的是 `cn.swust.campus-index@0.1.0`。
+- `sources/` 中的代码不会被主应用默认编译或执行。除 `swust-innovation` 外，其余模块仍引用旧主干的相对路径或类型，属于**待解耦迁移源码**，不是可安装 `.gnplugin`。后续需按新宿主 SDK 改写成独立包或声明式流程后再签名发布。
+- 主应用已移除对上述模块的编译依赖；默认核心只保留通用数据模型/契约与旧保险库字段兼容（`pdfPlan` 以原始 JSON 保留）。

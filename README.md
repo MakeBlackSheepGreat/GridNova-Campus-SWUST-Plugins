@@ -21,7 +21,12 @@
 |---|---|---|
 | [sources/swust-innovation](sources/swust-innovation/) | 创新实践班/特色培养独立 Flutter 包 | 已从默认应用撤出，尚未构建为 `.gnplugin` |
 | [sources/swust-school](sources/swust-school/) | 西南科技大学学校档案、常用入口、电话班车、通识学分要求等 | 2026-12-22 已从主应用迁出，过渡归档待接入新 SDK |
-| [sources/swust-calendar](sources/swust-calendar/) | SWUST 校历、节假日、讲次分带与默认作息数据来源 | 2026-12-22 已从主应用核心迁出，待接入新 SDK |
+| [sources/swust-calendar](sources/swust-calendar/) | SWUST 校历、节假日、讲次分带、作息数据与校历抓取器 | 2026-12-22 已从主应用核心迁出，待接入新 SDK |
+| [sources/swust-auth](sources/swust-auth/) | 统一身份认证、RSA/UA 实现 | 2026-12-22 已从主应用迁出，过渡归档 |
+| [sources/swust-jwglxt](sources/swust-jwglxt/) | 新教务抓取、培养方案 PDF、学位课/学分模型 | 2026-12-22 已从主应用迁出，过渡归档 |
+| [sources/swust-aexp](sources/swust-aexp/) | 实验教务抓取 | 2026-12-22 已从主应用迁出，过渡归档 |
+| [sources/swust-matrix](sources/swust-matrix/) | 旧教务抓取与通用表格解析 | 2026-12-22 已从主应用迁出，过渡归档 |
+| [sources/swust-sync](sources/swust-sync/) | 校本多教务系统同步引擎 | 2026-12-22 已从主应用迁出，过渡归档 |
 | [sources/swust-legacy](sources/swust-legacy/) | 撤出的成绩、考试、综合页、培养方案、学分、AI 工具设置，以及数据源管理、校历、学分/绩点等孤儿页面 | 过渡归档，仍引用旧宿主内部接口，待解耦 |
 
 主干中仍残留的校历作息、统一认证、教务抓取与校本默认分支正在按 [MIGRATION.md](MIGRATION.md) 逐模块迁入 `sources/`，不会伪造为已可安装插件。
