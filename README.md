@@ -1,18 +1,28 @@
 # 西南科技大学校本插件市场
 
-本仓库保存 GridNova Campus 中与西南科技大学相关的校本插件、签名安装包、功能说明与隐私/权限声明。
+本仓库是 GridNova Campus 全部西南科技大学校本插件的**唯一集中仓库**：保存插件源码、签名安装包、功能说明与隐私/权限声明。
 
 - GitHub：https://github.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins
 - AtomGit：https://atomgit.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins
 - 应用清单入口：[catalog.json](catalog.json)
+- 统一源码区：[sources/](sources/README.md)
 - 发布规范：[SPEC.md](SPEC.md)
 - 迁移清单：[MIGRATION.md](MIGRATION.md)
 
-## 当前插件
+## 可安装插件
 
 | 名称 | 类型 / 所属 | 版本 | 安装包大小 | 权限 | 状态 |
 |---|---|---|---:|---|---|
-| 西南科技大学校园入口索引 | 页面 / 校园 | 0.1.0 | 1,775 字节 | 无网络、无存储、无账号 | 已签名，待应用商店 UI 接入 |
+| 西南科技大学校园入口索引 | 页面 / 校园 | 0.1.0 | 1,775 字节 | 无网络、无存储、无账号 | 已签名，应用商店已接通安装 |
+
+## 迁移中的插件源码
+
+| 源码 | 内容 | 当前状态 |
+|---|---|---|
+| [sources/swust-innovation](sources/swust-innovation/) | 创新实践班/特色培养独立 Flutter 包 | 已从默认应用撤出，尚未构建为 `.gnplugin` |
+| [sources/swust-legacy](sources/swust-legacy/) | 前期撤出的成绩、考试、综合页、培养方案、学分、AI 工具设置等页面与贡献壳 | 过渡归档，仍引用旧宿主内部接口，待解耦 |
+
+主干中仍残留的校历作息、统一认证、教务抓取与校本默认分支正在按 [MIGRATION.md](MIGRATION.md) 逐模块迁入 `sources/`，不会伪造为已可安装插件。
 
 ## 安全说明
 

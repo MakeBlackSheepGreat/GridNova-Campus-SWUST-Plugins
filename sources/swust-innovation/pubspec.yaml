@@ -1,0 +1,13 @@
+name: gridnova_swust_innovation
+description: Extracted SWUST innovation classes third-party UI source.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.3.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
