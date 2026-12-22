@@ -50,3 +50,12 @@ sources/                 # 可选：插件源码；不被宿主默认执行
 - 私钥只保存在受控离线位置，不得提交到仓库；`tools/validate_repo.py` 会扫描 `signing-key/private/seed` 等敏感标记。
 - 新版本使用更高 SemVer；更新只允许升级，回滚只切回已验签的旧版本。
 - 插件权限升级需要重新确认；停用/卸载遵循宿主规则，默认卸载保留插件数据。
+
+## flow v2（认证抓取，进行中）
+
+宿主从 `schemaVersion: 2` 开始提供认证抓取所需的通用能力，插件只写声明式 JSON。当前已实现：
+- `request` 支持 `headers`、`form`、`json` 模板变量 `{{var}}`、`responseType: json/html/text`、`saveStatusAs`、`saveHeadersAs`、`saveUrlAs`；
+- 宿主 `IoSessionNetworkTransport` 管理 Cookie 会话（按插件隔离、不暴露给插件）、跟随重定向（有上限、跨源清理敏感头）；
+- 启用 `network.request` 权限与精确 HTTPS origins 后，所有请求仍经宿主代理校验。
+
+尚未实现：验证码挑战、RSA/AES 密码预处理、HTML/JSON 变量提取、业务断言、数据映射/写回与正式运行入口。只有宿主实际实现并通过测试的能力才可写入已可用功能说明；西南科技大学教务纯 JSON 插件重写仍在进行，当前商店 0.2.0 的在线同步仍标注待接入。详细规范以主仓库 `docs/PLUGIN_RUNTIME_V2.md` 为准。
