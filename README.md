@@ -20,7 +20,8 @@
 | 源码 | 内容 | 当前状态 |
 |---|---|---|
 | [sources/swust-innovation](sources/swust-innovation/) | 创新实践班/特色培养独立 Flutter 包 | 已从默认应用撤出，尚未构建为 `.gnplugin` |
-| [sources/swust-legacy](sources/swust-legacy/) | 前期撤出的成绩、考试、综合页、培养方案、学分、AI 工具设置等页面与贡献壳 | 过渡归档，仍引用旧宿主内部接口，待解耦 |
+| [sources/swust-school](sources/swust-school/) | 西南科技大学学校档案、作息/校历/学分规则、常用入口、电话班车等 | 2026-12-22 已从主应用迁出，过渡归档待接入新 SDK |
+| [sources/swust-legacy](sources/swust-legacy/) | 撤出的成绩、考试、综合页、培养方案、学分、AI 工具设置，以及数据源管理、校历、学分/绩点等孤儿页面 | 过渡归档，仍引用旧宿主内部接口，待解耦 |
 
 主干中仍残留的校历作息、统一认证、教务抓取与校本默认分支正在按 [MIGRATION.md](MIGRATION.md) 逐模块迁入 `sources/`，不会伪造为已可安装插件。
 
