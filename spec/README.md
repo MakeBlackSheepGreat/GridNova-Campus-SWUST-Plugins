@@ -61,3 +61,5 @@ sources/                 # 可选：插件源码；不被宿主默认执行
 尚未实现：验证码挑战、RSA/AES 密码预处理、HTML/JSON 变量提取、业务断言、数据映射/写回与正式运行入口。只有宿主实际实现并通过测试的能力才可写入已可用功能说明；西南科技大学教务纯 JSON 插件重写仍在进行，当前商店 0.2.0 的在线同步仍标注待接入。详细规范以主仓库 `docs/PLUGIN_RUNTIME_V2.md` 为准。
 
 flow v2 第2切片新增：`extract`（HTML/JSON/正则）、`assert`、`emit`、`crypto`（RSA PKCS1v1.5 / AES-128-CBC PKCS7）、`captcha`（图片 base64→宿主回调），`request.responseType` 增加 `base64`。数据映射写回和纯 JSON SWUST 教务插件仍待后续；正式版功能声明不得提前标为可用。
+
+flow v2 第3切片新增：`map_records` 声明式数组字段映射（path/type/regex/group/default）；宿主 `DeclarativeImportMapper` 接受中性标准化 outputs（semesters/courses/sessions/grades/exams）并经 `AppState.applyDeclarativeImport` 预览/写回/回滚。学校特定字段名解析必须在插件 flow 内完成，不得把学校规则写入主干。正式运行 UI 与 SWUST 纯 JSON 流程仍待后续。
