@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "cn.swust.jwglxt-sync",
+  "name": "西南科技大学教务同步（实验）",
+  "description": "纯声明式 flow v2 教务登录与当前学期课表抓取实验包；尚未完成真实账号验证与商店发布。",
+  "functionType": "dataSource",
+  "category": "academics",
+  "version": "0.1.0",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "source.adapter",
+      "flow": "loginAndTimetable",
+      "view": "report"
+    }
+  ],
+  "features": [
+    "CAS 统一认证登录（实验）",
+    "JWGLXT 当前学期课表抓取（实验）",
+    "标准化课表/时段输出（实验）"
+  ]
+}
