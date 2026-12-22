@@ -63,7 +63,18 @@
           "flow": "preview",
           "view": "directory"
         }
-      ]
+      ],
+      "tags": [
+        "gridnova.campus.plugin",
+        "gridnova.official",
+        "campus-index",
+        "campus",
+        "academics"
+      ],
+      "hostRange": ">=1.0.0 <2.0.0",
+      "supportedAppVersions": ">=5.2.0-pre.1 <6.0.0",
+      "channel": "beta"
     }
-  ]
+  ],
+  "standardVersion": "gridnova-plugin-catalog@2"
 }

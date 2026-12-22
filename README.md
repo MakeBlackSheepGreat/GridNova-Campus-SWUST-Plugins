@@ -34,3 +34,10 @@
 ## 安全说明
 
 每个安装包由独立市场发布者密钥签名；仓库只保存公钥、签名和制品，不保存私钥。应用安装前必须校验 SHA-256、发布者公钥和 Ed25519 签名，展示功能、隐私、权限与大小，并由用户确认。
+
+## 标准化目录元数据（catalog@2）
+
+- 每个插件条目必须包含 `version`、`channel`、`hostRange`、`supportedAppVersions` 与 `tags`。
+- 所有本应用插件必须带特殊标签 `gridnova.campus.plugin`；官方自维护插件带 `gridnova.official`。
+- `supportedAppVersions` 声明支持的基础软件版本范围；`hostRange` 必须与 manifest 一致。
+- 每个插件 id 在 catalog 中只能登记一个当前版本；详见 `SPEC.md` 与 `spec/schemas/plugin_catalog.schema.json`。
