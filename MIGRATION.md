@@ -15,7 +15,7 @@
 | 新教务 jwglxt 登录与课表/成绩/考试/培养方案抓取 | 2026-12-22 已从主应用迁出 `jwglxt/plan_links/plan_pdf/degree_courses` 与对应旧测试 | `sources/swust-jwglxt/` |
 | 旧教务 matrix 成绩与学籍 | 2026-12-22 已从主应用迁出 `matrix/generic_parser` 与对应旧测试 | `sources/swust-matrix/` |
 | 实验教务 aexp 课表 | 2026-12-22 已从主应用迁出 `aexp` 与对应旧测试 | `sources/swust-aexp/` |
-| 校本校历抓取、统一认证同步引擎与默认分支 | 2026-12-22 已迁出 `calendar_fetcher` 与 `sync_engine.dart`、`captcha_dialog`、`sync_changes_sheet`；主应用状态层已删除认证/同步/数据源代码；剩余 `models` 中旧枚举/字段与文案待清理 | `sources/swust-calendar/` / `sources/swust-sync/` / `sources/swust-legacy/` |
+| 校本校历抓取、统一认证同步引擎与默认分支 | 2026-12-22 已迁出 `calendar_fetcher`、`sync_engine.dart`、`session.dart`、`captcha_dialog`、`sync_changes_sheet`；主应用状态层删除认证/同步/数据源代码，移除 `SourceKind` 学校枚举与默认 URL，旧 `SourceAccount.kind` 改为原始字符串保留，界面文案中性化 | `sources/swust-calendar/` / `sources/swust-sync/` / `sources/swust-auth/` / `sources/swust-legacy/` |
 
 ## 统一原则
 

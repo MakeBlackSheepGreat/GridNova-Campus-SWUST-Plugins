@@ -3,7 +3,7 @@
 本目录是统一插件仓库的过渡归档：包含从默认应用撤出的校本业务页面与贡献壳。文件名保持原样，便于和主应用旧版本对照：
 
 - 页面：`campus_hub_page.dart`、`grades_page.dart`、`exams_page.dart`、`credit_page.dart`、`plan_page.dart`
-- 2026-12-22 追加孤儿页面：`sources_page.dart`（校本数据源管理）、`calendar_page.dart`（SWUST 校历/放假）、`credit_model.dart`（通识学分认定）、`grade_analytics.dart`（绩点分析）
+- 2026-12-22 追加孤儿页面：`sources_page.dart`（校本数据源管理）、`calendar_page.dart`（SWUST 校历/放假）、`credit_model.dart`（通识学分认定）、`grade_analytics.dart`（绩点分析）、`captcha_dialog.dart`（旧验证码弹窗）、`sync_changes_sheet.dart`（旧同步变更摘要）
 - 插件/贡献壳：`academics_plugin.dart`、`hub_plugin.dart`、`assistant_tools_plugin.dart`
 - 测试：`test/` 下原有的综合页重排、考试下一场、培养方案、绩点分析、学校档案选择相关用例
 
