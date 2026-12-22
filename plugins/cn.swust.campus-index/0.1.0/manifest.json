@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "cn.swust.campus-index",
+  "name": "西南科技大学校园入口索引",
+  "description": "校内常用教学与校园服务入口的离线说明，不登录、不读取校内数据",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.0",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.page",
+      "flow": "preview",
+      "view": "directory"
+    }
+  ]
+}

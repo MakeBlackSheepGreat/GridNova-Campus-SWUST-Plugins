@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "flows": {
+    "preview": {
+      "id": "preview",
+      "steps": [
+        {
+          "id": "chooseTopic",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "想查看的校本入口",
+              "kind": "text",
+              "secret": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
