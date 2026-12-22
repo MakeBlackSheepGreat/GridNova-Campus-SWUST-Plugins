@@ -11,7 +11,7 @@
 1. 名称与简介：面向用户的中文名称、短摘要与详细说明，不能以内部代号代替。
 2. 功能类型 functionType：page / settings / dataSource / automation / integration / developer。
 3. 所属分类 category：learning / academics / campus / appearance / tools / system / development。
-4. 功能 features：可核对的能力列表，不写规划能力。
+4. 功能 features：可核对的能力列表。目录中的 `features` 是商店展示列表；插件清单 `manifest.json` 也可带可选 `features` 字符串数组（1..20 项、每项 1..80 字），供已安装后的插件管理页展示子功能。未接入的可执行能力必须显式标注「待接入」，不得写成已可用。
 5. 安装包大小 sizeBytes 与 SHA-256：按实际发布制品计算。
 6. 权限 permissions：逐项列出 capability 与精确 HTTPS origins；没有权限必须明确为空数组。
 7. 隐私 privacy：是否采集账号、Cookie、学业数据、行为追踪、网络源、本地用户数据。

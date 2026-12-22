@@ -6,41 +6,43 @@
   "updatedAt": "2026-12-22",
   "repositories": [
     {
-      "provider": "github",
-      "url": "https://github.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins",
-      "rawBase": "https://raw.githubusercontent.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins/main/"
-    },
-    {
       "provider": "atomgit",
       "url": "https://atomgit.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins",
       "rawBase": "https://api.atomgit.com/api/v5/repos/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins/raw/",
       "refQuery": "?ref=main"
+    },
+    {
+      "provider": "github",
+      "url": "https://github.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins",
+      "rawBase": "https://raw.githubusercontent.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins/main/"
     }
   ],
   "plugins": [
     {
       "id": "cn.swust.campus-index",
-      "name": "西南科技大学校园入口索引",
-      "summary": "校内常用教学与校园服务入口的离线说明。",
-      "description": "提供新教务、旧教务、实验教务、一站式大厅与完整校历的静态入口说明，不登录、不联网、不读取个人数据。",
-      "version": "0.1.0",
+      "name": "西南科技大学校本助手",
+      "summary": "西南科技大学校本功能聚合入口：校园入口索引，以及待接入的教务同步、成绩考试等子功能。",
+      "description": "当前提供离线校园入口索引，并集中声明后续教务系统同步、成绩与考试查询、校历与放假、综合页与校园服务等子功能；子功能未接入前明确标注待接入。",
+      "version": "0.2.0",
       "license": "MIT",
       "functionType": "page",
       "category": "campus",
       "status": "signed",
-      "sizeBytes": 1775,
-      "sha256": "ef67b6feb8f36e648c300772d0447d06457601c3dd289cfb2836dc3cc333d41f",
+      "sizeBytes": 2043,
+      "sha256": "d85a6830b1a4f93080ada42a040a27c6b2b4dd56865a6191010e887f76419298",
       "paths": {
-        "readme": "plugins/cn.swust.campus-index/0.1.0/README.md",
-        "artifact": "plugins/cn.swust.campus-index/0.1.0/plugin.gnplugin",
-        "signature": "plugins/cn.swust.campus-index/0.1.0/plugin.sig.json",
-        "publisher": "plugins/cn.swust.campus-index/0.1.0/publisher.json"
+        "readme": "plugins/cn.swust.campus-index/0.2.0/README.md",
+        "artifact": "plugins/cn.swust.campus-index/0.2.0/plugin.gnplugin",
+        "signature": "plugins/cn.swust.campus-index/0.2.0/plugin.sig.json",
+        "publisher": "plugins/cn.swust.campus-index/0.2.0/publisher.json"
       },
       "publisherKeyId": "ed25519:c152c23e418c28d8",
       "features": [
-        "离线查看校本常用系统入口说明",
-        "明确说明网络、登录与数据边界",
-        "零网络权限、零账号采集"
+        "校园入口索引",
+        "教务系统同步（待接入）",
+        "成绩与考试查询（待接入）",
+        "校历与放假（待接入）",
+        "综合页与校园服务（待接入）"
       ],
       "permissions": [],
       "privacy": {

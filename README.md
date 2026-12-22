@@ -1,6 +1,6 @@
 # 西南科技大学校本插件市场
 
-本仓库是 GridNova Campus 全部西南科技大学校本插件的**唯一集中仓库**：保存插件源码、签名安装包、功能说明与隐私/权限声明。
+本仓库是 GridNova Campus 全部西南科技大学校本插件的**唯一集中仓库**：保存插件源码、签名安装包、功能说明与隐私/权限声明。维护发布以 GitHub 为主仓库、自动同步到 AtomGit；用户端插件商店只读取 AtomGit 官方索引，目录中的制品镜像以 AtomGit 优先、GitHub 作为备用。
 
 - GitHub：https://github.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins
 - AtomGit：https://atomgit.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins
@@ -13,7 +13,7 @@
 
 | 名称 | 类型 / 所属 | 版本 | 安装包大小 | 权限 | 状态 |
 |---|---|---|---:|---|---|
-| 西南科技大学校园入口索引 | 页面 / 校园 | 0.1.0 | 1,775 字节 | 无网络、无存储、无账号 | 已签名，应用商店已接通安装 |
+| 西南科技大学校本助手（原校园入口索引） | 页面 / 校园 | 0.2.0 | 2,043 字节 | 无网络、无存储、无账号 | 已签名；新增子功能声明，教务同步等待接入 |
 
 ## 迁移中的插件源码
 
