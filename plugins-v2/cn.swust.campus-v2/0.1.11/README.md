@@ -1,4 +1,4 @@
-# 西南科技大学校本助手 v2（0.1.10）
+# 西南科技大学校本助手 v2（0.1.11）
 
 - 运行时：外部插件运行时 v2（manifest schemaVersion 2 + views schemaVersion 2）。
 - 这是按 v5.1.1 原版 UI 重制的第一切片源码；尚未签名、未进入 catalog，不是可安装发布版。

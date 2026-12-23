@@ -109,6 +109,14 @@
                       "field": "trialRequired"
                     },
                     "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "目标是否可达",
+                    "value": {
+                      "field": "trialReachable"
+                    },
+                    "tone": "warm"
                   }
                 ]
               },
