@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 2,
+  "flows": {
+    "preview": {
+      "id": "preview",
+      "steps": [
+        {
+          "id": "seed",
+          "op": "set",
+          "value": "ready",
+          "saveAs": "status"
+        }
+      ]
+    },
+    "gpaTrial": {
+      "id": "gpaTrial",
+      "steps": [
+        {
+          "id": "ask",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "targetGpa",
+              "label": "目标绩点（0–5）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "projectedCredits",
+              "label": "预计课程学分",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "projectedScore",
+              "label": "预计分数（0–100）",
+              "kind": "text",
+              "secret": false
+            }
+          ]
+        },
+        {
+          "id": "calc",
+          "op": "gpa_projection",
+          "currentGpa": "gpa",
+          "currentCredits": "totalCredit",
+          "targetGpa": "targetGpa",
+          "projectedCredits": "projectedCredits",
+          "projectedScore": "projectedScore",
+          "saveProjectedAs": "projectedGpa",
+          "saveRequiredAs": "requiredScore",
+          "saveReachableAs": "reachable"
+        },
+        {
+          "id": "p",
+          "op": "emit",
+          "input": "projectedGpa",
+          "saveAs": "trialProjected"
+        },
+        {
+          "id": "r",
+          "op": "emit",
+          "input": "requiredScore",
+          "saveAs": "trialRequired"
+        },
+        {
+          "id": "ok",
+          "op": "emit",
+          "input": "reachable",
+          "saveAs": "trialReachable"
+        }
+      ]
+    },
+    "loginAndTimetable": {
+      "id": "loginAndTimetable",
+      "steps": [
+        {
+          "id": "credentials",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "username",
+              "label": "学号/统一认证账号",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "password",
+              "label": "统一认证密码",
+              "kind": "text",
+              "secret": true
+            },
+            {
+              "name": "termYear",
+              "label": "学年起始年（如 2026）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "termXqm",
+              "label": "学期代码（秋 3 / 春 12）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "semesterId",
+              "label": "学期标识（如 2026-2027-1）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "semesterName",
+              "label": "学期名称",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "semesterStart",
+              "label": "第1周周一（YYYY-MM-DD）",
+              "kind": "text",
+              "secret": false
+            }
+          ]
+        },
+        {
+          "id": "openJw",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+          "responseType": "html",
+          "saveAs": "loginPage",
+          "saveUrlAs": "loginUrl"
+        },
+        {
+          "id": "execution",
+          "op": "extract",
+          "input": "loginPage",
+          "format": "html",
+          "selector": "input[name=\"execution\"]",
+          "attribute": "value",
+          "saveAs": "execution"
+        },
+        {
+          "id": "casLogin",
+          "op": "request",
+          "method": "POST",
+          "url": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+          "headers": {
+            "Referer": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+            "Origin": "https://cas.swust.edu.cn"
+          },
+          "form": {
+            "username": "{{username}}",
+            "password": "{{password}}",
+            "execution": "{{execution}}",
+            "_eventId": "submit",
+            "lm": "usernameLogin",
+            "geolocation": ""
+          },
+          "responseType": "html",
+          "saveAs": "loginResult",
+          "saveUrlAs": "finalUrl",
+          "saveStatusAs": "loginStatus",
+          "saveHeadersAs": "loginHeaders"
+        },
+        {
+          "id": "checkDomain",
+          "op": "assert",
+          "input": "finalUrl",
+          "contains": "jwxt.swust.edu.cn"
+        },
+        {
+          "id": "checkPassword",
+          "op": "assert",
+          "input": "loginResult",
+          "notContains": "密码错误"
+        },
+        {
+          "id": "semestersVar",
+          "op": "set",
+          "value": [
+            {
+              "id": "{{semesterId}}",
+              "name": "{{semesterName}}",
+              "startDate": "{{semesterStart}}",
+              "totalWeeks": 20
+            }
+          ],
+          "saveAs": "semesters"
+        },
+        {
+          "id": "fetchSchedule",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151",
+          "headers": {
+            "Referer": "https://jwxt.swust.edu.cn/kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151"
+          },
+          "form": {
+            "xnm": "{{termYear}}",
+            "xqm": "{{termXqm}}",
+            "kzlx": "ck"
+          },
+          "responseType": "json",
+          "saveAs": "schedule"
+        },
+        {
+          "id": "mapCourses",
+          "op": "map_records",
+          "input": "schedule",
+          "items": "kbList",
+          "saveAs": "courses",
+          "fields": {
+            "id": {
+              "path": "kch",
+              "type": "string"
+            },
+            "semesterId": {
+              "value": "{{semesterId}}",
+              "type": "string"
+            },
+            "name": {
+              "path": "kcmc",
+              "type": "string"
+            },
+            "teacher": {
+              "path": "xm",
+              "type": "string",
+              "default": null
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "courseType": {
+              "path": "kcxzmc",
+              "type": "string",
+              "default": null
+            }
+          }
+        },
+        {
+          "id": "mapSessions",
+          "op": "map_records",
+          "input": "schedule",
+          "items": "kbList",
+          "saveAs": "sessions",
+          "fields": {
+            "courseId": {
+              "path": "kch",
+              "type": "string"
+            },
+            "semesterId": {
+              "value": "{{semesterId}}",
+              "type": "string"
+            },
+            "weekday": {
+              "path": "xqj",
+              "regex": "([0-9]+)",
+              "group": 1,
+              "type": "int"
+            },
+            "startSlot": {
+              "path": "jc",
+              "regex": "^(\\d+)",
+              "group": 1,
+              "type": "int"
+            },
+            "endSlot": {
+              "path": "jc",
+              "regex": "-(\\d+)",
+              "group": 1,
+              "type": "int"
+            },
+            "weeks": {
+              "path": "zcd",
+              "type": "weeks"
+            },
+            "location": {
+              "path": "cdmc",
+              "type": "string",
+              "default": null
+            },
+            "teacher": {
+              "path": "xm",
+              "type": "string",
+              "default": null
+            }
+          }
+        },
+        {
+          "id": "emitSemesters",
+          "op": "emit",
+          "input": "semesters",
+          "saveAs": "semesters"
+        },
+        {
+          "id": "emitCourses",
+          "op": "emit",
+          "input": "courses",
+          "saveAs": "courses"
+        },
+        {
+          "id": "emitSessions",
+          "op": "emit",
+          "input": "sessions",
+          "saveAs": "sessions"
+        }
+      ]
+    }
+  }
+}

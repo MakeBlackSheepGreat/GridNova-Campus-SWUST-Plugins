@@ -1109,6 +1109,122 @@
           }
         ]
       }
+    },
+    "auth": {
+      "title": "登录与同步",
+      "actions": {
+        "loginAndTimetable": "loginAndTimetable"
+      },
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "统一认证登录与课表抓取（实验）",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "仅支持 CAS 密码登录与指定学期课表抓取；使用应用级宿主会话，Cookie 不暴露给插件。",
+                "style": "caption"
+              },
+              {
+                "type": "badge",
+                "label": "需校园网 / aTrust",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "label": "登录并抓取课表",
+            "action": "loginAndTimetable",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "styledText",
+            "value": "抓取结果预览（尚未写回保险库，完整同步确认流程待接入）",
+            "style": "caption"
+          },
+          {
+            "type": "collection",
+            "id": "fetchedCourses",
+            "bind": "courses",
+            "titleField": "name",
+            "searchHint": "搜索抓取课程",
+            "emptyText": "尚未抓取到课程。",
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 12,
+              "children": [
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "name"
+                  },
+                  "style": "subtitle"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "teacher"
+                  },
+                  "style": "caption"
+                }
+              ]
+            }
+          },
+          {
+            "type": "collection",
+            "id": "fetchedSessions",
+            "bind": "sessions",
+            "titleField": "courseId",
+            "searchHint": "搜索抓取时段",
+            "emptyText": "尚未抓取到课程时段。",
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 12,
+              "children": [
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "courseId"
+                  },
+                  "style": "subtitle"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "location"
+                  },
+                  "style": "caption"
+                }
+              ]
+            }
+          }
+        ]
+      }
     }
   }
 }
