@@ -94,7 +94,8 @@
             }
           }
         ]
-      }
+      },
+      "background": "warm"
     },
     "hub": {
       "title": "综合",
@@ -162,7 +163,8 @@
             ]
           }
         ]
-      }
+      },
+      "background": "warm"
     }
   }
 }
