@@ -344,6 +344,7 @@
           {
             "type": "panel",
             "tone": "warm",
+            "padding": 16,
             "children": [
               {
                 "type": "styledText",
@@ -366,6 +367,7 @@
           {
             "type": "panel",
             "tone": "surface",
+            "padding": 14,
             "children": [
               {
                 "type": "styledText",
@@ -380,6 +382,85 @@
             ]
           },
           {
+            "type": "row",
+            "gap": 10,
+            "children": [
+              {
+                "type": "badge",
+                "label": "新教务",
+                "tone": "accent"
+              },
+              {
+                "type": "badge",
+                "label": "需校园网 / aTrust",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "gap": 10,
+            "children": [
+              {
+                "type": "panel",
+                "tone": "surface",
+                "padding": 14,
+                "children": [
+                  {
+                    "type": "styledText",
+                    "value": "老教务",
+                    "style": "subtitle"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": "成绩 · 考试 · 课表",
+                    "style": "caption"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "tone": "surface",
+                "padding": 14,
+                "children": [
+                  {
+                    "type": "styledText",
+                    "value": "实验教务",
+                    "style": "subtitle"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": "实验安排与选课",
+                    "style": "caption"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "gap": 10,
+            "children": [
+              {
+                "type": "panel",
+                "tone": "surface",
+                "padding": 14,
+                "children": [
+                  {
+                    "type": "styledText",
+                    "value": "一站式大厅",
+                    "style": "subtitle"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": "校园服务聚合入口",
+                    "style": "caption"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "type": "styledText",
             "value": "特色培养",
             "style": "title"
@@ -387,6 +468,7 @@
           {
             "type": "panel",
             "tone": "surface",
+            "padding": 14,
             "children": [
               {
                 "type": "styledText",
@@ -394,8 +476,35 @@
                 "style": "subtitle"
               },
               {
+                "type": "badge",
+                "label": "25 个班",
+                "tone": "warning"
+              },
+              {
                 "type": "styledText",
                 "value": "25 个班 · 负责人、师资、培养模式",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "校园班车",
+            "style": "title"
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "校园班车",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "班车时刻、站点与线路信息",
                 "style": "caption"
               }
             ]
