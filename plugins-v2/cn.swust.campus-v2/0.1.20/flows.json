@@ -1,0 +1,1061 @@
+{
+  "schemaVersion": 2,
+  "flows": {
+    "preview": {
+      "id": "preview",
+      "steps": [
+        {
+          "id": "seed",
+          "op": "set",
+          "value": "ready",
+          "saveAs": "status"
+        }
+      ]
+    },
+    "gpaTrial": {
+      "id": "gpaTrial",
+      "steps": [
+        {
+          "saveRequiredAs": "requiredScore",
+          "id": "calc",
+          "saveProjectedAs": "projectedGpa",
+          "projectedScore": "projectedScore",
+          "currentCredits": "simCredits",
+          "currentGpa": "simGpa",
+          "saveReachableAs": "reachable",
+          "targetGpa": "targetGpa",
+          "op": "gpa_projection",
+          "projectedCredits": "projectedCredits"
+        },
+        {
+          "saveAs": "trialProjected",
+          "op": "emit",
+          "id": "p",
+          "input": "projectedGpa"
+        },
+        {
+          "saveAs": "trialRequired",
+          "op": "emit",
+          "id": "r",
+          "input": "requiredScore"
+        },
+        {
+          "saveAs": "trialReachable",
+          "op": "emit",
+          "id": "ok",
+          "input": "reachable"
+        },
+        {
+          "op": "set",
+          "value": "yes",
+          "id": "done",
+          "saveAs": "trialDone"
+        },
+        {
+          "saveAs": "trialDone",
+          "op": "emit",
+          "id": "ed",
+          "input": "trialDone"
+        }
+      ]
+    },
+    "loginAndTimetable": {
+      "id": "loginAndTimetable",
+      "steps": [
+        {
+          "id": "credentials",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "username",
+              "label": "学号/统一认证账号",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "password",
+              "label": "统一认证密码",
+              "kind": "text",
+              "secret": true
+            },
+            {
+              "name": "termYear",
+              "label": "学年起始年（如 2026）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "termXqm",
+              "label": "学期代码（秋 3 / 春 12）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "semesterId",
+              "label": "学期标识（如 2026-2027-1）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "semesterName",
+              "label": "学期名称",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "semesterStart",
+              "label": "第1周周一（YYYY-MM-DD）",
+              "kind": "text",
+              "secret": false
+            }
+          ]
+        },
+        {
+          "id": "openJw",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+          "responseType": "html",
+          "saveAs": "loginPage",
+          "saveUrlAs": "loginUrl"
+        },
+        {
+          "id": "execution",
+          "op": "extract",
+          "input": "loginPage",
+          "format": "html",
+          "selector": "input[name=\"execution\"]",
+          "attribute": "value",
+          "saveAs": "execution"
+        },
+        {
+          "id": "casLogin",
+          "op": "request",
+          "method": "POST",
+          "url": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+          "headers": {
+            "Referer": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+            "Origin": "https://cas.swust.edu.cn"
+          },
+          "form": {
+            "username": "{{username}}",
+            "password": "{{password}}",
+            "execution": "{{execution}}",
+            "_eventId": "submit",
+            "lm": "usernameLogin",
+            "geolocation": ""
+          },
+          "responseType": "html",
+          "saveAs": "loginResult",
+          "saveUrlAs": "finalUrl",
+          "saveStatusAs": "loginStatus",
+          "saveHeadersAs": "loginHeaders"
+        },
+        {
+          "id": "checkDomain",
+          "op": "assert",
+          "input": "finalUrl",
+          "contains": "jwxt.swust.edu.cn"
+        },
+        {
+          "id": "checkPassword",
+          "op": "assert",
+          "input": "loginResult",
+          "notContains": "密码错误"
+        },
+        {
+          "id": "semestersVar",
+          "op": "set",
+          "value": [
+            {
+              "id": "{{semesterId}}",
+              "name": "{{semesterName}}",
+              "startDate": "{{semesterStart}}",
+              "totalWeeks": 20
+            }
+          ],
+          "saveAs": "semesters"
+        },
+        {
+          "id": "fetchSchedule",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151",
+          "headers": {
+            "Referer": "https://jwxt.swust.edu.cn/kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151"
+          },
+          "form": {
+            "xnm": "{{termYear}}",
+            "xqm": "{{termXqm}}",
+            "kzlx": "ck"
+          },
+          "responseType": "json",
+          "saveAs": "schedule"
+        },
+        {
+          "id": "mapCourses",
+          "op": "map_records",
+          "input": "schedule",
+          "items": "kbList",
+          "saveAs": "courses",
+          "fields": {
+            "id": {
+              "path": "kch",
+              "type": "string"
+            },
+            "semesterId": {
+              "value": "{{semesterId}}",
+              "type": "string"
+            },
+            "name": {
+              "path": "kcmc",
+              "type": "string"
+            },
+            "teacher": {
+              "path": "xm",
+              "type": "string",
+              "default": null
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "courseType": {
+              "path": "kcxzmc",
+              "type": "string",
+              "default": null
+            }
+          }
+        },
+        {
+          "id": "mapSessions",
+          "op": "map_records",
+          "input": "schedule",
+          "items": "kbList",
+          "saveAs": "sessions",
+          "fields": {
+            "courseId": {
+              "path": "kch",
+              "type": "string"
+            },
+            "semesterId": {
+              "value": "{{semesterId}}",
+              "type": "string"
+            },
+            "weekday": {
+              "path": "xqj",
+              "regex": "([0-9]+)",
+              "group": 1,
+              "type": "int"
+            },
+            "startSlot": {
+              "path": "jc",
+              "regex": "^(\\d+)",
+              "group": 1,
+              "type": "int"
+            },
+            "endSlot": {
+              "path": "jc",
+              "regex": "-(\\d+)",
+              "group": 1,
+              "type": "int"
+            },
+            "weeks": {
+              "path": "zcd",
+              "type": "weeks"
+            },
+            "location": {
+              "path": "cdmc",
+              "type": "string",
+              "default": null
+            },
+            "teacher": {
+              "path": "xm",
+              "type": "string",
+              "default": null
+            }
+          }
+        },
+        {
+          "id": "emitSemesters",
+          "op": "emit",
+          "input": "semesters",
+          "saveAs": "semesters"
+        },
+        {
+          "id": "emitCourses",
+          "op": "emit",
+          "input": "courses",
+          "saveAs": "courses"
+        },
+        {
+          "id": "emitSessions",
+          "op": "emit",
+          "input": "sessions",
+          "saveAs": "sessions"
+        }
+      ]
+    },
+    "refreshAcademics": {
+      "steps": [
+        {
+          "saveSimCreditsAs": "simCredits",
+          "saveWeightedAverageTextAs": "statsWeightedText",
+          "saveCourseCountAs": "statsCourseCount",
+          "saveRequiredGpaAs": "statsRequiredGpa",
+          "saveEarnedCreditTextAs": "statsEarnedCreditText",
+          "saveSimCreditsTextAs": "simCreditsText",
+          "saveGpaTextAs": "statsGpaText",
+          "saveTotalCreditAs": "statsTotalCredit",
+          "input": "grades",
+          "saveSimGpaAs": "simGpa",
+          "saveEarnedCreditAs": "statsEarnedCredit",
+          "id": "st",
+          "saveFailedCountAs": "statsFailedCount",
+          "saveTotalCreditTextAs": "statsTotalCreditText",
+          "saveGpaAs": "statsGpa",
+          "saveRequiredGpaTextAs": "statsRequiredGpaText",
+          "op": "grade_stats",
+          "saveWeightedAverageAs": "statsWeightedAverage"
+        },
+        {
+          "saveBucket80As": "anBucket80",
+          "id": "an",
+          "saveBucketFailAs": "anBucketFail",
+          "input": "grades",
+          "saveBucket90As": "anBucket90",
+          "saveTrendCountAs": "anTrendCount",
+          "saveTrendAs": "anTrend",
+          "saveBucket60As": "anBucket60",
+          "saveNonNumericAs": "anNonNumeric",
+          "op": "grade_analysis",
+          "saveBucket70As": "anBucket70"
+        },
+        {
+          "saveOngoingTextAs": "creditOngoingText",
+          "saveRequiredTotalTextAs": "creditRequiredTotalText",
+          "savePendingAs": "creditPending",
+          "saveRequiredTotalAs": "creditRequiredTotal",
+          "saveRequiredEarnedTextAs": "creditRequiredEarnedText",
+          "saveRemainingTextAs": "creditRemainingText",
+          "savePlanEarnedAs": "creditPlanEarned",
+          "saveElectiveEarnedTextAs": "creditElectiveEarnedText",
+          "saveRequiredEarnedAs": "creditRequiredEarned",
+          "op": "credit_summary",
+          "saveOngoingAs": "creditOngoing",
+          "savePlanEarnedTextAs": "creditPlanEarnedText",
+          "saveCourseCountAs": "creditCourseCount",
+          "saveEarnedAs": "creditEarned",
+          "saveEarnedTextAs": "creditEarnedText",
+          "input": "planCourses",
+          "saveRatioAs": "creditRatio",
+          "savePendingTextAs": "creditPendingText",
+          "saveRemainingAs": "creditRemaining",
+          "saveElectiveTotalTextAs": "creditElectiveTotalText",
+          "id": "cs",
+          "saveElectiveTotalAs": "creditElectiveTotal",
+          "saveElectiveEarnedAs": "creditElectiveEarned",
+          "saveRatioTextAs": "creditRatioText"
+        },
+        {
+          "saveUpcomingAs": "examUpcoming",
+          "id": "ex",
+          "saveOngoingCountAs": "examOngoingCount",
+          "savePendingCountAs": "examPendingCount",
+          "saveNextSemesterLineAs": "nextExamSemesterLine",
+          "savePendingAs": "examPending",
+          "saveNextCourseNameAs": "nextExamCourse",
+          "saveFinishedCountAs": "examFinishedCount",
+          "saveNextCountdownAs": "nextExamCountdown",
+          "saveUpcomingCountAs": "examUpcomingCount",
+          "saveFinishedAs": "examFinished",
+          "semesters": "semesters",
+          "exams": "exams",
+          "saveNextIdAs": "nextExamId",
+          "saveNextDetailAs": "nextExamDetail",
+          "saveHasNextAs": "hasNextExam",
+          "op": "exam_overview",
+          "saveNextWeekTextAs": "nextExamWeekText",
+          "saveOngoingAs": "examOngoing",
+          "saveNextStartsAtAs": "nextExamStartsAt"
+        },
+        {
+          "equals": false,
+          "id": "fg",
+          "saveAs": "failedGrades",
+          "input": "grades",
+          "field": "passed",
+          "op": "filter_list"
+        },
+        {
+          "input": "calendarEvents",
+          "field": "relatedExamId",
+          "op": "filter_list",
+          "saveAs": "reviewTasks",
+          "id": "rv",
+          "equalsVar": "nextExamId"
+        },
+        {
+          "saveAs": "statsGpaText",
+          "op": "emit",
+          "id": "e1",
+          "input": "statsGpaText"
+        },
+        {
+          "saveAs": "statsWeightedText",
+          "op": "emit",
+          "id": "e2",
+          "input": "statsWeightedText"
+        },
+        {
+          "saveAs": "statsRequiredGpaText",
+          "op": "emit",
+          "id": "e3",
+          "input": "statsRequiredGpaText"
+        },
+        {
+          "saveAs": "statsTotalCreditText",
+          "op": "emit",
+          "id": "e4",
+          "input": "statsTotalCreditText"
+        },
+        {
+          "saveAs": "statsEarnedCreditText",
+          "op": "emit",
+          "id": "e5",
+          "input": "statsEarnedCreditText"
+        },
+        {
+          "saveAs": "statsFailedCount",
+          "op": "emit",
+          "id": "e6",
+          "input": "statsFailedCount"
+        },
+        {
+          "saveAs": "statsCourseCount",
+          "op": "emit",
+          "id": "e7",
+          "input": "statsCourseCount"
+        },
+        {
+          "saveAs": "simGpa",
+          "op": "emit",
+          "id": "e8",
+          "input": "simGpa"
+        },
+        {
+          "saveAs": "simCredits",
+          "op": "emit",
+          "id": "e9",
+          "input": "simCredits"
+        },
+        {
+          "saveAs": "simCreditsText",
+          "op": "emit",
+          "id": "e10",
+          "input": "simCreditsText"
+        },
+        {
+          "saveAs": "anBucket90",
+          "op": "emit",
+          "id": "e11",
+          "input": "anBucket90"
+        },
+        {
+          "saveAs": "anBucket80",
+          "op": "emit",
+          "id": "e12",
+          "input": "anBucket80"
+        },
+        {
+          "saveAs": "anBucket70",
+          "op": "emit",
+          "id": "e13",
+          "input": "anBucket70"
+        },
+        {
+          "saveAs": "anBucket60",
+          "op": "emit",
+          "id": "e14",
+          "input": "anBucket60"
+        },
+        {
+          "saveAs": "anBucketFail",
+          "op": "emit",
+          "id": "e15",
+          "input": "anBucketFail"
+        },
+        {
+          "saveAs": "anNonNumeric",
+          "op": "emit",
+          "id": "e16",
+          "input": "anNonNumeric"
+        },
+        {
+          "saveAs": "anTrend",
+          "op": "emit",
+          "id": "e17",
+          "input": "anTrend"
+        },
+        {
+          "saveAs": "anTrendCount",
+          "op": "emit",
+          "id": "e18",
+          "input": "anTrendCount"
+        },
+        {
+          "saveAs": "creditEarnedText",
+          "op": "emit",
+          "id": "e19",
+          "input": "creditEarnedText"
+        },
+        {
+          "saveAs": "creditOngoingText",
+          "op": "emit",
+          "id": "e20",
+          "input": "creditOngoingText"
+        },
+        {
+          "saveAs": "creditPendingText",
+          "op": "emit",
+          "id": "e21",
+          "input": "creditPendingText"
+        },
+        {
+          "saveAs": "creditRequiredTotalText",
+          "op": "emit",
+          "id": "e22",
+          "input": "creditRequiredTotalText"
+        },
+        {
+          "saveAs": "creditRequiredEarnedText",
+          "op": "emit",
+          "id": "e23",
+          "input": "creditRequiredEarnedText"
+        },
+        {
+          "saveAs": "creditElectiveEarnedText",
+          "op": "emit",
+          "id": "e24",
+          "input": "creditElectiveEarnedText"
+        },
+        {
+          "saveAs": "creditElectiveTotalText",
+          "op": "emit",
+          "id": "e25",
+          "input": "creditElectiveTotalText"
+        },
+        {
+          "saveAs": "creditPlanEarnedText",
+          "op": "emit",
+          "id": "e26",
+          "input": "creditPlanEarnedText"
+        },
+        {
+          "saveAs": "creditRemainingText",
+          "op": "emit",
+          "id": "e27",
+          "input": "creditRemainingText"
+        },
+        {
+          "saveAs": "creditRatio",
+          "op": "emit",
+          "id": "e28",
+          "input": "creditRatio"
+        },
+        {
+          "saveAs": "creditRatioText",
+          "op": "emit",
+          "id": "e29",
+          "input": "creditRatioText"
+        },
+        {
+          "saveAs": "hasNextExam",
+          "op": "emit",
+          "id": "e101",
+          "input": "hasNextExam"
+        },
+        {
+          "saveAs": "nextExamId",
+          "op": "emit",
+          "id": "e102",
+          "input": "nextExamId"
+        },
+        {
+          "saveAs": "nextExamCourse",
+          "op": "emit",
+          "id": "e103",
+          "input": "nextExamCourse"
+        },
+        {
+          "saveAs": "nextExamCountdown",
+          "op": "emit",
+          "id": "e104",
+          "input": "nextExamCountdown"
+        },
+        {
+          "saveAs": "nextExamDetail",
+          "op": "emit",
+          "id": "e105",
+          "input": "nextExamDetail"
+        },
+        {
+          "saveAs": "nextExamSemesterLine",
+          "op": "emit",
+          "id": "e106",
+          "input": "nextExamSemesterLine"
+        },
+        {
+          "saveAs": "nextExamWeekText",
+          "op": "emit",
+          "id": "e107",
+          "input": "nextExamWeekText"
+        },
+        {
+          "saveAs": "examOngoing",
+          "op": "emit",
+          "id": "e108",
+          "input": "examOngoing"
+        },
+        {
+          "saveAs": "examUpcoming",
+          "op": "emit",
+          "id": "e109",
+          "input": "examUpcoming"
+        },
+        {
+          "saveAs": "examPending",
+          "op": "emit",
+          "id": "e110",
+          "input": "examPending"
+        },
+        {
+          "saveAs": "examFinished",
+          "op": "emit",
+          "id": "e111",
+          "input": "examFinished"
+        },
+        {
+          "saveAs": "examOngoingCount",
+          "op": "emit",
+          "id": "e112",
+          "input": "examOngoingCount"
+        },
+        {
+          "saveAs": "examUpcomingCount",
+          "op": "emit",
+          "id": "e113",
+          "input": "examUpcomingCount"
+        },
+        {
+          "saveAs": "examPendingCount",
+          "op": "emit",
+          "id": "e114",
+          "input": "examPendingCount"
+        },
+        {
+          "saveAs": "examFinishedCount",
+          "op": "emit",
+          "id": "e115",
+          "input": "examFinishedCount"
+        },
+        {
+          "id": "e900",
+          "input": "failedGrades",
+          "saveAs": "failedGrades",
+          "op": "emit"
+        },
+        {
+          "op": "emit",
+          "input": "nextExamStartsAt",
+          "id": "e901",
+          "saveAs": "nextExamStartsAt"
+        },
+        {
+          "op": "emit",
+          "input": "reviewTasks",
+          "id": "e902",
+          "saveAs": "reviewTasks"
+        }
+      ],
+      "id": "refreshAcademics"
+    },
+    "addReview": {
+      "id": "addReview",
+      "steps": [
+        {
+          "op": "set",
+          "value": "复习{{nextExamCourse}}",
+          "id": "t",
+          "saveAs": "reviewTitle"
+        },
+        {
+          "op": "set",
+          "value": "{{reviewDate}}T{{reviewStart}}:00",
+          "id": "s",
+          "saveAs": "reviewStartAt"
+        },
+        {
+          "op": "set",
+          "value": "{{reviewDate}}T{{reviewEnd}}:00",
+          "id": "e",
+          "saveAs": "reviewEndAt"
+        },
+        {
+          "id": "add",
+          "relatedExamAt": "nextExamStartsAt",
+          "op": "calendar_add_event",
+          "endAt": "reviewEndAt",
+          "relatedExamId": "nextExamId",
+          "title": "reviewTitle",
+          "saveOkAs": "reviewAdded",
+          "startAt": "reviewStartAt"
+        },
+        {
+          "op": "emit",
+          "input": "reviewAdded",
+          "id": "o",
+          "saveAs": "reviewAdded"
+        }
+      ]
+    },
+    "removeReview": {
+      "id": "removeReview",
+      "steps": [
+        {
+          "op": "calendar_remove_event",
+          "input": "eventId",
+          "id": "rm",
+          "saveOkAs": "reviewRemoved"
+        },
+        {
+          "op": "emit",
+          "input": "reviewRemoved",
+          "id": "o",
+          "saveAs": "reviewRemoved"
+        }
+      ]
+    },
+    "refreshCredit": {
+      "steps": [
+        {
+          "saveMandatoryTotalTextAs": "creditMandatoryTotalText",
+          "saveRequiredTotalAs": "creditRequiredTotal",
+          "saveEarnedAs": "creditEarned",
+          "saveElectiveTotalTextAs": "creditElectiveTotalText",
+          "saveRequiredEarnedTextAs": "creditRequiredEarnedText",
+          "id": "cs",
+          "op": "credit_summary",
+          "input": "planCourses",
+          "saveElectiveTotalAs": "creditElectiveTotal",
+          "saveRemainingAs": "creditRemaining",
+          "savePendingTextAs": "creditPendingText",
+          "savePlanEarnedTextAs": "creditPlanEarnedText",
+          "saveEarnedTextAs": "creditEarnedText",
+          "saveElectiveEarnedAs": "creditElectiveEarned",
+          "saveRequiredEarnedAs": "creditRequiredEarned",
+          "savePendingAs": "creditPending",
+          "saveOngoingAs": "creditOngoing",
+          "saveRemainingTextAs": "creditRemainingText",
+          "saveElectiveEarnedTextAs": "creditElectiveEarnedText",
+          "saveCourseCountAs": "creditCourseCount",
+          "savePlanEarnedAs": "creditPlanEarned",
+          "saveRatioAs": "creditRatio",
+          "saveRequiredTotalTextAs": "creditRequiredTotalText",
+          "saveMandatoryTotalAs": "creditMandatoryTotal",
+          "saveRatioTextAs": "creditRatioText",
+          "saveOngoingTextAs": "creditOngoingText"
+        },
+        {
+          "input": "planCourses",
+          "saveRemainingTextAs": "generalRemaining",
+          "requirements": [
+            {
+              "matchers": [
+                "国家安全"
+              ],
+              "name": "国家安全教育",
+              "credit": 1
+            },
+            {
+              "matchers": [
+                "美育",
+                "艺术",
+                "音乐",
+                "美术",
+                "鉴赏",
+                "书画",
+                "舞蹈",
+                "戏剧"
+              ],
+              "name": "美育通识课",
+              "credit": 2
+            },
+            {
+              "matchers": [
+                "通识"
+              ],
+              "name": "其他任选通识课",
+              "credit": 2
+            }
+          ],
+          "op": "match_requirements",
+          "saveRequiredTotalTextAs": "generalRequiredTotal",
+          "saveEarnedTotalTextAs": "generalEarnedTotal",
+          "id": "gr",
+          "saveItemsAs": "generalReqs"
+        },
+        {
+          "input": "creditEarnedText",
+          "id": "c1",
+          "saveAs": "creditEarnedText",
+          "op": "emit"
+        },
+        {
+          "input": "creditOngoingText",
+          "id": "c2",
+          "saveAs": "creditOngoingText",
+          "op": "emit"
+        },
+        {
+          "input": "creditPendingText",
+          "id": "c3",
+          "saveAs": "creditPendingText",
+          "op": "emit"
+        },
+        {
+          "input": "creditRequiredTotalText",
+          "id": "c4",
+          "saveAs": "creditRequiredTotalText",
+          "op": "emit"
+        },
+        {
+          "input": "creditMandatoryTotalText",
+          "id": "c5",
+          "saveAs": "creditMandatoryTotalText",
+          "op": "emit"
+        },
+        {
+          "input": "creditRequiredEarnedText",
+          "id": "c6",
+          "saveAs": "creditRequiredEarnedText",
+          "op": "emit"
+        },
+        {
+          "input": "creditElectiveEarnedText",
+          "id": "c7",
+          "saveAs": "creditElectiveEarnedText",
+          "op": "emit"
+        },
+        {
+          "input": "creditElectiveTotalText",
+          "id": "c8",
+          "saveAs": "creditElectiveTotalText",
+          "op": "emit"
+        },
+        {
+          "input": "creditPlanEarnedText",
+          "id": "c9",
+          "saveAs": "creditPlanEarnedText",
+          "op": "emit"
+        },
+        {
+          "input": "creditRemainingText",
+          "id": "c10",
+          "saveAs": "creditRemainingText",
+          "op": "emit"
+        },
+        {
+          "input": "creditRatio",
+          "id": "c11",
+          "saveAs": "creditRatio",
+          "op": "emit"
+        },
+        {
+          "input": "creditRatioText",
+          "id": "c12",
+          "saveAs": "creditRatioText",
+          "op": "emit"
+        },
+        {
+          "input": "generalReqs",
+          "id": "c13",
+          "saveAs": "generalReqs",
+          "op": "emit"
+        },
+        {
+          "input": "generalEarnedTotal",
+          "id": "c14",
+          "saveAs": "generalEarnedTotal",
+          "op": "emit"
+        },
+        {
+          "input": "generalRequiredTotal",
+          "id": "c15",
+          "saveAs": "generalRequiredTotal",
+          "op": "emit"
+        },
+        {
+          "input": "generalRemaining",
+          "id": "c16",
+          "saveAs": "generalRemaining",
+          "op": "emit"
+        }
+      ],
+      "id": "refreshCredit"
+    },
+    "refreshCalendar": {
+      "steps": [
+        {
+          "value": [
+            {
+              "name": "中秋节",
+              "end": "2026-09-15",
+              "start": "2026-09-15"
+            },
+            {
+              "name": "国庆节",
+              "end": "2026-10-07",
+              "start": "2026-10-01"
+            },
+            {
+              "name": "元旦",
+              "end": "2027-01-01",
+              "start": "2027-01-01"
+            },
+            {
+              "name": "清明节",
+              "end": "2027-04-05",
+              "start": "2027-04-03"
+            },
+            {
+              "name": "劳动节",
+              "end": "2027-05-05",
+              "start": "2027-05-01"
+            },
+            {
+              "name": "端午节",
+              "end": "2027-06-09",
+              "start": "2027-06-09"
+            },
+            {
+              "name": "中秋节",
+              "end": "2027-09-15",
+              "start": "2027-09-15"
+            },
+            {
+              "name": "国庆节",
+              "end": "2027-10-07",
+              "start": "2027-10-01"
+            },
+            {
+              "name": "元旦",
+              "end": "2028-01-01",
+              "start": "2028-01-01"
+            }
+          ],
+          "op": "set",
+          "saveAs": "holidays",
+          "id": "hset"
+        },
+        {
+          "value": [
+            {
+              "startDate": "2026-08-31",
+              "totalWeeks": 20,
+              "id": "2026-2027-1"
+            },
+            {
+              "startDate": "2027-02-22",
+              "totalWeeks": 20,
+              "id": "2026-2027-2"
+            },
+            {
+              "startDate": "2027-08-30",
+              "totalWeeks": 20,
+              "id": "2027-2028-1"
+            }
+          ],
+          "op": "set",
+          "saveAs": "builtinTerms",
+          "id": "bset"
+        },
+        {
+          "activeId": "activeSemesterId",
+          "monthIn": "calendarMonth",
+          "saveListAs": "termEntries",
+          "op": "semester_overview",
+          "builtin": "builtinTerms",
+          "saveMonthAs": "calendarMonth",
+          "semesters": "semesters",
+          "id": "so"
+        },
+        {
+          "id": "ho",
+          "saveUpcomingAs": "upcomingHolidays",
+          "saveMarksAs": "calendarMarks",
+          "holidays": "holidays",
+          "month": "calendarMonth",
+          "op": "holiday_overview"
+        },
+        {
+          "input": "termEntries",
+          "op": "emit",
+          "saveAs": "termEntries",
+          "id": "e1"
+        },
+        {
+          "input": "calendarMonth",
+          "op": "emit",
+          "saveAs": "calendarMonth",
+          "id": "e2"
+        },
+        {
+          "input": "calendarMarks",
+          "op": "emit",
+          "saveAs": "calendarMarks",
+          "id": "e3"
+        },
+        {
+          "input": "upcomingHolidays",
+          "op": "emit",
+          "saveAs": "upcomingHolidays",
+          "id": "e4"
+        },
+        {
+          "saveAs": "holidays",
+          "id": "e5",
+          "op": "emit",
+          "input": "holidays"
+        }
+      ],
+      "id": "refreshCalendar"
+    },
+    "pickMonth": {
+      "steps": [
+        {
+          "id": "ho",
+          "saveUpcomingAs": "upcomingHolidays",
+          "saveMarksAs": "calendarMarks",
+          "holidays": "holidays",
+          "month": "calendarMonth",
+          "op": "holiday_overview"
+        },
+        {
+          "input": "calendarMarks",
+          "op": "emit",
+          "saveAs": "calendarMarks",
+          "id": "e1"
+        },
+        {
+          "input": "upcomingHolidays",
+          "op": "emit",
+          "saveAs": "upcomingHolidays",
+          "id": "e2"
+        }
+      ],
+      "id": "pickMonth"
+    }
+  }
+}
