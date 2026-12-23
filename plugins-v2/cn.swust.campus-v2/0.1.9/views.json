@@ -3,7 +3,9 @@
   "pages": {
     "academics": {
       "title": "成绩",
-      "actions": {},
+      "actions": {
+        "trialGpa": "gpaTrial"
+      },
       "root": {
         "type": "column",
         "gap": 12,
@@ -79,6 +81,34 @@
                     "action": "openCredit",
                     "tone": "accent",
                     "enabled": true
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "label": "预计成绩与目标绩点试算",
+                "action": "trialGpa",
+                "tone": "accent",
+                "enabled": true
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "试算后绩点",
+                    "value": {
+                      "field": "trialProjected"
+                    },
+                    "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "所需预计分数",
+                    "value": {
+                      "field": "trialRequired"
+                    },
+                    "tone": "warm"
                   }
                 ]
               },
