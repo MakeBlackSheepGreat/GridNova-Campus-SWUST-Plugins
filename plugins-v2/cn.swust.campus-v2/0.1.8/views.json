@@ -72,6 +72,13 @@
                       "field": "creditProgressText"
                     },
                     "tone": "warm"
+                  },
+                  {
+                    "type": "button",
+                    "label": "查看学分进度",
+                    "action": "openCredit",
+                    "tone": "accent",
+                    "enabled": true
                   }
                 ]
               },
@@ -333,7 +340,10 @@
           }
         ]
       },
-      "background": "warm"
+      "background": "warm",
+      "routes": {
+        "openCredit": "credit"
+      }
     },
     "hub": {
       "title": "综合",
@@ -907,6 +917,165 @@
             "type": "styledText",
             "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
             "style": "caption"
+          }
+        ]
+      }
+    },
+    "credit": {
+      "title": "学分进度",
+      "actions": {},
+      "routes": {
+        "back": "academics"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回成绩",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "培养方案学分",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "已获学分",
+                    "value": {
+                      "field": "earnedCredit"
+                    },
+                    "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "需修学分",
+                    "value": {
+                      "field": "planTotalCredit"
+                    },
+                    "tone": "warm"
+                  }
+                ]
+              },
+              {
+                "type": "progress",
+                "value": {
+                  "field": "creditRate"
+                },
+                "label": "学分进度",
+                "trailing": {
+                  "field": "creditProgressText"
+                },
+                "tone": "warm"
+              },
+              {
+                "type": "metric",
+                "label": "未修学分",
+                "value": {
+                  "field": "remainingCredit"
+                },
+                "tone": "warm"
+              }
+            ]
+          },
+          {
+            "type": "collection",
+            "id": "planCoursesList",
+            "bind": "planCourses",
+            "titleField": "courseName",
+            "searchHint": "搜索培养方案课程",
+            "emptyText": "暂无培养方案数据。登录教务系统并同步培养方案后可查看。",
+            "filters": [
+              {
+                "label": "已修完",
+                "field": "completed",
+                "value": true
+              },
+              {
+                "label": "未修完",
+                "field": "completed",
+                "value": false
+              }
+            ],
+            "sorts": [
+              {
+                "label": "学分",
+                "field": "credit",
+                "numeric": true,
+                "descending": true
+              },
+              {
+                "label": "课程名",
+                "field": "courseName"
+              }
+            ],
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 14,
+              "children": [
+                {
+                  "type": "row",
+                  "alignment": "center",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "courseName"
+                      },
+                      "style": "subtitle"
+                    },
+                    {
+                      "type": "badge",
+                      "label": {
+                        "field": "statusText"
+                      },
+                      "tone": "success"
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "badge",
+                      "label": {
+                        "field": "courseType"
+                      },
+                      "tone": "warm"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "credit"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "suggestedSemester"
+                      },
+                      "style": "caption"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
