@@ -378,6 +378,13 @@
                 "type": "styledText",
                 "value": "月历 · 放假安排 · 我的日程",
                 "style": "caption"
+              },
+              {
+                "type": "button",
+                "label": "打开完整校历",
+                "action": "openCalendar",
+                "tone": "accent",
+                "enabled": true
               }
             ]
           },
@@ -415,6 +422,13 @@
                     "type": "styledText",
                     "value": "成绩 · 考试 · 课表",
                     "style": "caption"
+                  },
+                  {
+                    "type": "button",
+                    "label": "打开老教务",
+                    "action": "openOldJw",
+                    "tone": "accent",
+                    "enabled": true
                   }
                 ]
               },
@@ -432,6 +446,13 @@
                     "type": "styledText",
                     "value": "实验安排与选课",
                     "style": "caption"
+                  },
+                  {
+                    "type": "button",
+                    "label": "打开实验教务",
+                    "action": "openLabJw",
+                    "tone": "accent",
+                    "enabled": true
                   }
                 ]
               }
@@ -455,6 +476,13 @@
                     "type": "styledText",
                     "value": "校园服务聚合入口",
                     "style": "caption"
+                  },
+                  {
+                    "type": "button",
+                    "label": "打开一站式大厅",
+                    "action": "openHall",
+                    "tone": "accent",
+                    "enabled": true
                   }
                 ]
               }
@@ -484,6 +512,13 @@
                 "type": "styledText",
                 "value": "25 个班 · 负责人、师资、培养模式",
                 "style": "caption"
+              },
+              {
+                "type": "button",
+                "label": "查看创新实践班",
+                "action": "openInnovation",
+                "tone": "accent",
+                "enabled": true
               }
             ]
           },
@@ -506,12 +541,321 @@
                 "type": "styledText",
                 "value": "班车时刻、站点与线路信息",
                 "style": "caption"
+              },
+              {
+                "type": "button",
+                "label": "查看校园班车",
+                "action": "openBus",
+                "tone": "accent",
+                "enabled": true
               }
             ]
           }
         ]
       },
-      "background": "warm"
+      "background": "warm",
+      "routes": {
+        "openCalendar": "calendar",
+        "openOldJw": "oldJw",
+        "openLabJw": "labJw",
+        "openHall": "hall",
+        "openInnovation": "innovation",
+        "openBus": "bus"
+      }
+    },
+    "calendar": {
+      "title": "完整校历",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "完整校历",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "月历、放假安排与我的日程",
+                "style": "body"
+              },
+              {
+                "type": "badge",
+                "label": "v2 草稿页面",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
+            "style": "caption"
+          }
+        ]
+      }
+    },
+    "hall": {
+      "title": "一站式大厅",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "一站式大厅",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "校园服务聚合入口",
+                "style": "body"
+              },
+              {
+                "type": "badge",
+                "label": "v2 草稿页面",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
+            "style": "caption"
+          }
+        ]
+      }
+    },
+    "innovation": {
+      "title": "创新实践班",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "创新实践班",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "2026 年创新实践班 · 25 个班 · 负责人、师资与培养模式",
+                "style": "body"
+              },
+              {
+                "type": "badge",
+                "label": "v2 草稿页面",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
+            "style": "caption"
+          }
+        ]
+      }
+    },
+    "bus": {
+      "title": "校园班车",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "校园班车",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "班车时刻、站点与线路信息",
+                "style": "body"
+              },
+              {
+                "type": "badge",
+                "label": "v2 草稿页面",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
+            "style": "caption"
+          }
+        ]
+      }
+    },
+    "oldJw": {
+      "title": "老教务",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "老教务",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "成绩、考试与课表查询入口",
+                "style": "body"
+              },
+              {
+                "type": "badge",
+                "label": "v2 草稿页面",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
+            "style": "caption"
+          }
+        ]
+      }
+    },
+    "labJw": {
+      "title": "实验教务",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "button",
+            "label": "← 返回综合",
+            "action": "back",
+            "tone": "accent",
+            "enabled": true
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "padding": 16,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "实验教务",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "实验安排与选课入口",
+                "style": "body"
+              },
+              {
+                "type": "badge",
+                "label": "v2 草稿页面",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
+            "style": "caption"
+          }
+        ]
+      }
     }
   }
 }

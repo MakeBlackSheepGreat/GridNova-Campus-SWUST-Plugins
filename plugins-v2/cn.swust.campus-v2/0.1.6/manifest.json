@@ -5,7 +5,7 @@
   "description": "按外部插件运行时 v2 重制的校本插件第一切片：成绩与学业主页使用 v2 富组件与 data.read 只读快照。",
   "functionType": "page",
   "category": "campus",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "hostRange": ">=1.0.0 <2.0.0",
   "license": "MIT",
   "permissions": [
