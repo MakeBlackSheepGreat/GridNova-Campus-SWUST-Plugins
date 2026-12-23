@@ -77,20 +77,104 @@
             ]
           },
           {
-            "type": "list",
+            "type": "collection",
+            "id": "gradesList",
             "bind": "grades",
-            "emptyText": "暂无成绩数据。",
-            "item": {
-              "type": "card",
-              "title": {
-                "field": "courseName"
+            "titleField": "courseName",
+            "searchHint": "搜索课程",
+            "emptyText": "还没有成绩数据",
+            "filters": [
+              {
+                "label": "必修",
+                "field": "courseType",
+                "value": "必修"
               },
-              "subtitle": {
-                "field": "credit"
+              {
+                "label": "限选",
+                "field": "courseType",
+                "value": "限选"
               },
-              "trailing": {
-                "field": "scoreText"
+              {
+                "label": "任选",
+                "field": "courseType",
+                "value": "任选"
+              },
+              {
+                "label": "体育",
+                "field": "courseType",
+                "value": "体育"
               }
+            ],
+            "sorts": [
+              {
+                "label": "分数从高到低",
+                "field": "score",
+                "numeric": true,
+                "descending": true
+              },
+              {
+                "label": "学分",
+                "field": "credit",
+                "numeric": true,
+                "descending": true
+              },
+              {
+                "label": "课程名",
+                "field": "courseName"
+              }
+            ],
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 14,
+              "children": [
+                {
+                  "type": "row",
+                  "alignment": "center",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "courseName"
+                      },
+                      "style": "subtitle"
+                    },
+                    {
+                      "type": "badge",
+                      "label": {
+                        "field": "scoreText"
+                      },
+                      "tone": "warm"
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "courseType"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "credit"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "gradePoint"
+                      },
+                      "style": "caption"
+                    }
+                  ]
+                }
+              ]
             }
           }
         ]
