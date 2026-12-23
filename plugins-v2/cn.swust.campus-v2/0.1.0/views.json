@@ -51,9 +51,13 @@
               },
               {
                 "type": "progress",
-                "value": 0.07,
-                "label": "学分进度 7%",
-                "trailing": "查看",
+                "value": {
+                  "field": "creditRate"
+                },
+                "label": "学分进度",
+                "trailing": {
+                  "field": "creditProgressText"
+                },
                 "tone": "warm"
               }
             ]
