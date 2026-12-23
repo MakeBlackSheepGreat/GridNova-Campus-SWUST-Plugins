@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "flows": {
+    "preview": {
+      "id": "preview",
+      "steps": [
+        {
+          "id": "seed",
+          "op": "set",
+          "value": "ready",
+          "saveAs": "status"
+        }
+      ]
+    }
+  }
+}

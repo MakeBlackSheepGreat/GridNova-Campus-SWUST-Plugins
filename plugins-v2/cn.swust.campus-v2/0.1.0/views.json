@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "pages": {
+    "academics": {
+      "title": "成绩",
+      "actions": {},
+      "root": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {
+            "type": "segmented",
+            "id": "gradesSegment",
+            "options": [
+              "成绩",
+              "考试"
+            ],
+            "selected": 0
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "children": [
+              {
+                "type": "styledText",
+                "value": "全部修读记录",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "平均学分绩点",
+                    "value": {
+                      "field": "gpa"
+                    },
+                    "caption": "满分 5.0",
+                    "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "加权平均分",
+                    "value": {
+                      "field": "weightedAverage"
+                    },
+                    "tone": "warm"
+                  }
+                ]
+              },
+              {
+                "type": "progress",
+                "value": 0.07,
+                "label": "学分进度 7%",
+                "trailing": "查看",
+                "tone": "warm"
+              }
+            ]
+          },
+          {
+            "type": "collapsible",
+            "title": "成绩分析",
+            "subtitle": "分布、学期变化与计算口径",
+            "children": [
+              {
+                "type": "styledText",
+                "value": {
+                  "field": "gradeCount"
+                },
+                "style": "body"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "bind": "grades",
+            "emptyText": "暂无成绩数据。",
+            "item": {
+              "type": "card",
+              "title": {
+                "field": "courseName"
+              },
+              "subtitle": {
+                "field": "credit"
+              },
+              "trailing": {
+                "field": "scoreText"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hub": {
+      "title": "综合",
+      "actions": {},
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "warm",
+            "children": [
+              {
+                "type": "styledText",
+                "value": "入口访问说明",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "校历和校园档案离线可用。教务系统需连接校园网或先登录 aTrust。",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "学习",
+            "style": "title"
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "children": [
+              {
+                "type": "styledText",
+                "value": "查看完整校历",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "月历 · 放假安排 · 我的日程",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "特色培养",
+            "style": "title"
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "children": [
+              {
+                "type": "styledText",
+                "value": "2026 年创新实践班",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "25 个班 · 负责人、师资、培养模式",
+                "style": "caption"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
