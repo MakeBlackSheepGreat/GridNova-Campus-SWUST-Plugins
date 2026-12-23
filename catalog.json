@@ -3,7 +3,7 @@
   "id": "cn.swust.plugins",
   "name": "西南科技大学校本插件市场",
   "description": "存放西南科技大学校本功能相关插件，提供规范元数据、签名制品与应用安装索引。",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "repositories": [
     {
       "provider": "atomgit",
@@ -21,28 +21,29 @@
     {
       "id": "cn.swust.campus-index",
       "name": "西南科技大学校本助手",
-      "summary": "西南科技大学校本功能聚合入口：校园入口索引，以及待接入的教务同步、成绩考试等子功能。",
-      "description": "当前提供离线校园入口索引，并集中声明后续教务系统同步、成绩与考试查询、校历与放假、综合页与校园服务等子功能；子功能未接入前明确标注待接入。",
-      "version": "0.2.0",
+      "summary": "校本功能聚合入口：离线校园入口索引，说明各子功能接入状态；教务课表同步实验版已独立上架。",
+      "description": "提供离线校园入口索引，并明确标注各子功能状态。教务课表同步实验版由独立插件 cn.swust.jwglxt-sync 提供；成绩与考试、校历与放假、综合页与校园服务、培养方案/学分/创新实践班仍待迁移，不把待接入项写成可用能力。",
+      "version": "0.3.0",
       "license": "MIT",
       "functionType": "page",
       "category": "campus",
       "status": "signed",
-      "sizeBytes": 2043,
-      "sha256": "d85a6830b1a4f93080ada42a040a27c6b2b4dd56865a6191010e887f76419298",
+      "sizeBytes": 2531,
+      "sha256": "4742774471ea2e43fab2685b81cf462c26e24fbb5e6d273826e4e60069f6d85b",
       "paths": {
-        "readme": "plugins/cn.swust.campus-index/0.2.0/README.md",
-        "artifact": "plugins/cn.swust.campus-index/0.2.0/plugin.gnplugin",
-        "signature": "plugins/cn.swust.campus-index/0.2.0/plugin.sig.json",
-        "publisher": "plugins/cn.swust.campus-index/0.2.0/publisher.json"
+        "readme": "plugins/cn.swust.campus-index/0.3.0/README.md",
+        "artifact": "plugins/cn.swust.campus-index/0.3.0/plugin.gnplugin",
+        "signature": "plugins/cn.swust.campus-index/0.3.0/plugin.sig.json",
+        "publisher": "plugins/cn.swust.campus-index/0.3.0/publisher.json"
       },
       "publisherKeyId": "ed25519:c152c23e418c28d8",
       "features": [
         "校园入口索引",
-        "教务系统同步（待接入）",
+        "教务课表同步（实验版，独立插件 cn.swust.jwglxt-sync）",
         "成绩与考试查询（待接入）",
         "校历与放假（待接入）",
-        "综合页与校园服务（待接入）"
+        "综合页与校园服务（待接入）",
+        "培养方案、学分与创新实践班（待接入）"
       ],
       "permissions": [],
       "privacy": {
@@ -72,8 +73,75 @@
         "academics"
       ],
       "hostRange": ">=1.0.0 <2.0.0",
-      "supportedAppVersions": ">=5.2.0-pre.1 <6.0.0",
+      "supportedAppVersions": ">=5.2.0-pre.5 <6.0.0",
       "channel": "beta"
+    },
+    {
+      "id": "cn.swust.jwglxt-sync",
+      "name": "西南科技大学教务课表同步（实验）",
+      "summary": "纯声明式 flow v2 实验插件：CAS 密码登录后抓取指定学期课表并输出标准化学期/课程/时段。",
+      "description": "通过宿主运行器输入账号、密码与学期参数，执行 CAS 密码登录与 JWGLXT 指定学期课表抓取，输出中性记录供预览确认写回。实验渠道：仅密码流程与课表，不含图形验证码、成绩、考试、学籍、培养方案、校历或校园服务；尚未用真实账号完成端到端验收。",
+      "version": "0.1.0",
+      "license": "MIT",
+      "functionType": "dataSource",
+      "category": "academics",
+      "status": "signed",
+      "sizeBytes": 6707,
+      "sha256": "7daf7827c51e42a437bc87e38d44bb156c3674eee10a234c2e70901f119c5542",
+      "paths": {
+        "readme": "plugins/cn.swust.jwglxt-sync/0.1.0/README.md",
+        "artifact": "plugins/cn.swust.jwglxt-sync/0.1.0/plugin.gnplugin",
+        "signature": "plugins/cn.swust.jwglxt-sync/0.1.0/plugin.sig.json",
+        "publisher": "plugins/cn.swust.jwglxt-sync/0.1.0/publisher.json"
+      },
+      "publisherKeyId": "ed25519:c152c23e418c28d8",
+      "features": [
+        "CAS 统一认证密码登录（实验）",
+        "JWGLXT 指定学期课表抓取（实验）",
+        "标准化课表与时段输出（实验）"
+      ],
+      "permissions": [
+        {
+          "capability": "network.request",
+          "origins": [
+            "https://cas.swust.edu.cn",
+            "https://jwxt.swust.edu.cn"
+          ]
+        }
+      ],
+      "privacy": {
+        "collectsAccount": true,
+        "collectsCookies": true,
+        "readsAcademicData": true,
+        "tracksUsage": false,
+        "networkOrigins": [
+          "https://cas.swust.edu.cn",
+          "https://jwxt.swust.edu.cn"
+        ],
+        "storesUserData": false
+      },
+      "entry": {
+        "flows": "flows.json",
+        "views": "views.json"
+      },
+      "contributes": [
+        {
+          "slot": "source.adapter",
+          "flow": "loginAndTimetable",
+          "view": "report"
+        }
+      ],
+      "tags": [
+        "gridnova.campus.plugin",
+        "gridnova.official",
+        "academics",
+        "schedule",
+        "sync",
+        "experimental"
+      ],
+      "hostRange": ">=1.0.0 <2.0.0",
+      "supportedAppVersions": ">=5.2.0-pre.5 <6.0.0",
+      "channel": "experimental"
     }
   ],
   "standardVersion": "gridnova-plugin-catalog@2"

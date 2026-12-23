@@ -59,3 +59,9 @@ python tools/validate_repo.py
 ```
 
 校验包含：标准版本号、SemVer、渠道枚举、标签规范与必需特殊标签、hostRange/supportedAppVersions、manifest 与 catalog 身份/权限/features/hostRange 一致性、单 id 当前版本唯一性、制品大小与摘要、私钥禁入。
+## 离线签名压缩包（2026-12-23）
+
+- 每个上架版本目录同时提供 `plugin.gnplugin.zip`。zip 根目录（或单一顶层目录）包含四个条目：`plugin.gnplugin`、`plugin.sig.json`、`publisher.json`、`README.md`，不允许额外文件、重复条目、绝对路径或 `..` 点段。
+- 应用插件商店「导入压缩包」在内存中读取 zip：输入上限 8 MiB、制品 6 MiB、README 256 KiB、签名/公钥各 16 KiB；不将 zip 条目路径直接写到磁盘。
+- 解包后仍按 `.gnplugin` 规范重算制品摘要，并校验发布者 keyId、签名绑定摘要与 Ed25519 签名；之后走与在线商店相同的用户确认、首次信任发布者、安装/更新/回滚流程。离线安装的 `source` 记录为 `local://bundle/<文件名>`。
+- 离线包仅改变分发容器，不降低签名与权限门禁；不带签名的裸 zip、裸 `.gnplugin` 或只有目录源码的压缩包不可安装。

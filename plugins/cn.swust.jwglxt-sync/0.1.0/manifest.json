@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "cn.swust.jwglxt-sync",
-  "name": "西南科技大学教务同步（实验）",
-  "description": "纯声明式 flow v2 教务登录与当前学期课表抓取实验包；尚未完成真实账号验证与商店发布。",
+  "name": "西南科技大学教务课表同步（实验）",
+  "description": "纯声明式 flow v2 实验包：CAS 密码登录与指定学期课表抓取，输出标准化学期、课程与时段记录；不含验证码分支及成绩、考试、培养方案等迁移能力。",
   "functionType": "dataSource",
   "category": "academics",
   "version": "0.1.0",
@@ -30,8 +30,8 @@
     }
   ],
   "features": [
-    "CAS 统一认证登录（实验）",
-    "JWGLXT 当前学期课表抓取（实验）",
-    "标准化课表/时段输出（实验）"
+    "CAS 统一认证密码登录（实验）",
+    "JWGLXT 指定学期课表抓取（实验）",
+    "标准化课表与时段输出（实验）"
   ]
 }

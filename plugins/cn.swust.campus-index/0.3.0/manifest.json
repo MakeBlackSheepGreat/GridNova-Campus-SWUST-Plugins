@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "cn.swust.campus-index",
+  "name": "西南科技大学校本助手",
+  "description": "西南科技大学校本功能聚合入口：提供校园入口索引，并说明各子功能接入状态；教务课表同步实验版已独立上架，其余能力仍待迁移。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.3.0",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.page",
+      "flow": "preview",
+      "view": "directory"
+    }
+  ],
+  "features": [
+    "校园入口索引",
+    "教务课表同步（实验版，独立插件 cn.swust.jwglxt-sync）",
+    "成绩与考试查询（待接入）",
+    "校历与放假（待接入）",
+    "综合页与校园服务（待接入）",
+    "培养方案、学分与创新实践班（待接入）"
+  ]
+}

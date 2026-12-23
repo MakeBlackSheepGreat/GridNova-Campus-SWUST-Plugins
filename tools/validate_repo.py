@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Validate a GridNova declarative plugin repository (stdlib only)."""
-import hashlib, json, pathlib, re, sys
+import hashlib, json, pathlib, re, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 errors = []
@@ -66,6 +66,21 @@ for plugin in catalog.get('plugins', []):
         if len(data) != plugin.get('sizeBytes'): err(f'{pid}@{ver} sizeBytes mismatch')
         actual = hashlib.sha256(data).hexdigest()
         if actual != plugin.get('sha256'): err(f'{pid}@{ver} sha256 mismatch')
+    bundle = ver_dir / 'plugin.gnplugin.zip'
+    if not bundle.is_file():
+        err(f'{pid}@{ver}: offline signed bundle plugin.gnplugin.zip missing')
+    else:
+        try:
+            with zipfile.ZipFile(bundle) as z:
+                names = set(z.namelist())
+                expected = {'plugin.gnplugin','plugin.sig.json','publisher.json','README.md'}
+                if names != expected:
+                    err(f'{pid}@{ver}: bundle entries mismatch {sorted(names)}')
+                for name in expected & names:
+                    if z.read(name) != (ver_dir / name).read_bytes():
+                        err(f'{pid}@{ver}: bundle entry differs from disk: {name}')
+        except Exception as exc:
+            err(f'{pid}@{ver}: bundle invalid: {exc}')
     mf = ver_dir / 'manifest.json'
     if mf.is_file():
         try:
