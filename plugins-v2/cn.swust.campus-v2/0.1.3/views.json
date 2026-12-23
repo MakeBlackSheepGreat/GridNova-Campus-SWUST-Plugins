@@ -46,6 +46,14 @@
                       "field": "weightedAverage"
                     },
                     "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "必修绩点",
+                    "value": {
+                      "field": "requiredGpaText"
+                    },
+                    "tone": "warm"
                   }
                 ]
               },
@@ -70,9 +78,59 @@
               {
                 "type": "styledText",
                 "value": {
-                  "field": "gradeCount"
+                  "field": "analysisSummary"
                 },
                 "style": "body"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": {
+                      "field": "bucket90Text"
+                    },
+                    "tone": "success"
+                  },
+                  {
+                    "type": "badge",
+                    "label": {
+                      "field": "bucket80Text"
+                    },
+                    "tone": "accent"
+                  },
+                  {
+                    "type": "badge",
+                    "label": {
+                      "field": "bucket70Text"
+                    },
+                    "tone": "warm"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": {
+                      "field": "bucket60Text"
+                    },
+                    "tone": "warning"
+                  },
+                  {
+                    "type": "badge",
+                    "label": {
+                      "field": "bucketFailText"
+                    },
+                    "tone": "danger"
+                  }
+                ]
+              },
+              {
+                "type": "styledText",
+                "value": "分布按累计修读课程的数值成绩计算",
+                "style": "caption"
               }
             ]
           },
