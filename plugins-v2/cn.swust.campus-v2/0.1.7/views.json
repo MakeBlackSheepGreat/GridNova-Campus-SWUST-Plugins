@@ -588,26 +588,80 @@
             "children": [
               {
                 "type": "styledText",
-                "value": "完整校历",
+                "value": "我的日程",
                 "style": "title",
                 "color": "warm"
               },
               {
-                "type": "styledText",
-                "value": "月历、放假安排与我的日程",
-                "style": "body"
-              },
-              {
-                "type": "badge",
-                "label": "v2 草稿页面",
-                "tone": "warning"
+                "type": "metric",
+                "label": "日历日程",
+                "value": {
+                  "field": "calendarEventCount"
+                },
+                "caption": "来自当前本地日程记录",
+                "tone": "warm"
               }
             ]
           },
           {
-            "type": "styledText",
-            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
-            "style": "caption"
+            "type": "collection",
+            "id": "calendarEventsList",
+            "bind": "calendarEvents",
+            "titleField": "title",
+            "searchHint": "搜索日程",
+            "emptyText": "暂无日程数据。",
+            "sorts": [
+              {
+                "label": "开始时间",
+                "field": "startAt"
+              }
+            ],
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 14,
+              "children": [
+                {
+                  "type": "row",
+                  "alignment": "center",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "title"
+                      },
+                      "style": "subtitle"
+                    },
+                    {
+                      "type": "badge",
+                      "label": "日程",
+                      "tone": "warm"
+                    }
+                  ]
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "location"
+                  },
+                  "style": "body"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "startAt"
+                  },
+                  "style": "caption"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "note"
+                  },
+                  "style": "caption"
+                }
+              ]
+            }
           }
         ]
       }
