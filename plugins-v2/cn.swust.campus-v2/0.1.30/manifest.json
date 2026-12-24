@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "外部插件运行时 v2 校务草稿：恢复统一认证密码登录与 JWGLXT 指定学期课表抓取预览，并保持考试复习闭环对齐。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.30",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "成绩与考试主页（v2 重制）",
+    "综合主页（v2 重制）",
+    "data.read 只读课表数据快照",
+    "创新实践班 25 班分组、搜索与详情（v2 重制）",
+    "综合页管理（拖动排序、固定、显隐、恢复默认与本地持久化）",
+    "综合页行级链接/拨号/班车时刻 sheet（v5.1.1 样式）",
+    "学分页三维度分组筛选（性质/状态/学期与二级 chips）"
+  ]
+}
