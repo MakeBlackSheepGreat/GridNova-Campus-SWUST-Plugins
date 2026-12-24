@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "外部插件运行时 v2 校务：数据源页支持真实可切换的新教务、实验教务（AEXP）与老教务（matrix）独立同步动作（每源有界≤16 请求）；新教务全量补学籍与培养方案写回（空结果保留旧值），并支持待验证会话恢复；卡片只展示短状态，结果统一到同步反馈。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.35",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn",
+        "https://sjjx.dean.swust.edu.cn",
+        "https://matrix.dean.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "数据源页（三张真实可切换源卡/账号卡/重验退出/轻量全量按钮）",
+    "新教务同步动作（轻量/全量，同步写回，非标准行/空列表容错）",
+    "新教务全量学籍/培养方案写回（parse_html_records + 三表解析，空结果保留旧值）",
+    "会话恢复（session_activate.verifyExisting，待验证持久 Cookie 复核后提升为已登录）",
+    "实验教务 AEXP 同步动作（当前学期有界分页，真实表格解析，同步写回）",
+    "老教务 matrix 同步动作（门户链接发现+页面抓取+表格解析，同步写回）",
+    "同步结果统一反馈（安装启用即授权，源卡短状态，详情展示查询/写回摘要）",
+    "统一身份认证短信登录（手机号/动态码/60 秒倒计时）",
+    "登录后按 recommendedFull 自动触发全局同步编排（按启用源串行，单源失败继续）",
+    "综合主页分组与内置浏览器入口（0.1.32 保留）",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "成绩与考试主页（v2 重制）",
+    "data.read 只读课表数据快照",
+    "创新实践班 25 班分组、搜索与详情（v2 重制）",
+    "学分页三维度分组筛选（性质/状态/学期与二级 chips）"
+  ]
+}
