@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "外部插件运行时 v2 校务草稿：综合页分组收口内置浏览器网页入口，保留新版教务原生只读查询；登录与同步页支持统一身份认证短信登录，认证后仅保留轻量同步与全量同步两种真实只读查询预览。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.32",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "成绩与考试主页（v2 重制）",
+    "综合主页分组与教务服务链接（内置浏览器）",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "统一身份认证短信登录（用户触发发码、不保存凭据）",
+    "登录后轻量同步与全量同步只读预览（尚未写回）",
+    "data.read 只读课表数据快照",
+    "创新实践班 25 班分组、搜索与详情（v2 重制）",
+    "综合页管理（拖动排序、固定、显隐、恢复默认与本地持久化）",
+    "学分页三维度分组筛选（性质/状态/学期与二级 chips）"
+  ]
+}
