@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "外部插件运行时 v2 校务：数据源页复刻 v5.1.1（统一身份认证短信登录、账号状态/重验/退出、数据源开关与旧系统分组、轻量/全量同步及确认写回）；新教务为真实可用数据源，实验教务与老教务按未接入如实标注。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.33",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "数据源页（账号卡/重验退出/来源开关/旧系统分组/轻量全量同步）",
+    "统一身份认证短信登录（手机号+动态码、获取动态码、60 秒倒计时）",
+    "登录后按推荐范围自动首次同步（经确认写回）",
+    "新教务真实查询与确认写回（课表/考试/成绩；培养方案预览）",
+    "实验教务/老教务按未接入如实标注",
+    "综合主页分组与内置浏览器入口（0.1.32 保留）",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "成绩与考试主页（v2 重制）",
+    "data.read 只读课表数据快照",
+    "创新实践班 25 班分组、搜索与详情（v2 重制）",
+    "学分页三维度分组筛选（性质/状态/学期与二级 chips）"
+  ]
+}
