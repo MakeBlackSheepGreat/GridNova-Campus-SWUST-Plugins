@@ -102,6 +102,7 @@ OK 校历日程：ISO 时间拆成 dayText/startHm/endHm，视图无需再解析
   重复执行 digest 不变（幂等已验）。
 - 视图补丁只改 `academics`（`examsSorted`/`examUpcoming21` 面板）与 `calendar`（`calendarAgenda` 字段），
   其余页面逐字节等于 `.44`。
-- **本目录唯一有效制品**：`VALID version=0.1.45 digest=bac161eb1279c6132b02adc13ddaf4ae01f830aa208c183725a0c641bdad800e`。
+- **本目录唯一有效制品**：`VALID version=0.1.45 digest=5bc0bc7d909c0a0b816228fc9be5016dc49a84a3abfe1ded25cd39324ffd940d`
+  （`574be79` 的生成器已含 `sortDate`；`bac161eb`/`b6a76aa5` 都是更早的中间态测试包，已作废）。
 - 验证输出：`verify_v2_0_1_45_list_scope.dart` 9/9；`.44` 的 `verify_v2_0_1_44_plan_pdf_records.dart` 对 `.45` 9/9。
 - `G-26`「最近两学期对比」单列：宿主没有「按索引取列表尾两项」的 op，流程侧无法安全派生。

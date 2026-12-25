@@ -177,6 +177,9 @@ void main(List<String> args) async {
   final flows = _readJson(dir, 'flows.json');
   _checkManifest(manifest, expectedVersion);
   _checkFlowShape(flows);
+  if (expectedVersion == '0.1.46') {
+    await _checkGradeInsights(flows);
+  }
 
   final refresh = DeclarativeFlow.fromDocument(flows, _refreshFlowId);
   final gradeScope = DeclarativeFlow.fromDocument(flows, _gradeScopeFlowId);
@@ -386,19 +389,27 @@ Map<String, Object?> _readJson(Directory dir, String name) =>
 
 void _checkManifest(Map<String, Object?> manifest, String expectedVersion) {
   _expect(manifest['version'] == expectedVersion, 'version = ${manifest['version']}');
+  // 版本与协议必须一一对应：0.1.45 只接受 1.3.0，0.1.46 只接受 1.4.0。
+  final expectedHostRange = switch (expectedVersion) {
+    '0.1.45' => '>=1.3.0 <2.0.0',
+    '0.1.46' => '>=1.4.0 <2.0.0',
+    _ => throw StateError('不支持的目标版本 $expectedVersion'),
+  };
   _expect(
-    manifest['hostRange'] == '>=1.3.0 <2.0.0',
-    'hostRange = ${manifest['hostRange']}',
+    manifest['hostRange'] == expectedHostRange,
+    'hostRange = ${manifest['hostRange']}，期望 $expectedHostRange',
   );
   final features = (manifest['features'] as List).cast<String>();
   _expect(
     features.any((feature) => feature.startsWith('成绩与考试主页')),
     '缺少成绩与考试主页能力声明',
   );
-  _expect(
-    features.contains('考试页：未来 21 天与进行中窗口（含计数）'),
-    '缺少 21 天窗口能力声明',
-  );
+  if (expectedVersion == '0.1.45') {
+    _expect(
+      features.contains('考试页：未来 21 天与进行中窗口（含计数）'),
+      '缺少 21 天窗口能力声明',
+    );
+  }
   stdout.writeln('OK 声明：版本 $expectedVersion、hostRange 1.3.0、三项能力已登记');
 }
 
@@ -460,4 +471,132 @@ void _checkFlowShape(Map<String, Object?> flows) {
 
 void _expect(bool condition, String message) {
   if (!condition) throw StateError(message);
+}
+
+/// 0.1.46 成绩分析：0/1/2 学期与切换学期后的对比行口径。
+Future<void> _checkGradeInsights(Map<String, Object?> flows) async {
+  final refresh = DeclarativeFlow.fromDocument(flows, _refreshFlowId);
+  final scopeFlow = DeclarativeFlow.fromDocument(flows, _gradeScopeFlowId);
+
+  const twoTerms = [
+    {
+      'courseName': '合成课程甲',
+      'credit': 3.0,
+      'score': 90,
+      'gradePoint': 4.0,
+      'courseType': '必修',
+      'semesterId': '2025-2026-1',
+    },
+    {
+      'courseName': '合成课程乙',
+      'credit': 2.0,
+      'score': 80,
+      'gradePoint': 3.0,
+      'courseType': '必修',
+      'semesterId': '2025-2026-2',
+    },
+  ];
+  const oneTerm = [
+    {
+      'courseName': '合成课程甲',
+      'credit': 3.0,
+      'score': 90,
+      'gradePoint': 4.0,
+      'courseType': '必修',
+      'semesterId': '2025-2026-1',
+    },
+  ];
+
+  Future<Map<String, Object>> run(List<Map<String, Object?>> grades) => _runFlow(
+    refresh,
+    vars: {
+      'semesters': _semesters,
+      'grades': grades,
+      'exams': const <Object?>[],
+      'planCourses': const <Object?>[],
+      'calendarEvents': const <Object?>[],
+    },
+    storage: const {},
+  );
+
+  for (final (label, grades) in [
+    ('0 学期', const <Map<String, Object?>>[]),
+    ('1 学期', oneTerm),
+  ]) {
+    final result = await run(grades);
+    _expect(
+      result['hasGradeRecentComparison'] == false,
+      '$label hasGradeRecentComparison = ${result['hasGradeRecentComparison']}',
+    );
+    _expect(result['gradeRecentGpaLine'] == '', '$label gpaLine = ${result['gradeRecentGpaLine']}');
+    _expect(
+      result['gradeRecentWeightedLine'] == '',
+      '$label weightedLine = ${result['gradeRecentWeightedLine']}',
+    );
+    _expect(result['gradeExplanations'] is List, '$label explanations 类型 = ${result['gradeExplanations']}');
+    _expect(result['statsRequiredCredit'] is num, '$label statsRequiredCredit = ${result['statsRequiredCredit']}');
+  }
+
+  final both = await run(twoTerms);
+  _expect(both['hasGradeRecentComparison'] == true, '两学期应产生对比');
+  _expect(
+    '${both['gradeRecentGpaLine']}'.contains('→'),
+    '两学期 gpaLine = ${both['gradeRecentGpaLine']}',
+  );
+  _expect(
+    '${both['gradeRecentWeightedLine']}'.startsWith('加权均分'),
+    '两学期 weightedLine = ${both['gradeRecentWeightedLine']}',
+  );
+  _expect((both['gradeExplanations'] as List).isNotEmpty, '两学期应有计算口径条目');
+  _expect(
+    (both['statsRequiredCredit'] as num) > 0,
+    '两学期 statsRequiredCredit = ${both['statsRequiredCredit']}',
+  );
+
+  // 切换到单学期：对比行必须回到空串、布尔回到 false，不能残留上一次的值。
+  final switched = await _runFlow(
+    scopeFlow,
+    vars: {
+      'semesters': _semesters,
+      'grades': twoTerms,
+      'gradeSemesterScope': '2025-2026-1',
+    },
+    storage: const {'grade_semester_scope': '2025-2026-1'},
+  );
+  _expect(switched['gradeSemesterScope'] == '2025-2026-1', '切学期范围 = ${switched['gradeSemesterScope']}');
+  _expect(
+    switched['hasGradeRecentComparison'] == false,
+    '切到单学期后 hasGradeRecentComparison = ${switched['hasGradeRecentComparison']}',
+  );
+  _expect(
+    switched['gradeRecentGpaLine'] == '',
+    '切到单学期后 gpaLine = ${switched['gradeRecentGpaLine']}',
+  );
+
+  // 首次进入：本地无网络动作必须给出明确 false，且不依赖 loadPlanPdf 成功。
+  final planState = DeclarativeFlow.fromDocument(flows, 'refreshPlanState');
+  final emptyPlan = await _runFlow(
+    planState,
+    vars: const {'planCourses': <Object?>[]},
+    storage: const {},
+  );
+  _expect(emptyPlan['planPdfHasAny'] == false, '空计划 planPdfHasAny = ${emptyPlan['planPdfHasAny']}');
+  _expect(emptyPlan['planCourseCount'] == 0, '空计划 planCourseCount = ${emptyPlan['planCourseCount']}');
+  final filledPlan = await _runFlow(
+    planState,
+    vars: {
+      'planCourses': [
+        {'courseName': '合成课程', 'credit': 3.0},
+      ],
+    },
+    storage: const {},
+  );
+  _expect(filledPlan['planPdfHasAny'] == true, '有课程 planPdfHasAny = ${filledPlan['planPdfHasAny']}');
+  _expect(filledPlan['planCourseCount'] == 1, '有课程 planCourseCount = ${filledPlan['planCourseCount']}');
+
+  stdout.writeln(
+    'OK 0.1.46 成绩分析：0/1 学期空对比、2 学期有对比、切学期后对比行归零；'
+    'gradeExplanations 与 statsRequiredCredit 均有值',
+  );
+  stdout.writeln('OK 0.1.46 首次进入：refreshPlanState 在无本地课程时给出 planPdfHasAny=false');
 }
