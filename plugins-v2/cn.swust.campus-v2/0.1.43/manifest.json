@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "0.1.43 在 0.1.42 基础上补齐成绩页学期范围选择：累计徽标仅累计范围显示，统计、趋势、不及格与成绩列表随学期联动并持久化范围，失效范围自动回退全部修读记录，培养方案与 0.1.42 保持一致。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.43",
+  "hostRange": ">=1.3.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn",
+        "https://sjjx.dean.swust.edu.cn",
+        "https://matrix.dean.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "三源独立状态与进度持久化（state/progress/detail 各自记录）",
+    "源卡短状态、色调、进度与结构化最近错误详情按源对齐，批次结果优先",
+    "最近同步详情按数据源列出短状态、色调与对应详情",
+    "数据源页（三张真实可切换源卡/账号卡/重验退出/轻量全量按钮）",
+    "新教务轻量/全量同步与全量学籍/培养方案写回（空结果保留旧值）",
+    "实验教务 AEXP 当前学期有界分页同步与老教务 matrix 成绩考试同步",
+    "安装启用即授权（日常同步直接写回、统一汇总反馈）",
+    "会话恢复（session_activate.verifyExisting 复核后提升为已登录）",
+    "统一身份认证短信登录（手机号/动态码/60 秒倒计时）",
+    "综合主页分组与内置浏览器入口",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "成绩与考试主页（v2 重制，含学期范围选择与累计徽标 G-08/G-09/G-17）",
+    "创新实践班 25 班分组、搜索与详情",
+    "学分页三维度分组筛选",
+    "培养方案 PDF 链接发现（预览页 file 参数解包、PDF 信号与下载语义过滤、最多 3 个候选）",
+    "培养方案 PDF 入口与结果卡片（教务页 loadPlan 动作、链接/页数/文本字数）",
+    "培养方案 PDF 文本校验（页数上限、方案标题、课程号；专业前置校验与全量同步存储）",
+    "培养方案页：专业/年级头卡、课程记录与总学分统计",
+    "培养方案课程按学年分组浏览（每组课数与学分合计）",
+    "教务全量同步保存年级（plan_grade）"
+  ]
+}
