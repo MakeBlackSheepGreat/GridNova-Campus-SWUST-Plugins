@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "外部插件运行时 v2 校务：0.1.38 紧凑化综合页排版，补全考试「进行中」非空分组（E-05/E-06/E-07），保留三源同步状态对齐与轻量/全量直接写回汇总。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.38",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn",
+        "https://sjjx.dean.swust.edu.cn",
+        "https://matrix.dean.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "三源独立状态与进度持久化（state/progress/detail 各自记录）",
+    "源卡短状态、色调、进度与结构化最近错误详情按源对齐，批次结果优先",
+    "最近同步详情按数据源列出短状态、色调与对应详情",
+    "数据源页（三张真实可切换源卡/账号卡/重验退出/轻量全量按钮）",
+    "新教务轻量/全量同步与全量学籍/培养方案写回（空结果保留旧值）",
+    "实验教务 AEXP 当前学期有界分页同步与老教务 matrix 成绩考试同步",
+    "安装启用即授权（日常同步直接写回、统一汇总反馈）",
+    "会话恢复（session_activate.verifyExisting 复核后提升为已登录）",
+    "统一身份认证短信登录（手机号/动态码/60 秒倒计时）",
+    "综合主页分组与内置浏览器入口",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "成绩与考试主页（v2 重制）",
+    "创新实践班 25 班分组、搜索与详情",
+    "学分页三维度分组筛选"
+  ]
+}
