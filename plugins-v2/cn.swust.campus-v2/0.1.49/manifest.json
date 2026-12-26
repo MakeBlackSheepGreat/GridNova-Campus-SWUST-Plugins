@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "0.1.49：成绩分布与逐课口径按当前筛选结果统计，学期趋势与最近两学期对比使用全部成绩；筛选分布标题显示筛选后的条数。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.1.49",
+  "hostRange": ">=1.5.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn",
+        "https://sjjx.dean.swust.edu.cn",
+        "https://matrix.dean.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "三源独立状态与进度持久化（state/progress/detail 各自记录）",
+    "源卡短状态、色调、进度与结构化最近错误详情按源对齐，批次结果优先",
+    "最近同步详情按数据源列出短状态、色调与对应详情",
+    "数据源页（三张真实可切换源卡/账号卡/重验退出/轻量全量按钮）",
+    "新教务轻量/全量同步与全量学籍/培养方案写回（空结果保留旧值）",
+    "实验教务 AEXP 当前学期有界分页同步与老教务 matrix 成绩考试同步",
+    "安装启用即授权（日常同步直接写回、统一汇总反馈）",
+    "会话恢复（session_activate.verifyExisting 复核后提升为已登录）",
+    "统一身份认证短信登录（手机号/动态码/60 秒倒计时）",
+    "综合主页分组与内置浏览器入口",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "成绩与考试主页（v2 重制）",
+    "创新实践班 25 班分组、搜索与详情",
+    "学分页三维度分组筛选",
+    "培养方案 PDF 课程表逐行解析（课程号/学分/学时/学期/学位课标记）",
+    "培养方案附件发现：多来源链接、预览页解包与专业过滤",
+    "培养方案按学期分组、学位课单列与总学分统计",
+    "未登录不沿用缓存学籍；退出与新登录清理 plan_major/plan_grade",
+    "培养方案空态判定与成绩分析对比口径",
+    "成绩与培养方案：学位课标记（课程号优先、名称回退）、要求节点学分状态、同学期重复课程合并；校历日程最多 10 条"
+  ]
+}
