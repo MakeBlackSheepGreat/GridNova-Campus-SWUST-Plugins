@@ -59,6 +59,59 @@ python tools/validate_repo.py
 ```
 
 校验包含：标准版本号、SemVer、渠道枚举、标签规范与必需特殊标签、hostRange/supportedAppVersions、manifest 与 catalog 身份/权限/features/hostRange 一致性、单 id 当前版本唯一性、制品大小与摘要、私钥禁入。
+
+`validate_repo.py` 只覆盖 `catalog.json` 与 `plugins/<id>/<version>/` 这两类已签名上架制品，
+不会检查 `plugins-v2/` 源码版本链。后者用独立命令：
+
+```bash
+python tools/validate_v2_chain.py
+python tools/validate_v2_chain.py --from 0.1.69 --to 0.1.80
+```
+
+校验包含：目录与入口文件齐备、manifest 与 `spec/schemas/plugin_manifest.schema.json`
+（即宿主 `plugin_manifest.dart` 契约）一致、flow op 与视图节点类型在宿主支持集合内、
+生成脚本由上一版基线幂等复现（`--check`）、补丁脚本二次应用守卫、验证器存在且入口形态正确、
+分支派生造成的切片回退、已提交历史目录是否被改动。
+
+## plugins-v2 源码版本链（未上架）
+
+`plugins-v2/<id>/<version>/` 只保存 `manifest.json`、`flows.json`、`views.json` 声明式源码，
+不进入 `catalog.json`，也没有 `.gnplugin`/签名/公钥文件。它们的分发规则与上架制品不同：
+
+1. **历史目录冻结**：`<version>/` 一经提交不再改动。manifest 中的 `version`、`hostRange`、
+   `features`、`description` 都是该版本生成时的声明；改写历史目录会改变 `digest`，使已签包的
+   摘要、签名与应用内已安装记录对不上。需要修正只能在更新的版本里重发。
+2. **生成链可复现**：每个版本必须有 `tools/build_v2_<version>.py`，读取上一版目录、
+   只写入目标版本目录，并在不写盘的前提下用 `--check` 复验。补丁逻辑放
+   `tools/patch_v2_<version>_{views,flows}.py`，且须在二次应用时报错而不是重复追加。
+3. **协议下限随版本走**：旧生成脚本里的 `HOST_RANGE`（如 `>=1.16.0 <2.0.0`）保持原样，
+   不要为了对齐当前宿主协议就地改新。当前宿主协议只在**链头**版本上作为安装门禁：
+   链头 `hostRange` 必须包含宿主 `kHostProtocolVersion`，否则该链头不可安装。
+4. **分支必须显式收口**：若某版本从更早的基线派生（如 `0.1.75`/`0.1.76`/`0.1.77` 都源自
+   `0.1.74`），它的切片不会自动进入其后的版本。发布前跑 `validate_v2_chain.py` 看
+   `REGRESSION` 行，并用 `compose_v2_cumulative.py` 核对各分支切片能否在同一基线上顺序叠加。
+   对目录尚未落盘的在建切片，用 `--patch-only <version>` 只验补丁兼容性，不做产物覆盖率核对。
+5. **验证器两种形态**：`verify_v2_<version>_*.dart` 要么是 `flutter test` 文件（`void main()` +
+   `test()`，头部写 `flutter test <path>`），要么是脚本式（`main(List<String> args)`，
+   头部写 `dart run <path> <plugin-dir>`，且不得引用 `flutter_test`）。混用会导致
+   「文件存在但跑不起来」。
+6. **协议断言用包含关系**：验证器不应断言 `kHostProtocolVersion` 等于某个历史值；
+   应断言宿主版本落在该版本声明的 `hostRange` 内，这样协议向前升级不会让历史验证器失效。
+7. **学校档案贡献**：schemaVersion 2 的 `contributes[]` 可声明
+   `{"slot":"school.profile","profile":{...}}`；该贡献不包含 `flow`/`view`，
+   档案字段全部来自插件，宿主不提供校本默认值。同一清单只能声明一份；使用它的
+   插件把 `hostRange` 下限写为 `>=1.20.0`。字段与生命周期见主仓
+   `docs/PLUGIN_SDK.md` 的「school.profile 通用学校档案贡献」。
+8. **紧凑选择器宽度 `select.maxWidth`**：协议 `1.21.0` 起 `select` 节点可声明可选数值
+   `maxWidth`（64..320 dp），用于覆盖紧凑胶囊的默认最大宽度（带图标 188、不带图标 118），
+   防止完整学期名称被截断成省略号。声明该字段的插件必须把 `hostRange` 写为
+   `>=1.21.0 <2.0.0`，避免在不支持该字段的旧宿主上触发 `VIEW_INVALID`（含未知字段）。
+   与 1.21.0 同批的表格识别算子也属于同一协议发布，宿主侧须原子合入后再放行链头。
+9. **月历日格标签 `calendar.markLabels`**：协议 `1.22.0` 起 `calendar` 节点可声明可选布尔
+   `markLabels`（缺省 `false`），`marks` 项可带通用文本 `label`（如节假日声明 `label: "休"`）。
+   开启后宿主为带非空 `label` 的日格输出 26×26 tone 13% 圆底与下方 8px 标签，所有日格底部
+   固定 10px 槽位（普通 tone mark 无标签时仍画 5px 圆点、完全无 mark 留空占位）以保持行高一致。
+   依赖该字段的插件必须把 `hostRange` 写为 `>=1.22.0 <2.0.0`；标签文案完全由插件声明，宿主不内置节假日。
 ## 离线签名压缩包（2026-12-23）
 
 - 每个上架版本目录同时提供 `plugin.gnplugin.zip`。zip 根目录（或单一顶层目录）包含四个条目：`plugin.gnplugin`、`plugin.sig.json`、`publisher.json`、`README.md`，不允许额外文件、重复条目、绝对路径或 `..` 点段。

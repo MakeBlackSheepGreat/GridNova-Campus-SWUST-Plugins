@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "gridnova.plugin.manifest.v1",
-  "title": "GridNova external plugin manifest v1",
+  "$id": "gridnova.plugin.manifest.v1-v2",
+  "title": "GridNova external plugin manifest v1/v2",
+  "description": "宿主 lib/plugins/runtime/plugin_manifest.dart 的清单契约副本；任一侧放宽或收紧都必须同批改动，并跑 tools/validate_v2_chain.py。schemaVersion 2 才允许 contributes 的 id/label/icon/order/showAppBar、school.profile 与 data.read/data.write 能力。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +19,10 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "id": {
       "type": "string",
@@ -56,11 +60,12 @@
     },
     "version": {
       "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
     },
     "hostRange": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "$comment": "比较子范围（>=1.18.0 <2.0.0）或单个 ^/~ 范围；不接受预发布版本号。"
     },
     "license": {
       "type": "string",
@@ -79,7 +84,9 @@
             "enum": [
               "network.request",
               "browser.session",
-              "storage.plugin"
+              "storage.plugin",
+              "data.read",
+              "data.write"
             ]
           },
           "origins": {
@@ -87,7 +94,8 @@
             "items": {
               "type": "string",
               "pattern": "^https://[^/?#*]+$"
-            }
+            },
+            "$comment": "network.request/browser.session 必须非空，其余能力必须为空数组。"
           }
         }
       }
@@ -103,10 +111,12 @@
         ],
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*){2,}$"
           },
           "range": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -120,34 +130,549 @@
       ],
       "properties": {
         "flows": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*\\.json$"
         },
         "views": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*\\.json$"
         }
       }
     },
     "contributes": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "slot",
-          "flow",
-          "view"
+          "slot"
         ],
         "properties": {
           "slot": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)+$"
           },
           "flow": {
             "type": "string"
           },
           "view": {
             "type": "string"
+          },
+          "profile": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "shortName",
+              "tagline"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "shortName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tagline": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "casBaseUrl": {
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https://[^/?#@]+/?$"
+              },
+              "vpnHint": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "sourceKinds": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "order": {
+                      "type": "integer",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    }
+                  }
+                }
+              },
+              "defaultSchedule": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "slots"
+                ],
+                "properties": {
+                  "slots": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "index",
+                        "period",
+                        "session",
+                        "start",
+                        "end"
+                      ],
+                      "properties": {
+                        "index": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 64
+                        },
+                        "period": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "session": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 8
+                        },
+                        "start": {
+                          "type": "string",
+                          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "end": {
+                          "type": "string",
+                          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                        }
+                      }
+                    }
+                  },
+                  "examSlots": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "index",
+                        "label",
+                        "range"
+                      ],
+                      "properties": {
+                        "index": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "range": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      }
+                    }
+                  },
+                  "nightStudy": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                }
+              },
+              "calendar": {
+                "type": "object",
+                "maxProperties": 32,
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "year",
+                    "month",
+                    "day",
+                    "weeks"
+                  ],
+                  "properties": {
+                    "year": {
+                      "type": "integer",
+                      "minimum": 1900,
+                      "maximum": 2200
+                    },
+                    "month": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "day": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 31
+                    },
+                    "weeks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    }
+                  }
+                }
+              },
+              "holidays": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "start": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "end": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    }
+                  }
+                }
+              },
+              "bands": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "startSlot",
+                    "endSlot"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "startSlot": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 64
+                    },
+                    "endSlot": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 64
+                    }
+                  }
+                }
+              },
+              "generalRequirements": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "credit"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "credit": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "matchers": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    }
+                  }
+                }
+              },
+              "campusLinks": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "title",
+                    "subtitle",
+                    "url"
+                  ],
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "subtitle": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "url": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "pattern": "^https?://[^/?#@]+"
+                    },
+                    "needsCampusNetwork": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "contacts": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "phone"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "phone": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "emergency": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "shuttles": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to",
+                    "times"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "times": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      }
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                }
+              },
+              "facilities": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "detail"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 300
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9_.-]{0,63}$",
+            "$comment": "仅 schemaVersion 2 可用；同一清单内唯一。"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "$comment": "仅 schemaVersion 2 可用。"
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]{0,31}$",
+            "$comment": "仅 schemaVersion 2 可用；取值见宿主图标注册表。"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -10000,
+            "maximum": 10000,
+            "$comment": "仅 schemaVersion 2 可用。"
+          },
+          "showAppBar": {
+            "type": "boolean",
+            "$comment": "仅 schemaVersion 2 可用；缺省 true。"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "$comment": "仅 schemaVersion 2 的 AI 工具用途说明。"
+          },
+          "inputSchema": {
+            "type": "object",
+            "$comment": "仅 schemaVersion 2 的 AI 工具输入 JSON Schema 描述。"
+          },
+          "intervalMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "$comment": "仅 background.sync 槽位使用。"
+          },
+          "mode": {
+            "enum": [
+              "light",
+              "full"
+            ],
+            "$comment": "仅 background.sync 槽位使用。"
+          },
+          "maxRequests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "$comment": "仅 background.sync 槽位使用。"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "slot"
+              ],
+              "properties": {
+                "slot": {
+                  "const": "school.profile"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "profile"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "flow"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "view"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "flow",
+                "view"
+              ],
+              "not": {
+                "required": [
+                  "profile"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "features": {
@@ -160,5 +685,32 @@
         "maxLength": 80
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "schemaVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "contributes": {
+            "items": {
+              "not": {
+                "required": [
+                  "profile"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

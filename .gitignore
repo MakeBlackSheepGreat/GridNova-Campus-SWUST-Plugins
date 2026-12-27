@@ -3,3 +3,4 @@ build/
 .flutter-plugins-dependencies
 **/pubspec.lock
 *.log
+__pycache__/

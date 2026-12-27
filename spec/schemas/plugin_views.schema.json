@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "gridnova.plugin.views.v1",
-  "title": "GridNova declarative plugin views v1",
+  "$id": "gridnova.plugin.views.v1-v2",
+  "title": "GridNova declarative plugin views v1/v2",
+  "description": "顶层文档、页面与根节点形状；节点级字段集合由宿主 declarative_views.dart / declarative_views_v2.dart 校验，本文件不重复枚举。root.type 枚举须与宿主 v2 节点分支同步。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,20 +11,27 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "pages": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "additionalProperties": false,
+        "additionalProperties": true,
         "required": [
           "title",
           "root"
         ],
         "properties": {
           "title": {
-            "type": "string"
+            "type": [
+              "string",
+              "object"
+            ],
+            "$comment": "v1 只接受文本；v2 接受文本或 {when/var/equals/template 等} 值引用对象。"
           },
           "root": {
             "type": "object",
@@ -36,12 +44,95 @@
                   "text",
                   "list",
                   "card",
-                  "menu"
+                  "menu",
+                  "column",
+                  "row",
+                  "panel",
+                  "styledText",
+                  "metric",
+                  "progress",
+                  "badge",
+                  "divider",
+                  "bars",
+                  "segmentBar",
+                  "dialog",
+                  "sheet",
+                  "actionRow",
+                  "switchRow",
+                  "formSheet",
+                  "chips",
+                  "tag",
+                  "wrap",
+                  "groupedCollection",
+                  "link",
+                  "icon",
+                  "paragraphs",
+                  "calendar",
+                  "toggle",
+                  "spacer",
+                  "padding",
+                  "collapsible",
+                  "segmented",
+                  "select",
+                  "button",
+                  "tap",
+                  "manage",
+                  "managedSections",
+                  "collection",
+                  "when"
                 ]
               }
-            }
+            },
+            "additionalProperties": true,
+            "$comment": "节点字段（子节点、样式、动作、条件）由宿主解析器逐类型校验。协议 1.21.0 起 select 可选 maxWidth（compact 胶囊最大宽度）；协议 1.22.0 起 calendar 可选 markLabels（布尔，启用日格 label 文本与 10px 等高占位，marks 项可带通用 label 文本）。",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "select"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "maxWidth": {
+                      "type": "number",
+                      "minimum": 64,
+                      "maximum": 320,
+                      "$comment": "协议 1.21.0：compact select 胶囊最大宽度（dp）；非 compact select 由宿主按通用宽度约束处理或忽略，依赖该参数的插件须声明 hostRange >=1.21.0 <2.0.0。"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "calendar"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "markLabels": {
+                      "type": "boolean",
+                      "default": false,
+                      "$comment": "协议 1.22.0：开启后 marks 项的非空 label 以 8px 标签渲染，非空 label 日格圆底高亮；无标签日格保留 10px 槽位（有 tone mark 时仍画圆点，无 mark 时留空）。依赖该参数的插件须声明 hostRange >=1.22.0 <2.0.0。"
+                    }
+                  }
+                }
+              }
+            ]
           }
-        }
+        },
+        "$comment": "v2 页面可另带 actions/routes/background/onLoad/onTick/tickSeconds/titleSize/sourceSync/actionFollowUps/actionReloadOnLoad/pullRefreshAction/listPadding。"
       }
     }
   }
