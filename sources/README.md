@@ -16,6 +16,6 @@
 
 ## 说明
 
-- `plugins/<id>/<version>/` 仅存放已构建、签名并写入 `catalog.json` 的不可变声明式插件制品；当前可用的是 `cn.swust.campus-index@0.1.0`。
+- `plugins/<id>/<version>/` 与 `plugins-v2/<id>/<version>/` 存放已构建、签名并写入 `catalog.json` 的不可变声明式插件；当前上架版本是 `cn.swust.campus-v2@0.1.95`。旧 `cn.swust.campus-index` 与 `cn.swust.jwglxt-sync` 已下架删除。
 - `sources/` 中的代码不会被主应用默认编译或执行。除 `swust-innovation` 外，其余模块仍引用旧主干的相对路径或类型，属于**待解耦迁移源码**，不是可安装 `.gnplugin`。后续需按新宿主 SDK 改写成独立包或声明式流程后再签名发布。
 - 主应用已移除对上述模块的编译依赖；默认核心只保留通用数据模型/契约与旧保险库字段兼容（`pdfPlan` 以原始 JSON 保留）。

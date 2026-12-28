@@ -1,6 +1,6 @@
 # 西南科技大学校本插件市场
 
-本仓库是 GridNova Campus 全部西南科技大学校本插件的**唯一集中仓库**：保存插件源码、签名安装包、功能说明与隐私/权限声明。维护发布以 GitHub 为主仓库、自动同步到 AtomGit；用户端插件商店只读取 AtomGit 官方索引，目录中的制品镜像以 AtomGit 优先、GitHub 作为备用。
+本仓库是 GridNova Campus 全部西南科技大学校本插件的**唯一集中仓库**：保存插件源码、签名安装包、功能说明与隐私/权限声明。维护发布以 GitHub 为主仓库、自动同步到 AtomGit；用户端插件商店通过用户添加的 GitHub/AtomGit 仓库链接读取根目录 `catalog.json`，目录中的制品镜像以 AtomGit 优先、GitHub 作为备用。
 
 - GitHub：https://github.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins
 - AtomGit：https://atomgit.com/MakeBlackSheepGreat/GridNova-Campus-SWUST-Plugins
@@ -13,11 +13,12 @@
 
 | 名称 | 类型 / 所属 | 版本 / 渠道 | 安装包大小 | 权限 | 状态 |
 |---|---|---|---:|---|---|
-| 西南科技大学校本助手（原校园入口索引） | 页面 / 校园 | 0.3.0 / beta | 2,531 字节 | 无网络、无存储、无账号 | 已签名；离线入口索引，明确说明已上架与待接入能力 |
-| 西南科技大学教务课表同步（实验） | 数据源 / 教务 | 0.1.0 / experimental | 6,707 字节 | 仅 `network.request` → cas.swust.edu.cn、jwxt.swust.edu.cn；运行期处理账号/Cookie/课表 | 已签名；仅 CAS 密码登录 + 指定学期课表抓取，未做真实账号验收 |
 | 西南科技大学校本助手 v2 | 页面 / 校园 | 0.1.95 / beta | 793,355 字节 | `data.read`、`data.write`、`storage.plugin`、`network.request` → cas/jwxt/sjjx/matrix | 已签名；三源同步与全量按数据项独立写回，合成验证 26 项通过，未做真实账号与真机验收 |
 
 > 每个已上架版本目录同时提供 `plugin.gnplugin.zip` 离线签名包，可在应用「插件商店 → 导入压缩包」导入；应用仍会校验摘要、发布者指纹与 Ed25519 签名。
+
+> 2026-12-28：`cn.swust.campus-index`（含 0.1.0/0.2.0/0.3.0）与 `cn.swust.jwglxt-sync` 0.1.0
+> 已下架并从本仓库删除，不再作为可安装插件分发；后续校本功能统一由 `cn.swust.campus-v2` 承担。
 
 **声明式 v2 校本助手**：`plugins-v2/cn.swust.campus-v2/` 下保留了 `0.1.11` 至 `0.1.95` 的
 声明式版本目录，覆盖成绩与考试、学分/绩点、培养方案、校历与放假、综合页入口、创新实践班等能力。

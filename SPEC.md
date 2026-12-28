@@ -4,8 +4,16 @@
 
 - catalog.json：应用统一入口；必须声明 `standardVersion: "gridnova-plugin-catalog@2"`、`schemaVersion: 1`；每个插件必须给出唯一 id、名称、简介、**当前插件版本 version、发布渠道 channel、支持的基础软件版本 supportedAppVersions、插件协议版本范围 hostRange、标准化 tags**、functionType、category、功能列表、权限/隐私、安装包相对路径、字节数、SHA-256、签名/发布者路径与发布者 keyId。
 - 每个插件 id 在 catalog 中只能登记一个当前有效版本；历史版本目录保留用于回滚，但不得同时出现在 plugins 列表中，避免商店出现同一插件的多个版本卡片。
-- plugins/<id>/<version>/：不可变版本目录，包含 plugin.gnplugin、plugin.sig.json、publisher.json、README.md 与可选 source/。
+- plugins/<id>/<version>/：不可变版本目录（schemaVersion 1），包含 plugin.gnplugin、plugin.sig.json、publisher.json、README.md 与可选 source/。
+- plugins-v2/<id>/<version>/：不可变声明式版本目录（schemaVersion 2），至少包含 manifest.json、flows.json、views.json；被 catalog 登记的版本还必须带 plugin.gnplugin、plugin.sig.json、publisher.json、README.md 与 plugin.gnplugin.zip。
 - 发布新版本只新增版本目录，不改写旧版本或旧签名；应用更新通过更高 SemVer 完成。
+
+## 发现仓库标准
+
+- 应用接受 GitHub 或 AtomGit 仓库链接，例如 `https://github.com/owner/repo`、`https://github.com/owner/repo/tree/main/subdir`、`https://atomgit.com/owner/repo` 与 `https://atomgit.com/owner/repo/tree/main`。
+- 仓库链接由应用归一化为根目录（或 tree 子目录）下的 `catalog.json`：GitHub 使用 `raw.githubusercontent.com/<owner>/<repo>/<ref|HEAD>/<subdir>/catalog.json`；AtomGit 使用 `https://api.atomgit.com/api/v5/repos/<owner>/<repo>/raw/<subdir>/catalog.json`（有 ref 时追加 `?ref=`）。
+- 兼容旧版直接填写的 raw catalog 地址；仓库链接与等价 raw 地址会按归一化结果去重。
+- 仓库根目录必须有 `catalog.json`，且每个可安装版本必须通过 `tools/validate_repo.py`；应用仍会验签、校验摘要并让用户确认发布者与权限。
 
 ## 必填展示字段
 
@@ -21,9 +29,9 @@
 
 ## 安装与验证
 
-应用从 GitHub/AtomGit raw 获取 catalog.json，选定版本后下载制品、签名与发布者公钥，校验文件大小/摘要、发布者信任、Ed25519 签名、宿主兼容与权限，再由用户显式确认安装。镜像文件必须逐字节一致。
+应用从 GitHub/AtomGit 仓库链接归一化后的 raw catalog.json 获取索引，选定版本后下载制品、签名与发布者公钥，校验文件大小/摘要、发布者信任、Ed25519 签名、宿主兼容与权限，再由用户显式确认安装。镜像文件必须逐字节一致。
 
-当前 0.1.0 制品已通过主项目 `tool/plugin_sdk.dart pack/validate` 签发并进入 P4/P5 市场核心兼容格式。主应用商店界面已接通真实下载、摘要/Ed25519 校验与用户确认安装（2026-12-22 实机从 GitHub 源验证），后续新增制品的双平台安装仍需逐个验证。
+当前上架的 `cn.swust.campus-v2@0.1.95` 已通过主项目 `tool/plugin_sdk.dart pack/validate` 签发并进入 catalog@2；主应用商店界面已接通仓库链接发现、真实下载、摘要/Ed25519 校验与用户确认安装。后续新增制品的双平台安装仍需逐个验证。
 ## 标签与版本标准化（必填）
 
 ### 1. tags
@@ -60,8 +68,8 @@ python tools/validate_repo.py
 
 校验包含：标准版本号、SemVer、渠道枚举、标签规范与必需特殊标签、hostRange/supportedAppVersions、manifest 与 catalog 身份/权限/features/hostRange 一致性、单 id 当前版本唯一性、制品大小与摘要、私钥禁入。
 
-`validate_repo.py` 只覆盖 `catalog.json` 与 `plugins/<id>/<version>/` 这两类已签名上架制品，
-不会检查 `plugins-v2/` 源码版本链。后者用独立命令：
+`validate_repo.py` 覆盖 `catalog.json` 与 `plugins/`、`plugins-v2/` 下已签名上架制品（摘要、大小、
+离线包四项字节与 manifest 字段一致）；版本链结构与历史目录冻结用独立命令：
 
 ```bash
 python tools/validate_v2_chain.py
@@ -73,10 +81,10 @@ python tools/validate_v2_chain.py --from 0.1.69 --to 0.1.80
 生成脚本由上一版基线幂等复现（`--check`）、补丁脚本二次应用守卫、验证器存在且入口形态正确、
 分支派生造成的切片回退、已提交历史目录是否被改动。
 
-## plugins-v2 源码版本链（未上架）
+## plugins-v2 版本链（可签名上架）
 
-`plugins-v2/<id>/<version>/` 只保存 `manifest.json`、`flows.json`、`views.json` 声明式源码，
-不进入 `catalog.json`，也没有 `.gnplugin`/签名/公钥文件。它们的分发规则与上架制品不同：
+`plugins-v2/<id>/<version>/` 保存 `manifest.json`、`flows.json`、`views.json` 声明式源码。
+历史版本可以只有源码；进入 `catalog.json` 的版本必须补齐 `.gnplugin`/签名/公钥/README 与离线 zip。
 
 1. **历史目录冻结**：`<version>/` 一经提交不再改动。manifest 中的 `version`、`hostRange`、
    `features`、`description` 都是该版本生成时的声明；改写历史目录会改变 `digest`，使已签包的
