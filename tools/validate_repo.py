@@ -52,8 +52,11 @@ for plugin in catalog.get('plugins', []):
     if plugin.get('channel') not in ('stable','beta','experimental'):
         err(f'{pid}@{ver} channel must be stable/beta/experimental')
     paths = plugin.get('paths') or {}
-    ver_dir = ROOT / 'plugins' / pid / ver
-    if not ver_dir.is_dir(): err(f'{pid}@{ver}: version directory missing'); continue
+    ver_dir = next(
+        (c for c in (ROOT / 'plugins' / pid / ver, ROOT / 'plugins-v2' / pid / ver) if c.is_dir()),
+        None,
+    )
+    if ver_dir is None: err(f'{pid}@{ver}: version directory missing'); continue
     for logical in ('artifact','signature','publisher'):
         rel = paths.get(logical)
         if not rel: err(f'{pid}@{ver} missing paths.{logical}'); continue
@@ -86,15 +89,16 @@ for plugin in catalog.get('plugins', []):
         try:
             m = json.loads(mf.read_text(encoding='utf-8'))
             if m.get('id') != pid or m.get('version') != ver: err(f'{pid}@{ver} manifest identity mismatch')
-            if m.get('schemaVersion') != 1: err(f'{pid}@{ver} manifest schemaVersion must be 1')
+            if m.get('schemaVersion') not in (1, 2): err(f'{pid}@{ver} manifest schemaVersion must be 1 or 2')
             if m.get('permissions', []) != plugin.get('permissions', []): err(f'{pid}@{ver} permissions differ from manifest')
             if m.get('features', []) != plugin.get('features', []): err(f'{pid}@{ver} features differ from manifest')
             if m.get('hostRange') != plugin.get('hostRange'): err(f'{pid}@{ver} hostRange differs from manifest')
         except Exception as exc: err(f'{pid}@{ver} manifest invalid: {exc}')
 
-for p in (ROOT / 'plugins').rglob('*'):
-    if p.is_file() and p.name == 'signing-key.json':
-        err(f'private signing material must not be committed: {p.relative_to(ROOT)}')
+for tree in ('plugins', 'plugins-v2'):
+    for p in (ROOT / tree).rglob('*'):
+        if p.is_file() and p.name == 'signing-key.json':
+            err(f'private signing material must not be committed: {p.relative_to(ROOT)}')
 for rel in ('spec/schemas/plugin_manifest.schema.json','spec/schemas/plugin_flows.schema.json','spec/schemas/plugin_views.schema.json','spec/schemas/plugin_catalog.schema.json','spec/templates/school_plugin.template.json'):
     p = ROOT / rel
     if not p.is_file(): warned.append(f'missing recommended spec asset: {rel}')

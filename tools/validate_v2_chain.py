@@ -712,10 +712,18 @@ def check_repo_hygiene(report: Report) -> None:
             catalog = {}
         for plugin in catalog.get("plugins", []):
             if plugin.get("id") == CHAIN_ID:
-                report.error(
-                    f"catalog.json 不得收录 {CHAIN_ID}：plugins-v2 目录只有源码，"
-                    "缺 plugin.gnplugin/plugin.sig.json/publisher.json"
-                )
+                version = str(plugin.get("version", ""))
+                published = PLUGINS_V2 / CHAIN_ID / version
+                missing = [
+                    name
+                    for name in ("plugin.gnplugin", "plugin.sig.json", "publisher.json")
+                    if not (published / name).is_file()
+                ]
+                if missing:
+                    report.error(
+                        f"catalog.json 收录 {CHAIN_ID}@{version}，但目录缺 {', '.join(missing)}；"
+                        "未签名版本不得进入目录"
+                    )
     for path in sorted(PLUGINS_V2.rglob("signing-key.json")):
         report.error(f"私钥材料不得入库：{path.relative_to(ROOT)}")
 

@@ -15,15 +15,15 @@
 |---|---|---|---:|---|---|
 | 西南科技大学校本助手（原校园入口索引） | 页面 / 校园 | 0.3.0 / beta | 2,531 字节 | 无网络、无存储、无账号 | 已签名；离线入口索引，明确说明已上架与待接入能力 |
 | 西南科技大学教务课表同步（实验） | 数据源 / 教务 | 0.1.0 / experimental | 6,707 字节 | 仅 `network.request` → cas.swust.edu.cn、jwxt.swust.edu.cn；运行期处理账号/Cookie/课表 | 已签名；仅 CAS 密码登录 + 指定学期课表抓取，未做真实账号验收 |
+| 西南科技大学校本助手 v2 | 页面 / 校园 | 0.1.95 / beta | 793,355 字节 | `data.read`、`data.write`、`storage.plugin`、`network.request` → cas/jwxt/sjjx/matrix | 已签名；三源同步与全量按数据项独立写回，合成验证 26 项通过，未做真实账号与真机验收 |
 
 > 每个已上架版本目录同时提供 `plugin.gnplugin.zip` 离线签名包，可在应用「插件商店 → 导入压缩包」导入；应用仍会校验摘要、发布者指纹与 Ed25519 签名。
 
-**声明式 v2 校本助手（尚未上架）**：`plugins-v2/cn.swust.campus-v2/` 下保留了 `0.1.11` 至
-`0.1.80` 的声明式版本目录，每个目录只有 `manifest.json`、`flows.json`、`views.json`，
-覆盖成绩与考试、学分/绩点、培养方案 PDF、校历与放假、综合页入口、创新实践班等能力。
-这些目录用于源码审阅与离线验证，**未写入 `catalog.json`**，也**没有 `.gnplugin` 签名包**，
-应用商店不会列出。当前不宣称已完成真机、真实账号或真实数据验收，进入上架流程前仍需签名打包、
-登记 catalog 并补齐对应验收。
+**声明式 v2 校本助手**：`plugins-v2/cn.swust.campus-v2/` 下保留了 `0.1.11` 至 `0.1.95` 的
+声明式版本目录，覆盖成绩与考试、学分/绩点、培养方案、校历与放假、综合页入口、创新实践班等能力。
+其中 `0.1.95` 已签名并登记进 `catalog.json`（`channel: beta`，`hostRange >=1.31.0`），
+带 `plugin.gnplugin`、`plugin.sig.json`、`publisher.json` 与离线 `plugin.gnplugin.zip`；
+更早的版本目录仍只作源码审阅与离线验证，不进入商店。当前不宣称已完成真实账号、真实数据或真机验收。
 
 > 版本链不是累计链：`0.1.75`、`0.1.76`、`0.1.77` 都从 `0.1.74` 派生，`0.1.78`–`0.1.80`
 > 只接在 `0.1.77` 上。因此 `0.1.80` **不含** `0.1.75` 的考试面板切片与 `0.1.76` 的
@@ -34,7 +34,7 @@
 
 | 命令 | 作用 | 边界 |
 |---|---|---|
-| `python tools/validate_repo.py` | 校验 `catalog.json` 与 `plugins/<id>/<version>/` 已签名上架制品 | 不涉及 `plugins-v2/` |
+| `python tools/validate_repo.py` | 校验 `catalog.json` 与 `plugins/`、`plugins-v2/` 下已签名上架制品（摘要、大小、签名包四项字节、manifest 字段一致） | 不校验版本链结构 |
 | `python tools/validate_v2_chain.py` | 校验 `plugins-v2` 版本链：目录结构、manifest 契约、生成脚本可复现、补丁幂等、验证器形态、分支回退、历史目录冻结 | 只读，不改任何制品 |
 | `python tools/compose_v2_cumulative.py --base 0.1.74 --apply 0.1.75,0.1.76,0.1.77,0.1.78,0.1.79,0.1.80` | 在内存中按序叠加分支补丁，核对能否合成 cumulative 版本 | 默认不落盘，`--out` 才写文件 |
 
