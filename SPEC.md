@@ -12,6 +12,7 @@
 
 - 应用接受 GitHub 或 AtomGit 仓库链接，例如 `https://github.com/owner/repo`、`https://github.com/owner/repo/tree/main/subdir`、`https://atomgit.com/owner/repo` 与 `https://atomgit.com/owner/repo/tree/main`。
 - 仓库链接由应用归一化为根目录（或 tree 子目录）下的 `catalog.json`：GitHub 使用 `raw.githubusercontent.com/<owner>/<repo>/<ref|HEAD>/<subdir>/catalog.json`；AtomGit 使用 `https://api.atomgit.com/api/v5/repos/<owner>/<repo>/raw/<subdir>/catalog.json`（有 ref 时追加 `?ref=`）。
+- 应用展示的发现仓库名称读取 `catalog.json` 根部的 `name`，不需要用户在客户端手写；缺少有效 `name` 时才回退到 `owner/repo`。
 - 兼容旧版直接填写的 raw catalog 地址；仓库链接与等价 raw 地址会按归一化结果去重。
 - 仓库根目录必须有 `catalog.json`，且每个可安装版本必须通过 `tools/validate_repo.py`；应用仍会验签、校验摘要并让用户确认发布者与权限。
 
