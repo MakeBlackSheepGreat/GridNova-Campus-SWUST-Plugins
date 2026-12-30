@@ -1,0 +1,60 @@
+# 新版教务（正方 jw-base 9.2）接口契约
+
+> 2026-12-30 用已登录浏览器实测确认，仅记录端点与字段名，不含任何账号、姓名、学号或成绩数据。
+
+## 平台
+- 前端：`https://jwxt.swust.edu.cn/jw-base/`（Vue3 SPA，正方 ZFSOFT 教学管理信息服务平台 v9.2.081）
+- 后端仍为 `*.html` JSON 端点和 `/api/**` 网关并存；旧 `pyfa`（培养方案）模块已下线。
+
+## 登录：实测结论（重要更正）
+
+**`/api/**` 网关在该部署不可用**（`/api/open/rsa/publickey`、`/api/authentication/token/login`、`/api/authentication/cas/getCASLoginProcess` 全部 404「系统维护页面」），新版 `jw-base` 登录页自身即报“网络请求错误,未找到该资源!”。因此 SPA 的 token 登录路线**不可用**，不要再按它实现。
+
+### 仍可用的经典登录（RSA + 表单）
+1. `GET /xtgl/login_getPublicKey.html` → `{ "modulus": "<base64>", "exponent": "<base64>" }`（实测 200 JSON）
+2. 用 RSA PKCS#1 v1.5 加密密码，密文转 base64 作为 `mm`
+3. `POST /xtgl/login_slogin.html`，表单字段：`yhm`(账号)、`mm`(密文)、`yzm`(验证码，若该站点启用)、`mmsfjm=1`
+4. 成功后同一 Cookie 会话即可访问下方 `.html` 数据端点
+- 是否强制验证码需在退出登录状态下确认（当前会话已登录，无法只读判定）→ 插件用 `captcha` 操作按需弹出。
+- CAS 入口 `cas.swust.edu.cn` 仍存在，可作为备选分支，但 `/api/authentication/cas/*` 不可用。
+
+### 归档：SPA 设计意图（不可用，仅备查）
+1. `GET /api/open/rsa/publickey` → `{ "modulus": "<base64>", "exponent": "<base64>" }`
+2. 用 RSA PKCS#1 v1.5 公钥加密密码：前端 `setPublic(b64tohex(modulus), b64tohex(exponent))` → `hex2b64(encrypt(password))`，即**密文再转 base64**。
+3. `POST /api/authentication/token/login?principal=<账号>&credentials=<base64密文>&key=<modulus base64>`（axios `joinParamsToUrl`，参数在 query 上）。
+4. 响应即 token（前端 `setToken(resp, 'local')`），后续请求带 `Authorization`；token 名称/头格式需在真机抓一次确认。
+5. CAS 分支：`GET /api/authentication/cas/getCASLoginProcess` → `{enabled, server_login_url, service_url}`；enabled 时前端跳 `server_login_url?service=...`，回调 `GET /api/authentication/sso/authenticationToken?uid=<uid>`。
+- 登出：`POST /api/authentication/token/logout`
+- 站点配置：`GET /api/open/config/webui?app_code=client-app`
+
+## 数据端点（已登录会话下实测 200 + JSON）
+
+### 个人信息 / 当前学期
+- `GET /xbsy/xbsy_cxGrxx.html` → `{code:"0", data:{dqxqm, nextxqm, ...}}`；`dqxqm` 为当前学期代码（3=秋，12=春）。
+
+### 成绩
+- `POST /cjcx/cjcx_cxXsgrcj.html?doType=query`
+- form：`xnm`(学年起始年)、`xqm`(学期码)、`queryModel.showCount`、`queryModel.currentPage`；`xnm`/`xqm` 留空即全部学期。
+- 响应：`{items:[...], totalResult, totalCount}`
+- 关键字段：`kcmc`课程名、`kch`课程号、`kch_id`、`xf`学分、`jd`绩点、`bfzcj`百分成绩、`cj`成绩（等级制时为等级文本）、`kcxzmc`课程性质（必修/选修…）、`xnm`/`xnmmc`学年、`xqm`/`xqmmc`学期、`jxbmc`教学班、`jsxm`教师、`kcbj`、`sfxwkc`是否学位课。
+
+### 课表
+- `POST /kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151`
+- form：`xnm`、`xqm`、`kzlx=ck`
+- 响应：`{xsxx:{...}, kbList:[...], sjkList, xqjmcMap, ...}`
+- `kbList` 关键字段：`kcmc`、`kch`、`kch_id`、`jxb_id`、`xqj`(星期几 1-7)、`jcs`/`jc`(节次文本，如 `1-2`)、`jcmb`、`zcd`/`zcmc`(周次文本)、`cdmc`(地点)、`xm`(教师)、`xf`、`xqmc`。
+
+### 考试
+- `POST /kwgl/kscx_cxXsksxxIndex.html?doType=query`
+- form：`xnm`、`xqm`、`queryModel.showCount`、`queryModel.currentPage`
+- 响应：`{items:[...], totalResult}`
+- 关键字段：`kcmc`、`kch`、`kssj`(考试时间文本)、`cdmc`(考场)、`jxdd`、`zwh`(座位号)、`ksmc`(考试名称)、`xf`、`xnm`/`xqm`。
+
+### 已下线 / 不可用
+- 培养方案：`/pyfa/pyfa_cxXsPyfa.html`、`/pyfa/pyfa_cxXsPyfaIndex.html`、`/xsxxxggl/*`、`/jxzxjh/*`、`/xsjhsy/*` 全部 404「系统维护页面」→ 插件不再抓培养方案，学分页改用成绩+计划字段的空态说明。
+- 学期列表：未发现独立接口；学期集合由成绩 `items` 的 `xnm/xnmmc/xqm/xqmmc` 去重推导。
+
+## 抓取重设计要点
+- 旧 flow 依赖 CAS 表单登录与 `kbcx/xskbcx_cxXsKb.html`（仍可用）+ `xtgl/login_slogin.html`（已非表单页，仅壳）→ 必须改为 token 登录。
+- 请求需 `Referer: https://jwxt.swust.edu.cn/jw-base/`，否则部分 `.html` 端点返回警告页。
+- 所有 `.html` 数据端点返回中文键名，映射需按上表逐字段改名，旧 flow 的英文键映射全部作废。

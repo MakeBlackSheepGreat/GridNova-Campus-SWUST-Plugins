@@ -189,7 +189,12 @@
                 "id": "gradesList",
                 "bind": "grades",
                 "titleField": "courseName",
-                "searchHint": "搜索课程",
+                "searchHint": "搜索课程 / 性质 / 学期",
+                "searchFields": [
+                  "courseName",
+                  "courseType",
+                  "semesterName"
+                ],
                 "emptyText": "还没有成绩数据",
                 "filters": [
                   {
@@ -215,8 +220,8 @@
                 ],
                 "sorts": [
                   {
-                    "label": "分数从高到低",
-                    "field": "score",
+                    "label": "绩点从高到低",
+                    "field": "gradePoint",
                     "numeric": true,
                     "descending": true
                   },
@@ -225,6 +230,10 @@
                     "field": "credit",
                     "numeric": true,
                     "descending": true
+                  },
+                  {
+                    "label": "学期",
+                    "field": "semesterName"
                   },
                   {
                     "label": "课程名",
@@ -281,6 +290,13 @@
                           "style": "caption"
                         }
                       ]
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "semesterName"
+                      },
+                      "style": "caption"
                     }
                   ]
                 }
@@ -323,11 +339,20 @@
                     "bind": "exams",
                     "titleField": "courseName",
                     "searchHint": "搜索考试",
+                    "searchFields": [
+                      "courseName",
+                      "examName",
+                      "examRoom"
+                    ],
                     "emptyText": "暂无考试数据。登录教务系统后同步考试安排。",
                     "sorts": [
                       {
-                        "label": "考试日期",
-                        "field": "examDate"
+                        "label": "考试时间",
+                        "field": "examTime"
+                      },
+                      {
+                        "label": "考场",
+                        "field": "examRoom"
                       }
                     ],
                     "item": {
@@ -349,7 +374,7 @@
                             {
                               "type": "badge",
                               "label": {
-                                "field": "examType"
+                                "field": "examName"
                               },
                               "tone": "warm"
                             }
@@ -358,16 +383,28 @@
                         {
                           "type": "styledText",
                           "value": {
-                            "field": "location"
+                            "field": "examTime"
                           },
                           "style": "body"
                         },
                         {
-                          "type": "styledText",
-                          "value": {
-                            "field": "startTime"
-                          },
-                          "style": "caption"
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "examRoom"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "seatNo"
+                              },
+                              "style": "caption"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -984,9 +1021,42 @@
             "children": [
               {
                 "type": "styledText",
-                "value": "培养方案学分",
+                "value": "培养方案模块已下线",
                 "style": "title",
                 "color": "warm"
+              },
+              {
+                "type": "styledText",
+                "value": "新版教务（正方 jw-base 9.2）已下线 /pyfa/* 培养方案相关接口，插件不再抓取培养方案，本页也不再展示培养方案课程列表。",
+                "style": "caption"
+              },
+              {
+                "type": "badge",
+                "label": "学分改由成绩聚合",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "tone": "warm",
+            "children": [
+              {
+                "type": "styledText",
+                "value": "学分进度（成绩聚合）",
+                "style": "title",
+                "color": "warm"
+              },
+              {
+                "type": "progress",
+                "value": {
+                  "field": "creditRate"
+                },
+                "label": "已修学分进度",
+                "trailing": {
+                  "field": "creditProgressText"
+                },
+                "tone": "warm"
               },
               {
                 "type": "row",
@@ -1001,119 +1071,21 @@
                   },
                   {
                     "type": "metric",
-                    "label": "需修学分",
+                    "label": "平均学分绩点",
                     "value": {
-                      "field": "planTotalCredit"
+                      "field": "gpa"
                     },
+                    "caption": "满分 5.0",
                     "tone": "warm"
                   }
                 ]
-              },
-              {
-                "type": "progress",
-                "value": {
-                  "field": "creditRate"
-                },
-                "label": "学分进度",
-                "trailing": {
-                  "field": "creditProgressText"
-                },
-                "tone": "warm"
-              },
-              {
-                "type": "metric",
-                "label": "未修学分",
-                "value": {
-                  "field": "remainingCredit"
-                },
-                "tone": "warm"
               }
             ]
           },
           {
-            "type": "collection",
-            "id": "planCoursesList",
-            "bind": "planCourses",
-            "titleField": "courseName",
-            "searchHint": "搜索培养方案课程",
-            "emptyText": "暂无培养方案数据。登录教务系统并同步培养方案后可查看。",
-            "filters": [
-              {
-                "label": "已修完",
-                "field": "completed",
-                "value": true
-              },
-              {
-                "label": "未修完",
-                "field": "completed",
-                "value": false
-              }
-            ],
-            "sorts": [
-              {
-                "label": "学分",
-                "field": "credit",
-                "numeric": true,
-                "descending": true
-              },
-              {
-                "label": "课程名",
-                "field": "courseName"
-              }
-            ],
-            "item": {
-              "type": "panel",
-              "tone": "surface",
-              "padding": 14,
-              "children": [
-                {
-                  "type": "row",
-                  "alignment": "center",
-                  "children": [
-                    {
-                      "type": "styledText",
-                      "value": {
-                        "field": "courseName"
-                      },
-                      "style": "subtitle"
-                    },
-                    {
-                      "type": "badge",
-                      "label": {
-                        "field": "statusText"
-                      },
-                      "tone": "success"
-                    }
-                  ]
-                },
-                {
-                  "type": "row",
-                  "children": [
-                    {
-                      "type": "badge",
-                      "label": {
-                        "field": "courseType"
-                      },
-                      "tone": "warm"
-                    },
-                    {
-                      "type": "styledText",
-                      "value": {
-                        "field": "credit"
-                      },
-                      "style": "caption"
-                    },
-                    {
-                      "type": "styledText",
-                      "value": {
-                        "field": "suggestedSemester"
-                      },
-                      "style": "caption"
-                    }
-                  ]
-                }
-              ]
-            }
+            "type": "styledText",
+            "value": "进度分母取本地计划学分字段；计划学分口径以教务系统为准，缺失时进度条只显示已获学分。",
+            "style": "caption"
           }
         ]
       }
@@ -1145,13 +1117,13 @@
             "children": [
               {
                 "type": "styledText",
-                "value": "统一认证登录与课表抓取（实验）",
+                "value": "教务账号密码登录（RSA 加密，走教学管理信息服务平台登录页）",
                 "style": "title",
                 "color": "warm"
               },
               {
                 "type": "styledText",
-                "value": "仅支持 CAS 密码登录与指定学期课表抓取；使用应用级宿主会话，Cookie 不暴露给插件。",
+                "value": "账号密码在教学管理信息服务平台登录页经 RSA 公钥加密后提交；会话由宿主应用级会话持有，Cookie 不暴露给插件。",
                 "style": "caption"
               },
               {

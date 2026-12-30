@@ -1,0 +1,1257 @@
+{
+  "schemaVersion": 2,
+  "flows": {
+    "preview": {
+      "id": "preview",
+      "steps": [
+        {
+          "id": "seed",
+          "op": "set",
+          "value": "ready",
+          "saveAs": "status"
+        }
+      ]
+    },
+    "gpaTrial": {
+      "id": "gpaTrial",
+      "steps": [
+        {
+          "id": "ask",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "targetGpa",
+              "label": "目标绩点（0–5）",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "projectedCredits",
+              "label": "预计课程学分",
+              "kind": "text",
+              "secret": false
+            },
+            {
+              "name": "projectedScore",
+              "label": "预计分数（0–100）",
+              "kind": "text",
+              "secret": false
+            }
+          ]
+        },
+        {
+          "id": "calc",
+          "op": "gpa_projection",
+          "currentGpa": "gpa",
+          "currentCredits": "totalCredit",
+          "targetGpa": "targetGpa",
+          "projectedCredits": "projectedCredits",
+          "projectedScore": "projectedScore",
+          "saveProjectedAs": "projectedGpa",
+          "saveRequiredAs": "requiredScore",
+          "saveReachableAs": "reachable"
+        },
+        {
+          "id": "p",
+          "op": "emit",
+          "input": "projectedGpa",
+          "saveAs": "trialProjected"
+        },
+        {
+          "id": "r",
+          "op": "emit",
+          "input": "requiredScore",
+          "saveAs": "trialRequired"
+        },
+        {
+          "id": "ok",
+          "op": "emit",
+          "input": "reachable",
+          "saveAs": "trialReachable"
+        }
+      ]
+    },
+    "loginAndTimetable": {
+      "id": "loginAndTimetable",
+      "steps": [
+        {
+          "id": "readUa",
+          "op": "storage_read",
+          "key": "ua.desktop",
+          "default": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          "saveAs": "uaDesktop"
+        },
+        {
+          "id": "probeProfile",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xbsy/xbsy_cxGrxx.html",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "profileProbe",
+          "saveStatusAs": "profileProbeStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "probeToken",
+          "op": "extract",
+          "input": "profileProbe",
+          "format": "regex",
+          "pattern": "\"code\"\\s*:\\s*\"?0",
+          "group": 0,
+          "optional": true,
+          "default": "",
+          "saveAs": "profileProbeHit"
+        },
+        {
+          "id": "probeSeed",
+          "op": "set",
+          "value": [
+            {
+              "hit": "{{profileProbeHit}}"
+            }
+          ],
+          "saveAs": "probeSeed"
+        },
+        {
+          "id": "probeHits",
+          "op": "filter_list",
+          "input": "probeSeed",
+          "field": "hit",
+          "notEmpty": true,
+          "saveAs": "probeHits"
+        },
+        {
+          "id": "sessionFlag",
+          "op": "count_list",
+          "input": "probeHits",
+          "saveNonEmptyAs": "sessionAlive"
+        },
+        {
+          "id": "sessionKey",
+          "op": "set",
+          "value": "session-{{sessionAlive}}",
+          "saveAs": "sessionKeyText"
+        },
+        {
+          "id": "loginPlan",
+          "op": "set",
+          "value": [
+            {
+              "key": "session-false"
+            }
+          ],
+          "saveAs": "loginPlan"
+        },
+        {
+          "id": "loginPlanFiltered",
+          "op": "filter_list",
+          "input": "loginPlan",
+          "field": "key",
+          "equalsVar": "sessionKeyText",
+          "saveAs": "loginSteps"
+        },
+        {
+          "id": "loginIfNeeded",
+          "op": "repeat",
+          "over": "loginSteps",
+          "as": "loginStep",
+          "indexAs": "loginStepIndex",
+          "maxIterations": 1,
+          "steps": [
+            {
+              "id": "authPrompt",
+              "op": "prompt",
+              "fields": [
+                {
+                  "name": "username",
+                  "label": "教务系统账号（学号）",
+                  "kind": "text",
+                  "secret": false
+                },
+                {
+                  "name": "password",
+                  "label": "教务系统密码",
+                  "kind": "text",
+                  "secret": true
+                }
+              ]
+            },
+            {
+              "id": "authPage",
+              "op": "request",
+              "method": "GET",
+              "url": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+              "headers": {
+                "User-Agent": "{{uaDesktop}}",
+                "Referer": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+                "Accept": "text/html,application/xhtml+xml"
+              },
+              "responseType": "text",
+              "saveAs": "authPageBody",
+              "saveUrlAs": "authPageUrl",
+              "saveStatusAs": "authPageStatus",
+              "onHttpError": "continue"
+            },
+            {
+              "id": "authCaptchaPath",
+              "op": "extract",
+              "input": "authPageBody",
+              "format": "regex",
+              "pattern": "src=[\"'](?:https?://[^\"']+?)?(/[^\"']*(?:[kK]aptcha|[cC]aptcha|[vV]alidateCode|[cC]heckCode|[yY]zm)[^\"']*)[\"']",
+              "group": 1,
+              "optional": true,
+              "default": "",
+              "saveAs": "authCaptchaPath"
+            },
+            {
+              "id": "authCaptchaSeed",
+              "op": "set",
+              "value": [
+                {
+                  "hit": "{{authCaptchaPath}}"
+                }
+              ],
+              "saveAs": "authCaptchaSeed"
+            },
+            {
+              "id": "authCaptchaHits",
+              "op": "filter_list",
+              "input": "authCaptchaSeed",
+              "field": "hit",
+              "notEmpty": true,
+              "saveAs": "authCaptchaHits"
+            },
+            {
+              "id": "authCaptchaFlag",
+              "op": "count_list",
+              "input": "authCaptchaHits",
+              "saveNonEmptyAs": "authCaptchaNeeded"
+            },
+            {
+              "id": "authCaptchaUrl",
+              "op": "set",
+              "value": "https://jwxt.swust.edu.cn{{authCaptchaPath}}",
+              "saveAs": "authCaptchaUrl"
+            },
+            {
+              "id": "authCaptchaImage",
+              "op": "request",
+              "method": "GET",
+              "urlVar": "authCaptchaUrl",
+              "headers": {
+                "User-Agent": "{{uaDesktop}}",
+                "Referer": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+                "Accept": "text/html,application/xhtml+xml"
+              },
+              "responseType": "base64",
+              "saveAs": "authCaptchaImage",
+              "onHttpError": "continue"
+            },
+            {
+              "id": "authCaptchaCode",
+              "op": "captcha",
+              "image": "authCaptchaImage",
+              "hint": "登录验证码",
+              "whenVar": "authCaptchaNeeded",
+              "saveAs": "authCaptchaCode"
+            },
+            {
+              "id": "authPublicKey",
+              "op": "request",
+              "method": "GET",
+              "url": "https://jwxt.swust.edu.cn/xtgl/login_getPublicKey.html",
+              "headers": {
+                "User-Agent": "{{uaDesktop}}",
+                "Referer": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+                "Accept": "text/html,application/xhtml+xml"
+              },
+              "responseType": "json",
+              "saveAs": "authPublicKey"
+            },
+            {
+              "id": "authModulus",
+              "op": "extract",
+              "input": "authPublicKey",
+              "format": "json",
+              "path": "modulus",
+              "saveAs": "authModulus"
+            },
+            {
+              "id": "authExponent",
+              "op": "extract",
+              "input": "authPublicKey",
+              "format": "json",
+              "path": "exponent",
+              "saveAs": "authExponent"
+            },
+            {
+              "id": "authEncrypt",
+              "op": "crypto",
+              "algorithm": "rsa_pkcs1_v1_5",
+              "input": "{{password}}",
+              "modulus": "{{authModulus}}",
+              "exponent": "{{authExponent}}",
+              "encoding": "base64",
+              "saveAs": "authCipher"
+            },
+            {
+              "id": "authPost",
+              "op": "request",
+              "method": "POST",
+              "url": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+              "headers": {
+                "User-Agent": "{{uaDesktop}}",
+                "Referer": "https://jwxt.swust.edu.cn/xtgl/login_slogin.html",
+                "Accept": "text/html,application/xhtml+xml"
+              },
+              "form": {
+                "yhm": "{{username}}",
+                "mm": "{{authCipher}}",
+                "yzm": "{{authCaptchaCode}}",
+                "mmsfjm": "1"
+              },
+              "responseType": "text",
+              "saveAs": "authResult",
+              "saveUrlAs": "authFinalUrl",
+              "saveStatusAs": "authStatus",
+              "onHttpError": "continue"
+            },
+            {
+              "id": "authCheckFinalUrl",
+              "op": "assert",
+              "input": "authFinalUrl",
+              "notContains": "login_slogin",
+              "errorKind": "needsLogin",
+              "message": "登录失败：账号、密码或验证码不正确"
+            },
+            {
+              "id": "authCheckPassword",
+              "op": "assert",
+              "input": "authResult",
+              "notContains": "密码错误",
+              "errorKind": "needsLogin",
+              "message": "登录失败：账号或密码错误"
+            },
+            {
+              "id": "authCheckCaptcha",
+              "op": "assert",
+              "input": "authResult",
+              "notContains": "验证码不正确",
+              "errorKind": "needsLogin",
+              "message": "登录失败：验证码不正确"
+            }
+          ]
+        },
+        {
+          "id": "fetchKbPage",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "kbPage",
+          "saveStatusAs": "kbPageStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "termFromPage",
+          "op": "semester_terms",
+          "page": "kbPage",
+          "saveXnmAs": "termXnm",
+          "saveXqmAs": "termXqm",
+          "saveSourceAs": "termSource",
+          "saveSemesterIdAs": "currentSemesterId",
+          "saveTermsAs": "termOptions"
+        },
+        {
+          "id": "profileFinal",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xbsy/xbsy_cxGrxx.html",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "profileFinal",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "profileNoLogin",
+          "op": "assert",
+          "input": "profileFinal",
+          "notContains": "login_slogin",
+          "errorKind": "needsLogin",
+          "message": "登录状态无效：请连接校园网或 aTrust 后重试"
+        },
+        {
+          "id": "termCode",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "\"dqxqm\"\\s*:\\s*\"?([0-9]+)\"?",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "currentTermCode"
+        },
+        {
+          "id": "nextTermCode",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "\"nextxqm\"\\s*:\\s*\"?([0-9]+)\"?",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "nextTermCode"
+        },
+        {
+          "id": "fetchGrades",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/cjcx/cjcx_cxXsgrcj.html?doType=query",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "xnm": "",
+            "xqm": "",
+            "queryModel.showCount": "200",
+            "queryModel.currentPage": "1"
+          },
+          "responseType": "json",
+          "saveAs": "gradePage",
+          "saveBodyAs": "gradeBody"
+        },
+        {
+          "id": "mapGrades",
+          "op": "map_records",
+          "input": "gradePage",
+          "items": "items",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "gradesRaw",
+          "fields": {
+            "id": {
+              "value": "g-{{semesterId}}-{{courseCode}}-{{courseName}}",
+              "type": "string"
+            },
+            "yearStart": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "type": "int",
+              "default": 0
+            },
+            "yearEnd": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "offset": 1,
+              "type": "int",
+              "default": 0
+            },
+            "termIndex": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "1",
+                "12": "2",
+                "16": "3"
+              },
+              "default": "1"
+            },
+            "termLabel": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "第一学期",
+                "12": "第二学期",
+                "16": "第三学期"
+              },
+              "default": "学期"
+            },
+            "semesterId": {
+              "value": "{{yearStart}}-{{yearEnd}}-{{termIndex}}",
+              "type": "string"
+            },
+            "semesterName": {
+              "value": "{{yearStart}}-{{yearEnd}}学年{{termLabel}}",
+              "type": "string"
+            },
+            "semesterYear": {
+              "path": "xnm",
+              "type": "string",
+              "default": ""
+            },
+            "semesterYearText": {
+              "path": "xnmmc",
+              "type": "string",
+              "default": ""
+            },
+            "semesterTerm": {
+              "path": "xqm",
+              "type": "string",
+              "default": ""
+            },
+            "semesterTermText": {
+              "path": "xqmmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "classId": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "teacher": {
+              "path": "jsxm",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "score": {
+              "path": "bfzcj",
+              "type": "double",
+              "default": null
+            },
+            "scoreText": {
+              "path": "cj",
+              "type": "string",
+              "default": ""
+            },
+            "gradePoint": {
+              "path": "jd",
+              "type": "double",
+              "default": null
+            },
+            "courseType": {
+              "path": "kcxzmc",
+              "type": "string",
+              "default": ""
+            },
+            "nature": {
+              "path": "kcbj",
+              "type": "string",
+              "default": ""
+            },
+            "isDegreeCourse": {
+              "path": "sfxwkc",
+              "type": "string",
+              "default": ""
+            },
+            "examMode": {
+              "path": "ksxz",
+              "type": "string",
+              "default": ""
+            }
+          }
+        },
+        {
+          "id": "filterGradeTerm",
+          "op": "filter_list",
+          "input": "gradesRaw",
+          "field": "semesterId",
+          "matches": "^\\d{4}-\\d{4}-[123]$",
+          "saveAs": "gradesByTerm"
+        },
+        {
+          "id": "filterGradeName",
+          "op": "filter_list",
+          "input": "gradesByTerm",
+          "field": "courseName",
+          "notEmpty": true,
+          "saveAs": "grades"
+        },
+        {
+          "id": "gradeStats",
+          "op": "grade_stats",
+          "input": "grades",
+          "saveGpaAs": "gpa",
+          "saveGpaTextAs": "gpaText",
+          "saveWeightedAverageAs": "weightedAverage",
+          "saveWeightedAverageTextAs": "weightedAverageText",
+          "saveRequiredGpaAs": "requiredGpa",
+          "saveRequiredGpaTextAs": "requiredGpaText",
+          "saveRequiredCreditAs": "requiredCredit",
+          "saveTotalCreditAs": "totalCredit",
+          "saveTotalCreditTextAs": "totalCreditText",
+          "saveEarnedCreditAs": "earnedCredit",
+          "saveEarnedCreditTextAs": "earnedCreditText",
+          "saveFailedCountAs": "failedCount",
+          "saveCourseCountAs": "courseCount",
+          "saveSimGpaAs": "simGpa",
+          "saveSimCreditsAs": "simCredits",
+          "saveSimCreditsTextAs": "simCreditsText"
+        },
+        {
+          "id": "gradeAnalysis",
+          "op": "grade_analysis",
+          "input": "grades",
+          "saveBucket90As": "bucket90",
+          "saveBucket80As": "bucket80",
+          "saveBucket70As": "bucket70",
+          "saveBucket60As": "bucket60",
+          "saveBucketFailAs": "bucketFail",
+          "saveNonNumericAs": "nonNumeric",
+          "saveTrendAs": "gradeTrend",
+          "saveTrendCountAs": "gradeTrendCount",
+          "saveRecentGpaLineAs": "recentGpaLine",
+          "saveRecentWeightedLineAs": "recentWeightedLine"
+        },
+        {
+          "id": "fetchExams",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/kwgl/kscx_cxXsksxxIndex.html?doType=query",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "xnm": "",
+            "xqm": "",
+            "queryModel.showCount": "200",
+            "queryModel.currentPage": "1"
+          },
+          "responseType": "json",
+          "saveAs": "examPage",
+          "saveBodyAs": "examBody"
+        },
+        {
+          "id": "mapExams",
+          "op": "map_records",
+          "input": "examPage",
+          "items": "items",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "examsRaw",
+          "fields": {
+            "id": {
+              "value": "e-{{semesterId}}-{{courseName}}",
+              "type": "string"
+            },
+            "yearStart": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "type": "int",
+              "default": 0
+            },
+            "yearEnd": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "offset": 1,
+              "type": "int",
+              "default": 0
+            },
+            "termIndex": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "1",
+                "12": "2",
+                "16": "3"
+              },
+              "default": "1"
+            },
+            "termLabel": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "第一学期",
+                "12": "第二学期",
+                "16": "第三学期"
+              },
+              "default": "学期"
+            },
+            "semesterId": {
+              "value": "{{yearStart}}-{{yearEnd}}-{{termIndex}}",
+              "type": "string"
+            },
+            "semesterName": {
+              "value": "{{yearStart}}-{{yearEnd}}学年{{termLabel}}",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "examType": {
+              "path": "ksmc",
+              "type": "string",
+              "default": ""
+            },
+            "examName": {
+              "path": "ksmc",
+              "type": "string",
+              "default": ""
+            },
+            "location": {
+              "path": "cdmc",
+              "type": "string",
+              "default": ""
+            },
+            "examRoom": {
+              "path": "jxdd",
+              "type": "string",
+              "default": ""
+            },
+            "seatNo": {
+              "path": "zwh",
+              "type": "string",
+              "default": ""
+            },
+            "examTimeText": {
+              "path": "kssj",
+              "type": "string",
+              "default": ""
+            },
+            "examTime": {
+              "path": "kssj",
+              "type": "string",
+              "default": ""
+            },
+            "examDate": {
+              "path": "kssj",
+              "regex": "(\\d{4}[-/]\\d{1,2}[-/]\\d{1,2})",
+              "group": 1,
+              "type": "string",
+              "default": ""
+            },
+            "startTime": {
+              "path": "kssj",
+              "regex": "(\\d{1,2}:\\d{2})",
+              "group": 1,
+              "type": "string",
+              "default": ""
+            },
+            "endTime": {
+              "path": "kssj",
+              "regex": "\\d{1,2}:\\d{2}\\s*[-~—]\\s*(\\d{1,2}:\\d{2})",
+              "group": 1,
+              "type": "string",
+              "default": ""
+            }
+          }
+        },
+        {
+          "id": "filterExamTerm",
+          "op": "filter_list",
+          "input": "examsRaw",
+          "field": "semesterId",
+          "matches": "^\\d{4}-\\d{4}-[123]$",
+          "saveAs": "examsByTerm"
+        },
+        {
+          "id": "filterExamName",
+          "op": "filter_list",
+          "input": "examsByTerm",
+          "field": "courseName",
+          "notEmpty": true,
+          "saveAs": "exams"
+        },
+        {
+          "id": "fetchSchedule",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "xnm": "{{termXnm}}",
+            "xqm": "{{termXqm}}",
+            "kzlx": "ck"
+          },
+          "responseType": "json",
+          "saveAs": "schedulePage",
+          "saveBodyAs": "scheduleBody"
+        },
+        {
+          "id": "mapCourses",
+          "op": "map_records",
+          "input": "schedulePage",
+          "items": "kbList",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "coursesRaw",
+          "fields": {
+            "id": {
+              "value": "c-{{semesterId}}-{{courseCode}}",
+              "type": "string"
+            },
+            "name": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "classId": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "teacher": {
+              "path": "xm",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "courseType": {
+              "path": "kcxzmc",
+              "type": "string",
+              "default": ""
+            },
+            "semesterId": {
+              "value": "{{currentSemesterId}}",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "filterCourses",
+          "op": "filter_list",
+          "input": "coursesRaw",
+          "field": "courseName",
+          "notEmpty": true,
+          "saveAs": "courses"
+        },
+        {
+          "id": "mapSessions",
+          "op": "map_records",
+          "input": "schedulePage",
+          "items": "kbList",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "sessionsRaw",
+          "fields": {
+            "courseId": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "classId": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "semesterId": {
+              "value": "{{currentSemesterId}}",
+              "type": "string"
+            },
+            "weekday": {
+              "path": "xqj",
+              "regex": "([1-7])",
+              "group": 1,
+              "type": "int",
+              "default": null
+            },
+            "startSlot": {
+              "path": "jc",
+              "regex": "^(\\d{1,2})",
+              "group": 1,
+              "type": "int",
+              "default": null
+            },
+            "endSlot": {
+              "path": "jc",
+              "regex": "-\\s*(\\d{1,2})",
+              "group": 1,
+              "type": "int",
+              "default": null
+            },
+            "slotText": {
+              "path": "jc",
+              "type": "string",
+              "default": ""
+            },
+            "weeksText": {
+              "path": "zcd",
+              "type": "string",
+              "default": ""
+            },
+            "weeks": {
+              "path": "zcd",
+              "type": "weeks",
+              "default": null
+            },
+            "location": {
+              "path": "cdmc",
+              "type": "string",
+              "default": ""
+            },
+            "teacher": {
+              "path": "xm",
+              "type": "string",
+              "default": ""
+            }
+          }
+        },
+        {
+          "id": "filterSessions",
+          "op": "filter_list",
+          "input": "sessionsRaw",
+          "field": "courseName",
+          "notEmpty": true,
+          "saveAs": "sessions"
+        },
+        {
+          "id": "semesterRows",
+          "op": "group_rows",
+          "input": "grades",
+          "keyFields": [
+            "semesterId",
+            "semesterName"
+          ],
+          "countAs": "courseCount",
+          "sumFields": {
+            "credit": "totalCredit"
+          },
+          "saveAs": "semesters"
+        },
+        {
+          "id": "mapSemesters",
+          "op": "map_records",
+          "input": "semesterRows",
+          "saveAs": "semesterList",
+          "fields": {
+            "id": {
+              "path": "semesterId",
+              "type": "string",
+              "default": ""
+            },
+            "name": {
+              "path": "semesterName",
+              "type": "string",
+              "default": ""
+            },
+            "semesterId": {
+              "path": "semesterId",
+              "type": "string",
+              "default": ""
+            },
+            "courseCount": {
+              "path": "courseCount",
+              "type": "int",
+              "default": 0
+            },
+            "totalCredit": {
+              "path": "totalCredit",
+              "type": "double",
+              "default": 0
+            }
+          }
+        },
+        {
+          "id": "countGrades",
+          "op": "count_list",
+          "input": "grades",
+          "saveAs": "gradeCount"
+        },
+        {
+          "id": "countExams",
+          "op": "count_list",
+          "input": "exams",
+          "saveAs": "examCount"
+        },
+        {
+          "id": "countCourses",
+          "op": "count_list",
+          "input": "courses",
+          "saveAs": "courseCountLive"
+        },
+        {
+          "id": "countSessions",
+          "op": "count_list",
+          "input": "sessions",
+          "saveAs": "sessionCount"
+        },
+        {
+          "id": "buildProfile",
+          "op": "set",
+          "value": {
+            "currentTermCode": "{{currentTermCode}}",
+            "nextTermCode": "{{nextTermCode}}",
+            "semesterId": "{{currentSemesterId}}",
+            "termYear": "{{termXnm}}",
+            "termCode": "{{termXqm}}",
+            "termSource": "{{termSource}}",
+            "sessionReused": "{{sessionAlive}}",
+            "source": "jw-base",
+            "apiGateway": "unavailable"
+          },
+          "saveAs": "profile"
+        },
+        {
+          "id": "e0Grades",
+          "op": "emit",
+          "input": "grades",
+          "saveAs": "grades"
+        },
+        {
+          "id": "e1Exams",
+          "op": "emit",
+          "input": "exams",
+          "saveAs": "exams"
+        },
+        {
+          "id": "e2Courses",
+          "op": "emit",
+          "input": "courses",
+          "saveAs": "courses"
+        },
+        {
+          "id": "e3Sessions",
+          "op": "emit",
+          "input": "sessions",
+          "saveAs": "sessions"
+        },
+        {
+          "id": "e4Semesters",
+          "op": "emit",
+          "input": "semesterList",
+          "saveAs": "semesters"
+        },
+        {
+          "id": "e5TermOptions",
+          "op": "emit",
+          "input": "termOptions",
+          "saveAs": "termOptions"
+        },
+        {
+          "id": "e6Profile",
+          "op": "emit",
+          "input": "profile",
+          "saveAs": "profile"
+        },
+        {
+          "id": "e7GradeCount",
+          "op": "emit",
+          "input": "gradeCount",
+          "saveAs": "gradeCount"
+        },
+        {
+          "id": "e8ExamCount",
+          "op": "emit",
+          "input": "examCount",
+          "saveAs": "examCount"
+        },
+        {
+          "id": "e9CourseCount",
+          "op": "emit",
+          "input": "courseCountLive",
+          "saveAs": "courseCount"
+        },
+        {
+          "id": "e10SessionCount",
+          "op": "emit",
+          "input": "sessionCount",
+          "saveAs": "sessionCount"
+        },
+        {
+          "id": "e11Gpa",
+          "op": "emit",
+          "input": "gpa",
+          "saveAs": "gpa"
+        },
+        {
+          "id": "e12GpaText",
+          "op": "emit",
+          "input": "gpaText",
+          "saveAs": "gpaText"
+        },
+        {
+          "id": "e13WeightedAverage",
+          "op": "emit",
+          "input": "weightedAverage",
+          "saveAs": "weightedAverage"
+        },
+        {
+          "id": "e14WeightedAverageText",
+          "op": "emit",
+          "input": "weightedAverageText",
+          "saveAs": "weightedAverageText"
+        },
+        {
+          "id": "e15RequiredGpa",
+          "op": "emit",
+          "input": "requiredGpa",
+          "saveAs": "requiredGpa"
+        },
+        {
+          "id": "e16RequiredGpaText",
+          "op": "emit",
+          "input": "requiredGpaText",
+          "saveAs": "requiredGpaText"
+        },
+        {
+          "id": "e17EarnedCredit",
+          "op": "emit",
+          "input": "earnedCredit",
+          "saveAs": "earnedCredit"
+        },
+        {
+          "id": "e18EarnedCreditText",
+          "op": "emit",
+          "input": "earnedCreditText",
+          "saveAs": "earnedCreditText"
+        },
+        {
+          "id": "e19TotalCredit",
+          "op": "emit",
+          "input": "totalCredit",
+          "saveAs": "totalCredit"
+        },
+        {
+          "id": "e20TotalCreditText",
+          "op": "emit",
+          "input": "totalCreditText",
+          "saveAs": "totalCreditText"
+        },
+        {
+          "id": "e21FailedCount",
+          "op": "emit",
+          "input": "failedCount",
+          "saveAs": "failedCount"
+        },
+        {
+          "id": "e22Bucket90",
+          "op": "emit",
+          "input": "bucket90",
+          "saveAs": "bucket90"
+        },
+        {
+          "id": "e23Bucket80",
+          "op": "emit",
+          "input": "bucket80",
+          "saveAs": "bucket80"
+        },
+        {
+          "id": "e24Bucket70",
+          "op": "emit",
+          "input": "bucket70",
+          "saveAs": "bucket70"
+        },
+        {
+          "id": "e25Bucket60",
+          "op": "emit",
+          "input": "bucket60",
+          "saveAs": "bucket60"
+        },
+        {
+          "id": "e26BucketFail",
+          "op": "emit",
+          "input": "bucketFail",
+          "saveAs": "bucketFail"
+        },
+        {
+          "id": "e27NonNumeric",
+          "op": "emit",
+          "input": "nonNumeric",
+          "saveAs": "nonNumeric"
+        },
+        {
+          "id": "e28GradeTrend",
+          "op": "emit",
+          "input": "gradeTrend",
+          "saveAs": "gradeTrend"
+        },
+        {
+          "id": "e29GradeTrendCount",
+          "op": "emit",
+          "input": "gradeTrendCount",
+          "saveAs": "gradeTrendCount"
+        },
+        {
+          "id": "e30CurrentSemesterId",
+          "op": "emit",
+          "input": "currentSemesterId",
+          "saveAs": "currentSemesterId"
+        },
+        {
+          "id": "e31TermXnm",
+          "op": "emit",
+          "input": "termXnm",
+          "saveAs": "termXnm"
+        },
+        {
+          "id": "e32TermXqm",
+          "op": "emit",
+          "input": "termXqm",
+          "saveAs": "termXqm"
+        },
+        {
+          "id": "e33TermSource",
+          "op": "emit",
+          "input": "termSource",
+          "saveAs": "termSource"
+        },
+        {
+          "id": "e34SessionAlive",
+          "op": "emit",
+          "input": "sessionAlive",
+          "saveAs": "sessionAlive"
+        }
+      ]
+    }
+  }
+}
