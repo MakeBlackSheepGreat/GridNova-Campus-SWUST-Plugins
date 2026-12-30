@@ -209,6 +209,94 @@
           "saveAs": "nextTermCode"
         },
         {
+          "id": "extractStudentName",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"xm\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "studentName"
+        },
+        {
+          "id": "extractStudentNo",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"yhm\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "studentNo"
+        },
+        {
+          "id": "extractGrade",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"njmc\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "grade"
+        },
+        {
+          "id": "extractCollege",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"jgmc\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "college"
+        },
+        {
+          "id": "extractMajor",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"zymc\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "major"
+        },
+        {
+          "id": "extractSchoolName",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"xxmc\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "schoolName"
+        },
+        {
+          "id": "extractTermYearName",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"xnmc\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "termYear"
+        },
+        {
+          "id": "extractTermName",
+          "op": "extract",
+          "input": "profileFinal",
+          "format": "regex",
+          "pattern": "[,{]\\s*\"xqmc\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "termName"
+        },
+        {
           "id": "fetchGrades",
           "op": "request",
           "method": "POST",
@@ -581,6 +669,293 @@
           "saveAs": "exams"
         },
         {
+          "id": "fetchEvaluations",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/xspjgl/xspj_cxXspjIndex.html?doType=query&gnmkdm=N401605&layout=default",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "queryModel.showCount": "200",
+            "queryModel.currentPage": "1"
+          },
+          "responseType": "json",
+          "saveAs": "evaluationPage",
+          "saveBodyAs": "evaluationBody"
+        },
+        {
+          "id": "mapEvaluations",
+          "op": "map_records",
+          "input": "evaluationPage",
+          "items": "items",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "evaluationsRaw",
+          "fields": {
+            "id": {
+              "value": "v-{{semesterId}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "yearStart": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "type": "int",
+              "default": 0
+            },
+            "yearEnd": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "offset": 1,
+              "type": "int",
+              "default": 0
+            },
+            "termIndex": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "1",
+                "12": "2",
+                "16": "3"
+              },
+              "default": "1"
+            },
+            "termLabel": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "第一学期",
+                "12": "第二学期",
+                "16": "第三学期"
+              },
+              "default": "学期"
+            },
+            "semesterId": {
+              "value": "{{yearStart}}-{{yearEnd}}-{{termIndex}}",
+              "type": "string"
+            },
+            "semesterName": {
+              "value": "{{yearStart}}-{{yearEnd}}学年{{termLabel}}",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch_id",
+              "type": "string",
+              "default": ""
+            },
+            "teacher": {
+              "path": "jsxm",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "location": {
+              "path": "jxdd",
+              "type": "string",
+              "default": ""
+            },
+            "classTime": {
+              "path": "sksj",
+              "type": "string",
+              "default": ""
+            },
+            "weeks": {
+              "path": "zcmc",
+              "type": "string",
+              "default": ""
+            },
+            "rating": {
+              "path": "bfzpf",
+              "type": "double",
+              "default": null
+            },
+            "statusText": {
+              "path": "tjztmc",
+              "type": "string",
+              "default": ""
+            },
+            "statusCode": {
+              "path": "pjzt",
+              "type": "string",
+              "default": ""
+            },
+            "college": {
+              "path": "jgmc",
+              "type": "string",
+              "default": ""
+            }
+          }
+        },
+        {
+          "id": "mapEvaluationsTeacherFallback",
+          "op": "map_records",
+          "input": "evaluationPage",
+          "items": "items",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "evaluationsTeacherFallback",
+          "fields": {
+            "id": {
+              "value": "v-{{semesterId}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "yearStart": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "type": "int",
+              "default": 0
+            },
+            "yearEnd": {
+              "path": "xnm",
+              "regex": "(\\d{4})",
+              "group": 1,
+              "offset": 1,
+              "type": "int",
+              "default": 0
+            },
+            "termIndex": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "1",
+                "12": "2",
+                "16": "3"
+              },
+              "default": "1"
+            },
+            "termLabel": {
+              "path": "xqm",
+              "type": "string",
+              "map": {
+                "3": "第一学期",
+                "12": "第二学期",
+                "16": "第三学期"
+              },
+              "default": "学期"
+            },
+            "semesterId": {
+              "value": "{{yearStart}}-{{yearEnd}}-{{termIndex}}",
+              "type": "string"
+            },
+            "semesterName": {
+              "value": "{{yearStart}}-{{yearEnd}}学年{{termLabel}}",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch_id",
+              "type": "string",
+              "default": ""
+            },
+            "teacher": {
+              "path": "jzgmc",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "location": {
+              "path": "jxdd",
+              "type": "string",
+              "default": ""
+            },
+            "classTime": {
+              "path": "sksj",
+              "type": "string",
+              "default": ""
+            },
+            "weeks": {
+              "path": "zcmc",
+              "type": "string",
+              "default": ""
+            },
+            "rating": {
+              "path": "bfzpf",
+              "type": "double",
+              "default": null
+            },
+            "statusText": {
+              "path": "tjztmc",
+              "type": "string",
+              "default": ""
+            },
+            "statusCode": {
+              "path": "pjzt",
+              "type": "string",
+              "default": ""
+            },
+            "college": {
+              "path": "jgmc",
+              "type": "string",
+              "default": ""
+            }
+          }
+        },
+        {
+          "id": "filterEvaluationTeacher",
+          "op": "filter_list",
+          "input": "evaluationsRaw",
+          "field": "teacher",
+          "notEmpty": true,
+          "saveAs": "evaluationsWithTeacher"
+        },
+        {
+          "id": "filterEvaluationTeacherMissing",
+          "op": "filter_list",
+          "input": "evaluationsRaw",
+          "field": "teacher",
+          "notEmpty": false,
+          "saveAs": "evaluationsTeacherMissing"
+        },
+        {
+          "id": "pickEvaluationFallbackRows",
+          "op": "filter_list",
+          "input": "evaluationsTeacherFallback",
+          "field": "id",
+          "inFieldVar": "evaluationsTeacherMissing",
+          "inField": "id",
+          "saveAs": "evaluationsPatched"
+        },
+        {
+          "id": "mergeEvaluations",
+          "op": "append_list",
+          "inputs": [
+            "evaluationsWithTeacher",
+            "evaluationsPatched"
+          ],
+          "saveAs": "evaluationsMerged"
+        },
+        {
+          "id": "filterEvaluationName",
+          "op": "filter_list",
+          "input": "evaluationsMerged",
+          "field": "courseName",
+          "notEmpty": true,
+          "saveAs": "evaluations"
+        },
+        {
           "id": "fetchSchedule",
           "op": "request",
           "method": "POST",
@@ -763,7 +1138,7 @@
         {
           "id": "mapSemesters",
           "op": "map_records",
-          "input": "semesterRows",
+          "input": "semesters",
           "saveAs": "semesterList",
           "fields": {
             "id": {
@@ -806,6 +1181,12 @@
           "saveAs": "examCount"
         },
         {
+          "id": "countEvaluations",
+          "op": "count_list",
+          "input": "evaluations",
+          "saveAs": "evaluationCount"
+        },
+        {
           "id": "countCourses",
           "op": "count_list",
           "input": "courses",
@@ -824,12 +1205,20 @@
             "currentTermCode": "{{currentTermCode}}",
             "nextTermCode": "{{nextTermCode}}",
             "semesterId": "{{currentSemesterId}}",
-            "termYear": "{{termXnm}}",
+            "termYear": "{{termYear}}",
             "termCode": "{{termXqm}}",
             "termSource": "{{termSource}}",
             "sessionReused": "{{sessionAlive}}",
             "source": "jw-base",
-            "apiGateway": "unavailable"
+            "apiGateway": "unavailable",
+            "studentName": "{{studentName}}",
+            "name": "{{studentName}}",
+            "studentNo": "{{studentNo}}",
+            "grade": "{{grade}}",
+            "college": "{{college}}",
+            "major": "{{major}}",
+            "schoolName": "{{schoolName}}",
+            "termName": "{{termName}}"
           },
           "saveAs": "profile"
         },
@@ -1042,6 +1431,66 @@
           "op": "emit",
           "input": "sessionAlive",
           "saveAs": "sessionAlive"
+        },
+        {
+          "id": "e35Evaluations",
+          "op": "emit",
+          "input": "evaluations",
+          "saveAs": "evaluations"
+        },
+        {
+          "id": "e36EvaluationCount",
+          "op": "emit",
+          "input": "evaluationCount",
+          "saveAs": "evaluationCount"
+        },
+        {
+          "id": "e37StudentName",
+          "op": "emit",
+          "input": "studentName",
+          "saveAs": "studentName"
+        },
+        {
+          "id": "e38StudentNo",
+          "op": "emit",
+          "input": "studentNo",
+          "saveAs": "studentNo"
+        },
+        {
+          "id": "e39Grade",
+          "op": "emit",
+          "input": "grade",
+          "saveAs": "grade"
+        },
+        {
+          "id": "e40College",
+          "op": "emit",
+          "input": "college",
+          "saveAs": "college"
+        },
+        {
+          "id": "e41Major",
+          "op": "emit",
+          "input": "major",
+          "saveAs": "major"
+        },
+        {
+          "id": "e42SchoolName",
+          "op": "emit",
+          "input": "schoolName",
+          "saveAs": "schoolName"
+        },
+        {
+          "id": "e43TermYear",
+          "op": "emit",
+          "input": "termYear",
+          "saveAs": "termYear"
+        },
+        {
+          "id": "e44TermName",
+          "op": "emit",
+          "input": "termName",
+          "saveAs": "termName"
         }
       ]
     }

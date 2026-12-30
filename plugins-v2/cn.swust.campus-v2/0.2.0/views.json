@@ -15,7 +15,8 @@
             "id": "gradesSegment",
             "options": [
               "成绩",
-              "考试"
+              "考试",
+              "评价"
             ],
             "selected": 0
           },
@@ -412,6 +413,118 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "when",
+            "segment": "gradesSegment",
+            "equals": 2,
+            "children": [
+              {
+                "type": "column",
+                "gap": 12,
+                "children": [
+                  {
+                    "type": "panel",
+                    "tone": "warm",
+                    "children": [
+                      {
+                        "type": "styledText",
+                        "value": "教学评价",
+                        "style": "title",
+                        "color": "warm"
+                      },
+                      {
+                        "type": "metric",
+                        "label": "评价记录",
+                        "value": {
+                          "field": "evaluationCount"
+                        },
+                        "caption": "评价状态以教务为准",
+                        "tone": "warm"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collection",
+                    "id": "evaluationsList",
+                    "bind": "evaluations",
+                    "titleField": "courseName",
+                    "searchHint": "搜索课程",
+                    "searchFields": [
+                      "courseName",
+                      "teacher",
+                      "className"
+                    ],
+                    "emptyText": "暂无评价数据",
+                    "sorts": [
+                      {
+                        "label": "课程名",
+                        "field": "courseName"
+                      },
+                      {
+                        "label": "评分",
+                        "field": "rating",
+                        "numeric": true,
+                        "descending": true
+                      }
+                    ],
+                    "item": {
+                      "type": "panel",
+                      "tone": "surface",
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "row",
+                          "alignment": "center",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseName"
+                              },
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "badge",
+                              "label": {
+                                "field": "statusText"
+                              },
+                              "tone": "warm"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "teacher"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "className"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "rating"
+                              },
+                              "style": "caption"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -440,6 +553,50 @@
               {
                 "type": "styledText",
                 "value": "校历和校园档案离线可用。教务系统需连接校园网或先登录 aTrust。",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "我的学籍",
+                "style": "subtitle"
+              },
+              {
+                "type": "row",
+                "gap": 10,
+                "children": [
+                  {
+                    "type": "styledText",
+                    "value": {
+                      "field": "college"
+                    },
+                    "style": "caption"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": {
+                      "field": "major"
+                    },
+                    "style": "caption"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": {
+                      "field": "grade"
+                    },
+                    "style": "caption"
+                  }
+                ]
+              },
+              {
+                "type": "styledText",
+                "value": "{{termYear}} · {{termName}}",
                 "style": "caption"
               }
             ]

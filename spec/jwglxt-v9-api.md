@@ -58,3 +58,44 @@
 - 旧 flow 依赖 CAS 表单登录与 `kbcx/xskbcx_cxXsKb.html`（仍可用）+ `xtgl/login_slogin.html`（已非表单页，仅壳）→ 必须改为 token 登录。
 - 请求需 `Referer: https://jwxt.swust.edu.cn/jw-base/`，否则部分 `.html` 端点返回警告页。
 - 所有 `.html` 数据端点返回中文键名，映射需按上表逐字段改名，旧 flow 的英文键映射全部作废。
+
+---
+
+## 2026-12-30 二次实测：模块清单与可抓取数据
+
+### 新版 SPA 的真实结构（重要）
+`jw-base` 只是外壳，**每个功能页都是 iframe 加载的老页面**：
+
+| 模块 | iframe / 老页面 |
+| --- | --- |
+| 学生信息查询 | `/xsxxxggl/xsgrxxwh_cxXsGrxx.html?gnmkdm=N100801&layout=default` |
+| 个人课表查询 | `/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151&layout=default` |
+| 学生成绩查询 | `/cjcx/cjcx_cxDgXscj.html?gnmkdm=N305005&layout=default` |
+| 考试信息查询 | `/kwgl/kscx_cxXsksxxIndex.html?gnmkdm=N358105&layout=default` |
+| 学业情况查询 | `/xsxy/xsxyqk_cxXsxyqkIndex.html?echarts=1&gnmkdm=N105515&layout=default` |
+| 周次课表查询 | `/kbcx/xskbcxZccx_cxXskbcxIndex.html?gnmkdm=N2154&layout=default` |
+| 学分绩点查询 | `/design/viewFunc_cxDesignFuncPageIndex.html?gnmkdm=N3050199&layout=default` |
+| 学生选课 | `/xsxk/zzxkyzb_cxZzxkYzbIndex.html?gnmkdm=N253512&layout=default` |
+| 学生评价 | `/xspjgl/xspj_cxXspjIndex.html?doType=details&gnmkdm=N401605&layout=default` |
+| 毕业设计选题 | `/xsbysjgl/xsxt_cxXsxt.html?gnmkdm=N532530&layout=default` |
+
+路由表（Vue router）共 47 条，业务模块见 `/01`~`/06`（报名申请 / 信息维护 / 选课 / 信息查询 / 教学评价 / 毕业设计），另有 `/tzgg` 通知公告、`/xxzl` 消息总览、`/xxxq` 消息详情。
+
+### 已验证可直接取数的接口（Cookie 会话即可）
+| 数据 | 端点 | 规模/字段要点 |
+| --- | --- | --- |
+| 成绩 | `POST /cjcx/cjcx_cxXsgrcj.html?doType=query` | items；kcmc/kch/xf/jd/bfzcj/cj/kcxzmc/ksxz/sfxwkc/jsxm/jxbmc |
+| 考试 | `POST /kwgl/kscx_cxXsksxxIndex.html?doType=query` | items；kssj/cdmc/jxdd/zwh/ksmc/kch/xf |
+| 课表 | `POST /kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151` | kbList + xsxx；xqj/jcs/jc/zcd/zcmc/cdmc/xm/xf |
+| 个人信息/学籍卡 | `GET /xbsy/xbsy_cxGrxx.html` | data：xm/yhm/njmc/jgmc/zymc/xxmc/xnmc/xqmc/dqxnm/dqxqm/nextxnm/nextxqm |
+| 教学评价 | `POST /xspjgl/xspj_cxXspjIndex.html?doType=query&gnmkdm=N401605&layout=default` | items；kcmc/jsxm/jzgmc/jxbmc/jxdd/sksj/zcmc/bfzpf/pjzt/tjztmc |
+
+### 用 `doType=query` 打不通、且页面为 JS 渲染的模块
+学籍信息、学业情况（含 GPA/加权趋势）、学分绩点（designer 页）、选课、毕业设计：直接 POST `?doType=query&gnmkdm=…&layout=default` 返回的是页面 HTML（35–357 KB），无 JSON items；页面内也未观察到可复用的 XHR（数据可能在页面脚本里二次请求，需在页面内点「查询」后再抓）。
+
+### 已下线
+`/pyfa/*`、`/xsxxxggl/xsxxxggl_cxXsPyfa.html`、`/jxzxjh/*`、`/xsjhsy/*` → 404「系统维护页面」。培养方案不可抓。
+
+### 其他线索
+- 学生照片：`/photo/photo_cxEncodedXszp.html?type=2&encodeXhid=<密文>&zplx=rxqzp|rxhzp|syzp|bdzp`，需从学籍页拿 `encodeXhid`，暂未使用。
+- 字典：`/query/query_cxNzxZdz.html?zdm=<代码>`（`DQXNXQ` 返回 code 0 无 data，需正确 zdm）。

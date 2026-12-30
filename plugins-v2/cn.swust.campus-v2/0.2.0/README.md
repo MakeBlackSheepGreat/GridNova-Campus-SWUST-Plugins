@@ -30,14 +30,81 @@
 
 考试 `exams` collection：`courseName`(`kcmc`)、`examName`(`ksmc`)、`examTime`(`kssj`)、`examRoom`(`jxdd`)、`seatNo`(`zwh`)；flows 同时额外输出 `examType`/`location`/`examTimeText`/`examDate`/`startTime`/`endTime` 供后续聚合使用。
 
-> 视图字段名以 spec 字段表为准：本次改写时 `flows.json` 仍是旧版（无成绩/考试 `map_records` 的 saveAs）。若 flows 侧最终采用不同名称，请以 flows 的 saveAs 为准同步本文件。
+教学评价 `evaluations` collection：
+
+| view 字段 | 正方字段 | 说明 |
+| --- | --- | --- |
+| `courseName` | `kcmc` | 课程名，collection titleField |
+| `courseCode` | `kch_id` | 课程号 |
+| `teacher` | `jsxm` | 教师；该字段整行为空时用 `jzgmc`（教职工名）回退补齐 |
+| `className` | `jxbmc` | 教学班 |
+| `location` | `jxdd` | 教学地点（实测 19 条里 4 条为空） |
+| `classTime` | `sksj` | 上课时间（同上 4 条为空） |
+| `weeks` | `zcmc` | 周次文本 |
+| `rating` | `bfzpf` | 评分（数字） |
+| `statusText` | `tjztmc` | 提交状态文本 |
+| `statusCode` | `pjzt` | 评价状态码转文本，`0` = 未评 |
+| `college` | `jgmc` | 开课学院 |
+| `semesterId` | `xnm` + `xqm` | 与成绩/考试同一套推导：`{{yearStart}}-{{yearEnd}}-{{termIndex}}` |
+
+`teacher` 的回退不是单字段能表达的（`map_records` 的 field 只能声明一条 `path`），因此 flows 里用两次 `map_records` 实现：`mapEvaluations` 取 `jsxm`，`mapEvaluationsTeacherFallback` 取 `jzgmc`，再用 `filterEvaluationTeacher` / `filterEvaluationTeacherMissing` 把「有教师」和「教师为空」拆开，`pickEvaluationFallbackRows` 只从回退表里取缺失行（按 `id` 匹配），`mergeEvaluations` 用 `append_list` 合并，最后 `filterEvaluationName` 丢掉课程名为空的行。
+
+学籍与当前学期（`buildProfile` 的 `profile` 输出，同时逐个扁平 emit 一份，供视图直接 `{field: ...}` 绑定）：
+
+| view 字段 | 正方字段（`/xbsy/xbsy_cxGrxx.html` 的 data） | 说明 |
+| --- | --- | --- |
+| `studentName` | `xm` | 姓名 |
+| `studentNo` | `yhm` | 用户名 / 学号 |
+| `grade` | `njmc` | 年级 |
+| `college` | `jgmc` | 学院 |
+| `major` | `zymc` | 专业 |
+| `schoolName` | `xxmc` | 学校 |
+| `termYear` | `xnmc` | 当前学年名（注意：与 `termXnm` 的学年代码不是同一个值） |
+| `termName` | `xqmc` | 当前学期名 |
+
+`profile` 里同时写一份 `name` 别名（=`studentName`，即 `xm`）：宿主 `declarative_import` 解析 `StudentProfile` 时读的键是 `name` / `studentNo` / `college` / `major` / `grade`，只写 `studentName` 的话应用侧学籍会是空。
+
+手机号 `sjhm` 明确不抓取、不输出。`buildProfile.termYear` 在本版改为 `xnmc`（原为 `termXnm` 的学年代码）；`semesterId` / `termCode` / `termSource` 等既有键的计算方式未变。
+
+## 可抓取数据清单
+
+| 数据 | 出处（请求） | 落地字段 | 状态 |
+| --- | --- | --- | --- |
+| 成绩 | `POST /cjcx/cjcx_cxXsgrcj.html?doType=query` | `grades` | 可用 |
+| 考试 | `POST /kwgl/kscx_cxXsksxxIndex.html?doType=query` | `exams` | 可用 |
+| 课表 | `POST /kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151` | `courses` / `sessions` | 可用 |
+| 个人信息 / 当前学期 | `GET /xbsy/xbsy_cxGrxx.html` | `profile` + 扁平学籍字段 | 可用 |
+| 教学评价 | `POST /xspjgl/xspj_cxXspjIndex.html?doType=query&gnmkdm=N401605&layout=default` | `evaluations` / `evaluationCount` | 可用（实测 200 JSON，19 条） |
+| 培养方案 | `/pyfa/*` | 无 | **不可用**：接口已下线（404「系统维护页面」），学分页只保留由成绩聚合的进度 |
+
+所有 `.html` 端点都要带 `Referer: https://jwxt.swust.edu.cn/jw-base/`；请求前必须先有统一身份认证会话 Cookie。
+
+### 原版页面深链（供后续做跳转用）
+
+| 页面 | 深链 |
+| --- | --- |
+| 成绩 | `/cjcx/cjcx_cxDgXscj.html?gnmkdm=N305005` |
+| 考试 | `/kwgl/kscx_cxXsksxxIndex.html?gnmkdm=N358105` |
+| 个人课表 | `/kbcx/xskbcx_cxXskbcxIndex.html?gnmkdm=N2151` |
+| 周次课表 | `/kbcx/xskbcxZccx_cxXskbcxIndex.html?gnmkdm=N2154` |
+| 学籍信息 | `/xsxxxggl/xsgrxxwh_cxXsGrxx.html?gnmkdm=N100801` |
+| 学业情况 | `/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515` |
+| 学分绩点 | `/design/viewFunc_cxDesignFuncPageIndex.html?gnmkdm=N3050199` |
+| 选课 | `/xsxk/zzxkyzb_cxZzxkYzbIndex.html?gnmkdm=N253512` |
+| 教学评价 | `/xspjgl/xspj_cxXspjIndex.html?doType=details&gnmkdm=N401605` |
+| 毕业设计选题 | `/xsbysjgl/xsxt_cxXsxt.html?gnmkdm=N532530` |
+
+深链都是相对 `https://jwxt.swust.edu.cn` 的站内路径；跳转时同样需要已登录会话，且 `gnmkdm` 参数不能省。
 
 ## 本版页面变化
 
-- 成绩页：`segmented` 双段（成绩 / 考试）。成绩卡保留绩点、加权均分、必修绩点、学分进度；列表改为新字段映射，支持按课程名/性质/学期搜索，排序为绩点、学分、学期、课程名。
+- 成绩页：`segmented` 由两段扩到三段（成绩 / 考试 / 评价）。索引固定为 成绩=0、考试=1、评价=2，既有两段内容未改动；新增 `when equals=2` 分支，内含暖色「教学评价」面板（`evaluationCount` + 「评价状态以教务为准」）与 `evaluationsList` 列表（空态「暂无评价数据」，按课程名 / 评分排序，条目展示课程名、状态徽标、教师、教学班、评分）。
+- 成绩卡保留绩点、加权均分、必修绩点、学分进度；成绩列表支持按课程名/性质/学期搜索，排序为绩点、学分、学期、课程名。
 - 考试页：列表改为 `courseName / examName / examTime / examRoom / seatNo`，排序改为考试时间、考场。
+- 综合页：顶部新增轻量「我的学籍」面板（学院 / 专业 / 年级 + 学年学期说明行），数据全部走 `{field: ...}` 绑定，缺值时渲染为空文本而不是报错。
 - 学分页：`/pyfa/*` 培养方案接口已下线（404「系统维护页面」），本页改为「培养方案模块已下线」说明卡 + 由成绩聚合的学分进度（`creditRate` / `creditProgressText` / `earnedCredit`），不再保留培养方案课程列表，避免误导。
 - 认证页：改为统一身份认证会话导入（在应用内浏览器完成认证后回来重试），不再有账号密码表单；保留「需校园网 / aTrust」提示；抓取结果预览仍绑定 `courses` / `sessions`。
+- 本版同时修复一处既有缺陷：`mapSemesters` 的 `input` 原写成了步骤 id `semesterRows`，而 `group_rows` 的输出变量是 `semesters`，导致整条 `loginAndTimetable` 在学期聚合处报 `FLOW_VARIABLE_MISSING`；现改为 `semesters`。
 
 ## 仍需验证（未在真机确认）
 
@@ -45,6 +112,8 @@
 - `semesterName` 拼装规则与排序是否可读（是否包含学年前缀）。
 - `examTime`（`kssj`）是否已是可直接展示的时间文本、`seatNo`（`zwh`）为空时的展示。
 - 学分进度的分母来源：成绩聚合只有已获学分，`creditRate` 的分母需要计划学分，缺该字段时进度条只体现已获学分。
+- 教学评价：`pjzt` 的真实取值集合（当前按 `0` = 未评、其余按文本原样展示），以及 `bfzpf` 是「评分」还是「评分分值上限」；`jxdd` / `sksj` 为空时列表只留课程名与状态。
+- 学籍正则：`xm` / `yhm` / `njmc` / `jgmc` / `zymc` / `xxmc` / `xnmc` / `xqmc` 用 `[,{]\s*"key"\s*:\s*"(值)"` 从 `/xbsy/xbsy_cxGrxx.html` 的 JSON 文本里提取，需真机确认字段都在同一层 `data` 对象里、且值不是 HTML 实体。
 - 导入的会话 Cookie 是否完整覆盖统一身份认证回跳后所需字段（需在真机上从应用内浏览器完成认证后直接同步验证）。
 - `.html` 端点必须带 `Referer: https://jwxt.swust.edu.cn/jw-base/` 的行为。
 - 重打包签名：改动 `views.json` 后 `plugin.gnplugin` / `plugin.sig.json` / `plugin.gnplugin.zip` 均为旧产物，发布前需重新 pack。
@@ -55,4 +124,4 @@
 dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0
 ```
 
-0.2.0 实测输出：`VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=fd1cf956ec0f4914f88f4e693034a5bc9ce20c180c0fe04c4ef3d46de89da2b7`；另用 `DeclarativeViews.parse` 载入本目录 `views.json` 通过（10 个页面，`academics`→`gpaTrial`、`auth`→`loginAndTimetable` 两个动作均能在 `flows.json` 找到）。
+本版实测输出：`VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=80e302816a8a5b3479ccfc0aa4393b5c3aaa5be0fb6c7b2d6c7216cf8f8c0e40`；另用 `DeclarativeViews.parse` 载入本目录 `views.json` 通过（10 个页面，`academics`→`gpaTrial`、`auth`→`loginAndTimetable` 两个动作均能在 `flows.json` 找到），并用合成传输跑通一次 `loginAndTimetable`：`evaluations` 2 条（其中缺 `jsxm` 的那条教师由 `jzgmc` 补齐）、`evaluationCount=2`、`profile.college/major/grade/termYear/termName` 与扁平 `studentNo` 均有值。
