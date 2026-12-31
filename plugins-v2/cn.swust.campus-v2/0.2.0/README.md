@@ -3,17 +3,36 @@
 - 运行时：外部插件运行时 v2（manifest schemaVersion 2 + views schemaVersion 2）。
 - 适配对象：正方教学管理信息服务平台 jw-base 9.2.x（`https://jwxt.swust.edu.cn/jw-base/`，Vue3 SPA + 传统 `.html` JSON 端点）。
 - 已用发布者密钥重新签名（`plugin.gnplugin` / `plugin.sig.json` / `plugin.gnplugin.zip` 均为 0.2.0 内容）；仍未进入正式 catalog，属于可离线导入的预览包。
-- 权限：`data.read`、`storage.plugin`、`network.request`（`https://jwxt.swust.edu.cn`）、`session.import`（同源，仅用于导入统一身份认证会话 Cookie）。
+- 权限：`data.read`、`storage.plugin`、`network.request`（`https://jwxt.swust.edu.cn` 与 `https://cas.swust.edu.cn`）。本版已删除 `session.import` 权限与清单里的 `authEntry`，认证在插件内用手机号 + 短信验证码完成。
 - 已声明 `ui.navTab`：v2-academics（成绩）与 v2-hub（综合）；`settings.entry`：v2-auth-sync（登录与同步）。
 
-## 登录方式（统一身份认证 + Cookie）
+## 登录方式（手机号 + 短信验证码）
 
-- 插件不收集账号密码：教务走统一身份认证，插件只导入用户在应用内浏览器完成认证后的 `https://jwxt.swust.edu.cn` 会话 Cookie，对应权限 `{"capability":"session.import","origins":["https://jwxt.swust.edu.cn"]}`。
-- 认证入口由清单声明：`authEntry` = `https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin`（宿主不内置学校域名；缺省时回落到 `session.import` 第一个源的根路径）。只接受不带用户信息与片段的 HTTPS 地址。
-- flow 第一步是会话探测：`GET /xbsy/xbsy_cxGrxx.html`（`responseType: text`、`onHttpError: continue`），响应命中 `"code":"0"` 视为已登录（`sessionAlive` = true）。
-- 探测未命中时由 `sessionRequired` 这条 `assert`（`equals: true`、`errorKind: needsLogin`）中断本轮，提示「请先在应用内完成统一身份认证登录，再回来重试」；宿主据此把失败映射成「需要重新登录」，而不是普通同步失败。
-- 历史：0.2.0 早期版本走「RSA 加密密码 + `login_slogin` 表单提交」，在统一身份认证前置后不可用；相关步骤（`yhm`/`mm` 表单、`login_getPublicKey`、`rsa_pkcs1_v1_5`、`captcha`、验证码断言）已全部删除，`flows.json` 中不再有 `prompt` / `captcha` / `crypto` 登录步骤。
-- 页面动作与 flow id 必须同名：`views.json` 的 `pages.auth.actions` 与登录按钮当前指向 `loginAndTimetable`（与 `flows.json` 现有 flow id 一致）。flows 若改名（例如改成 `loginAndFetch`），必须同步改这两处，否则按钮报 `FLOW_NOT_FOUND`。
+- 认证走学校统一身份认证（金智 CAS，`https://cas.swust.edu.cn`）：插件在应用内直接用手机号 + 短信动态码登录，CAS 与教务的会话 Cookie 由宿主按插件隔离的 Cookie 罐接住，后续抓取直接复用。不收集账号密码，也不导入 Cookie——`session.import` 与 `authEntry` 已从清单删除，宿主因此不再显示「在内置浏览器里登录」的入口。
+- 三个接口（2026-12-31 只读复核过第 1 条与登录页，未真实下发短信）：
+
+| 用途 | 方法 | 路径 | 参数 / 返回 |
+| --- | --- | --- | --- |
+| 查询短信登录是否开放 | GET | `/authserver/getMobileSmsLoginSetting` | → `{"success":true,"bind":true}` |
+| 下发动态码 | POST | `/authserver/getDynamicCode` | form `mobile=<手机号>` → `{"success":true,"msg":"动态码已发送"}` |
+| 提交登录 | POST | `/authserver/login` | 见下 |
+
+- **必须带移动端 UA**：同一个登录页在桌面 UA 下是 31 KB 的账号密码表单（`username`/`password`/`captcha`，`lm=usernameLogin`），只有移动端 UA 才会渲染 7 KB 的手机号 + 动态码表单（`username`/`dynamicCode`，`lm=dynamicLogin`）。2026-12-31 实测两种 UA 的 input 集合分别为 `username,execution,_eventId,geolocation,lm,password,captcha,rememberMe,…` 与 `execution,_eventId,lm,geolocation,username,dynamicCode`。所以 CAS 侧请求统一用移动端 UA 常量（`set` 步骤 `casMobileUa`，iPhone Safari 17 的 UA 串），登录成功后的教务请求仍切回桌面 UA（`storage_read` 的 `ua.desktop`）。
+- 提交登录表单：`username=<手机号>&dynamicCode=<验证码>&execution=<登录页隐藏域>&_eventId=submit&lm=dynamicLogin&geolocation=`，请求头带 `Referer: <登录页 URL>` 与 `Origin: https://cas.swust.edu.cn`。
+- `execution` 从登录页隐藏域取（正则 `name="execution"[^>]*value="([^"$]+)"`，`"$` 开头的模板值被排除），取不到时回落 `e1s1` —— 该部署移动端表单实测就是 `e1s1`。
+- 登录成功后 CAS 302 回 `service=https://jwxt.swust.edu.cn/sso/zfiotlogin`，宿主传输层跟随跳转把教务会话 Cookie 收进同一 Cookie 罐；流程随后用既有探测逻辑（`GET /xbsy/xbsy_cxGrxx.html` 命中 `"code":"0"`）确认是否真的登录成功，再给 `loginResultText` 文案。`loginAndTimetable` 的第一步探测与 `sessionRequired`（`equals: true`、`errorKind: needsLogin`）保持不变：登录态失效时仍提示「需要重新登录」，而不是普通同步失败。
+
+| 流程 | 输入 | 步骤 | 请求 | 输出 |
+| --- | --- | --- | --- | --- |
+| `smsSendCode` | 手机号 | 13 | 1（`getDynamicCode`） | `smsSendMessage` |
+| `smsLogin` | 手机号 + 短信验证码 | 14 | 3（登录页 GET、登录 POST、教务探测 GET） | `loginResultText` |
+
+- `smsSendCode` 文案：`success == true` 直接用服务端 `msg`（缺省「动态码已发送，请注意查收」）；`success == false` 加「发送失败：」前缀并取服务端 `msg`（缺省「请稍后重试」），例如「发送失败：该手机号未绑定」。
+- `smsLogin` 文案：探测命中 →「登录成功：已取得教务会话，可以同步成绩与课表」；未命中 →「登录未通过：请确认手机号与短信验证码（动态码有时效，失效后请重新获取）」。
+- 失败提示口径：CAS 不可达（不在校园网 / 未开 aTrust）时传输层直接抛 `SESSION_TRANSPORT_NETWORK` / `SESSION_TRANSPORT_TIMEOUT`，不产出文案——这是有意的区分，网络不可达时重试只会白费一条短信验证码。
+- **URL 不能经 `set` 变量传给 `request.url`**：URL 模板按 `uriEncode: true` 插值，整段地址会被编码成非法 URL（报 `TRANSPORT_UNSAFE_URL`）。所以登录页地址直接内联在两个 `request.url` 里，`casLoginUrl` 变量只用于 `Referer` 头（头模板不做编码）。
+- 页面动作必须在 `views.json` 的 `actions`（或 `sourceSync`）里引用，`ExternalPlugin.fromJson` 才注册该 flow；只写进 `flows.json` 但没被引用的流程连深度解析都不会发生，调用时报 `FLOW_NOT_FOUND`。当前 `pages.auth.actions` 需要引用的三个 flow id 是 `loginAndTimetable`、`smsSendCode`、`smsLogin`。
+- 历史：0.2.0 早期版本走「RSA 加密密码 + `login_slogin` 表单提交」，在统一身份认证前置后不可用，相关步骤（`yhm`/`mm` 表单、`login_getPublicKey`、`rsa_pkcs1_v1_5`、`captcha`、验证码断言）已全部删除。0.2.0 上一版改为「内置 WebView 认证 + `session.import` 导 Cookie」，本版再改为手机号 + 短信验证码，登录相关端点只剩上面三个。
 
 ## 字段映射（视图侧，按 spec/jwglxt-v9-api.md 字段表）
 
@@ -185,7 +204,7 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 - `rwlx` = 任务类型：`1` 为计划内预置类（必修 / 限选），`2` 为志愿填报类（素质选修 / 体育）。该值由页面 `initCxtj(kklxdm)` 在客户端写入隐藏域，服务端 HTML 里没有，因此在流程中按上表写死。
 - `xkkz_id` 每学期由教务生成，**不能写死**：流程用正则 `queryCourse\(this,'<kklxdm>','([^']+)'` 从选课首页 HTML 的页签 `onclick` 里取。
 
-**三个接口**（均需 `Referer: https://jwxt.swust.edu.cn/jw-base/`、`X-Requested-With: XMLHttpRequest`，会话 Cookie 来自 `session.import`）：
+**三个接口**（均需 `Referer: https://jwxt.swust.edu.cn/jw-base/`、`X-Requested-With: XMLHttpRequest`，会话 Cookie 来自 `smsLogin` 登录后留下的统一身份认证会话）：
 
 | 端点 | 方法 | 用途 | 返回 |
 | --- | --- | --- | --- |
@@ -269,7 +288,7 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 - 综合页：顶部新增轻量「我的学籍」面板（学院 / 专业 / 年级 + 学年学期说明行），数据全部走 `{field: ...}` 绑定，缺值时渲染为空文本而不是报错。
 - 学分页：`/pyfa/*` 培养方案接口确已 404（「系统维护页面」），但学业情况查询页 `/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default` 是服务端渲染，计划课程统计与 GPA 可解析；本页顶部改为「学业进度（来自学业情况查询页）」面板（计划课程 / 已通过 / 未修 / 在读四个指标 + `planSummary` 汇总行 + `gpaPage` 一行），原「培养方案模块已下线」说明文字改为「学分要求明细以学业情况查询页为准，本页只读取汇总」，下方保留由成绩聚合的学分进度（`creditRate` / `creditProgressText` / `earnedCredit`）；「学业进度」面板下方新增可折叠的「培养方案文档（PDF）」面板（`collapsible`，副标题「来自学生信息查询页的培养方案标签」，内容为 `planPdfText` 正文，折叠态默认收起）。
 - 成绩页：`segmented` 由三段扩到四段（成绩 / 考试 / 评价 / 选课）。索引固定为 成绩=0、考试=1、评价=2、选课=3，既有 0/1/2 三段内容一字未动；新增 `when equals=3` 分支，内含暖色「选课记录」面板（`selectionCount` + 「已选课程以教务为准」）与 `selectionsList` 列表（空态「暂无选课记录」，按课程名 / 教学班排序，条目展示课程名、教学班徽标、教师、教学地点、上课时间）。
-- 认证页：改为统一身份认证会话导入（在应用内浏览器完成认证后回来重试），不再有账号密码表单；保留「需校园网 / aTrust」提示；抓取结果预览仍绑定 `courses` / `sessions`。
+- 认证页：改为手机号 + 短信验证码登录（`smsSendCode` 发动态码、`smsLogin` 提交登录），不再有账号密码表单、也不再有内置浏览器导 Cookie 的入口；保留「需校园网 / aTrust」提示；抓取结果预览仍绑定 `courses` / `sessions`。页面上的手机号输入、发码按钮与验证码输入由同批 `views.json` 改动接入，flow 侧已就绪。
 - 本版同时修复一处既有缺陷：`mapSemesters` 的 `input` 原写成了步骤 id `semesterRows`，而 `group_rows` 的输出变量是 `semesters`，导致整条 `loginAndTimetable` 在学期聚合处报 `FLOW_VARIABLE_MISSING`；现改为 `semesters`。
 
 ## 仍需验证（未在真机确认）
@@ -281,7 +300,10 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 - 学业情况查询页正则的**首个命中位置**需真机核对：`通过` / `未修` / `在读` 用 `{0,60}?` 惰性跨标签，若整页更早处另有一处「通过…数字」（例如表头或其它统计卡片）会先命中它，届时需要给正则加左侧锚点（如要求紧跟在 `计划总课程 … 门` 之后）。
 - 教学评价：`pjzt` 的真实取值集合（当前按 `0` = 未评、其余按文本原样展示），以及 `bfzpf` 是「评分」还是「评分分值上限」；`jxdd` / `sksj` 为空时列表只留课程名与状态。
 - 学籍正则：`xm` / `yhm` / `njmc` / `jgmc` / `zymc` / `xxmc` / `xnmc` / `xqmc` 用 `[,{]\s*"key"\s*:\s*"(值)"` 从 `/xbsy/xbsy_cxGrxx.html` 的 JSON 文本里提取，需真机确认字段都在同一层 `data` 对象里、且值不是 HTML 实体。
-- 导入的会话 Cookie 是否完整覆盖统一身份认证回跳后所需字段（需在真机上从应用内浏览器完成认证后直接同步验证）。
+- 短信登录真机闭环：本版只在只读层面复核了 `getMobileSmsLoginSetting`（`{"success":true,"bind":true}`）与登录页移动端表单（`execution=e1s1`、`dynamicCode` 字段存在），**没有真实下发过短信**；真机上首次发码后需确认 `getDynamicCode` 的 `msg` 文案、验证码位数（`prompt` 字段 `kind: otp` 只接受 4–8 位数字）与 `geolocation` 传空串是否被服务端接受。
+- 登录 POST 的 `Referer` 用登录页 URL 原样回传（不带重定向后的最终地址）；若某次 CAS 把登录页跳到带额外参数的地址，需核对是否仍被接受。
+- `smsLogin` 判定成功的口径复用 `"code":"0"` 探测：若教务首页在会话刚建立时短暂返回未登录壳页，会得到「登录未通过」文案，需要真机确认时序（必要时在探测前加一次服务页预热请求）。
+- CAS 会话 Cookie 与教务 Cookie 现在都要靠 `network.request` 的精确源（`https://jwxt.swust.edu.cn`、`https://cas.swust.edu.cn`）才能写入 Cookie 罐与持久化；真机升级后需确认旧版通过 `session.import` 导入的 Cookie 不会与新会话冲突（旧实现遗留在会话存储里的 Cookie 建议在首次短信登录前清一次）。
 - `.html` 端点必须带 `Referer: https://jwxt.swust.edu.cn/jw-base/` 的行为。
 - 选课记录：`totalResult` 与 `items` 的关系（默认返回条数上限）未验证，若某学期记录超过默认分页大小需补 `queryModel.showCount`；`jxdd`（线上课）与 `sksj` 的真实为空情况、`kcgsmc`（课程归属）是否也需要上屏，待真机核对。
 - 重打包签名：改动 `views.json` 后 `plugin.gnplugin` / `plugin.sig.json` / `plugin.gnplugin.zip` 均为旧产物，发布前需重新 pack。
@@ -299,3 +321,4 @@ dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2
 本次（加入「选课与志愿」`loadSelection` 后）实测：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=3db273e7efb1abf650b1b4c77b8608c280b1ea052f38543ce11c995652f12c87`；`DeclarativeFlow.fromDocument` 对全部 4 个流程深度解析通过（`loadSelection` 49 步 / 6 次请求 / 11 次 `emit`，`loginAndTimetable` 顶层 128 步 / 11 次请求，均未超 128 步与 16 次请求上限），`DeclarativeViews.parse` 载入 11 个页面通过（新增 `selection`）；并用真实会话对四类池与已选接口各取一次数据后，按流程内的 `map_records` 规格离线复算映射：池条目 14 / 2 / 219 / 119 共 354 条、合并去重后 `selectionPools` 仍为 354，`selections` 为 22 条（其中 `jdlx=1` 占位行 3 条被 `filter_list` 丢弃后应为 19 条），`statusText` 已选上 16 / 待筛选 6，`teacher` 正则从 `1020030017/蔡波/讲师（高校）` 得到 `蔡波`，`seatText` 形如 `已选 101/100`。
 
 本次（加入「教学班明细展开」后，2026-12-31 实测）：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=6c9cf09278e761c5ec8afcf0824c55ef92216273d72421c41fd823cee10f67cf`；`ExternalPlugin.loadDirectory` 深度解析 flows + views 通过，`loadSelection` 顶层 66 步 / 6 次顶层请求 / 4 个 `repeat`（`maxIterations` 24 / 8 / 44 / 34，单次迭代 14 步、1 次请求）最坏 116 请求，均未超 128 步与 120 请求；另用合成传输真跑一次 `loadSelection`（2 条必修 + 10 条限选 + 1 条素质 + 同课程 2 条体育 + 空已选）：请求 19 次、其中明细 13 次（2 + 8 + 1 + 2，限选按上限 8 截断），必修条目映射出 `teacher=兰梅`、`classTime=星期三第3-4节{1-16周}`、`location=东1208`、`capacityText=已选 72/76`；同一门课的两个体育教学班各自匹配到自己的教师与时间（`卢峰` / 星期三第3-4节 与 `王翔宇` / 星期一第7-8节），说明按 `jxb_id` 等值筛选生效；限选 10 条中 8 条 `教学班明细已展开`、2 条 `教学班明细未展开` 且四个明细字段为空串；合并后池仍 15 条、`id` 无重复。真实会话侧另用页面记录到的表单回放四类明细接口，返回条数与字段（`jsxx` / `sksj` / `jxdd` / `jxbrl` / `yxzrs`）与上表一致。
+本次（认证方式改为「手机号 + 短信验证码登录」后，2026-12-31 实测）：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=34a28c9650d8ecd9c47be6c632fb43c172cb515c181bb360282a62ea7b4759be`（digest 不含 README，改文档不会改它）；`DeclarativeFlow.fromDocument` 对全部 6 个流程深度解析通过，新增的 `smsSendCode` 为 13 步 / 1 次请求、`smsLogin` 为 14 步 / 3 次请求，`loginAndTimetable` 与 `loadSelection` 未改动，均远低于 128 步与 `requestBudget`（120）上限；另用合成传输（不发真实短信、不请求真实站点）真跑两条流程：`smsSendCode` 恰好 1 次 `POST https://cas.swust.edu.cn/authserver/getDynamicCode`、form `{mobile}`、头带 `Origin: https://cas.swust.edu.cn` 与移动端 UA，服务端 `success=true` 时 `smsSendMessage=动态码已发送`、`success=false,msg=该手机号未绑定` 时 `smsSendMessage=发送失败：该手机号未绑定`、`success=true` 且 `msg` 为空时回落 `动态码已发送，请注意查收`；`smsLogin` 依次发出 3 次请求——`GET` 登录页（移动端 UA）→ `POST /authserver/login`（form 断言 `username/dynamicCode/execution=e1s1/_eventId=submit/lm=dynamicLogin/geolocation=` 全等，头带 `Origin` 与含 `service=` 的 `Referer`）→ 教务探测 `GET /xbsy/xbsy_cxGrxx.html`（桌面 UA，不带 `Mobile`），探测命中 `"code":"0"` 时 `loginResultText=登录成功：已取得教务会话，可以同步成绩与课表`、返回登录页 HTML 时 `loginResultText=登录未通过：请确认手机号与短信验证码（动态码有时效，失效后请重新获取）`。只读复核侧确认 `GET /authserver/getMobileSmsLoginSetting` 返回 `{"success":true,"access_token":null,"msg":"","bind":true}`，移动端 UA 的登录页 7225 B、隐藏域 `execution=e1s1`、表单字段为 `execution,_eventId,lm,geolocation,username,dynamicCode`；桌面 UA 同一页 31481 B，多出 `password`/`captcha`/`rememberMe` 并出现 `lm=usernameLogin`，与「只有移动端 UA 才走手机号 + 短信登录」的约定一致。

@@ -8,7 +8,6 @@
   "version": "0.2.0",
   "hostRange": ">=1.0.0 <2.0.0",
   "license": "MIT",
-  "authEntry": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
   "permissions": [
     {
       "capability": "data.read",
@@ -21,13 +20,8 @@
     {
       "capability": "network.request",
       "origins": [
-        "https://jwxt.swust.edu.cn"
-      ]
-    },
-    {
-      "capability": "session.import",
-      "origins": [
-        "https://jwxt.swust.edu.cn"
+        "https://jwxt.swust.edu.cn",
+        "https://cas.swust.edu.cn"
       ]
     }
   ],
@@ -68,7 +62,7 @@
     }
   ],
   "features": [
-    "统一身份认证会话导入（应用内登录后复用 Cookie，不再收集账号密码）",
+    "手机号 + 短信验证码登录（插件内直接完成统一身份认证，不导入会话 Cookie）",
     "成绩抓取（新字段映射）",
     "考试安排抓取",
     "课表抓取",

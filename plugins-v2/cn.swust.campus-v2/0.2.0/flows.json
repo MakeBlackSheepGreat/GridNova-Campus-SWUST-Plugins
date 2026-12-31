@@ -4552,6 +4552,300 @@
           "saveAs": "selectionCategories"
         }
       ]
+    },
+    "smsSendCode": {
+      "id": "smsSendCode",
+      "steps": [
+        {
+          "id": "askMobile",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "mobile",
+              "label": "手机号",
+              "kind": "phone",
+              "secret": false
+            }
+          ]
+        },
+        {
+          "id": "casMobileUa",
+          "op": "set",
+          "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+          "saveAs": "casMobileUa"
+        },
+        {
+          "id": "casLoginUrl",
+          "op": "set",
+          "value": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+          "saveAs": "casLoginUrl"
+        },
+        {
+          "id": "smsSend",
+          "op": "request",
+          "method": "POST",
+          "url": "https://cas.swust.edu.cn/authserver/getDynamicCode",
+          "headers": {
+            "User-Agent": "{{casMobileUa}}",
+            "Referer": "{{casLoginUrl}}",
+            "Origin": "https://cas.swust.edu.cn",
+            "Accept": "application/json, text/javascript, */*; q=0.01",
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "form": {
+            "mobile": "{{mobile}}"
+          },
+          "responseType": "text",
+          "saveAs": "smsSendRaw",
+          "saveStatusAs": "smsSendStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "smsSendOk",
+          "op": "extract",
+          "input": "smsSendRaw",
+          "format": "regex",
+          "pattern": "\"success\"\\s*:\\s*(true|false)",
+          "group": 1,
+          "optional": true,
+          "default": "false",
+          "saveAs": "smsSendOk"
+        },
+        {
+          "id": "smsSendServerMsg",
+          "op": "extract",
+          "input": "smsSendRaw",
+          "format": "regex",
+          "pattern": "\"msg\"\\s*:\\s*\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "smsSendServerMsg"
+        },
+        {
+          "id": "smsSendPrefix",
+          "op": "map_value",
+          "input": "smsSendOk",
+          "values": {
+            "true": "",
+            "false": "发送失败："
+          },
+          "default": "发送失败：",
+          "saveAs": "smsSendPrefix"
+        },
+        {
+          "id": "smsSendFallback",
+          "op": "map_value",
+          "input": "smsSendOk",
+          "values": {
+            "true": "动态码已发送，请注意查收",
+            "false": "请稍后重试"
+          },
+          "default": "请稍后重试",
+          "saveAs": "smsSendFallback"
+        },
+        {
+          "id": "smsSendCandidates",
+          "op": "set",
+          "value": [
+            {
+              "text": "{{smsSendServerMsg}}"
+            },
+            {
+              "text": "{{smsSendFallback}}"
+            }
+          ],
+          "saveAs": "smsSendCandidates"
+        },
+        {
+          "id": "smsSendHits",
+          "op": "filter_list",
+          "input": "smsSendCandidates",
+          "field": "text",
+          "notEmpty": true,
+          "saveAs": "smsSendHits"
+        },
+        {
+          "id": "smsSendText",
+          "op": "extract",
+          "input": "smsSendHits",
+          "format": "json",
+          "path": "0.text",
+          "optional": true,
+          "default": "请稍后重试",
+          "saveAs": "smsSendText"
+        },
+        {
+          "id": "smsSendMessage",
+          "op": "set",
+          "value": "{{smsSendPrefix}}{{smsSendText}}",
+          "saveAs": "smsSendMessage"
+        },
+        {
+          "id": "emitSmsSendMessage",
+          "op": "emit",
+          "input": "smsSendMessage",
+          "saveAs": "smsSendMessage"
+        }
+      ]
+    },
+    "smsLogin": {
+      "id": "smsLogin",
+      "steps": [
+        {
+          "id": "askCredentials",
+          "op": "prompt",
+          "fields": [
+            {
+              "name": "mobile",
+              "label": "手机号",
+              "kind": "phone",
+              "secret": false
+            },
+            {
+              "name": "code",
+              "label": "短信验证码",
+              "kind": "otp",
+              "secret": true
+            }
+          ]
+        },
+        {
+          "id": "readUa",
+          "op": "storage_read",
+          "key": "ua.desktop",
+          "default": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          "saveAs": "uaDesktop"
+        },
+        {
+          "id": "casMobileUa",
+          "op": "set",
+          "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+          "saveAs": "casMobileUa"
+        },
+        {
+          "id": "casLoginUrl",
+          "op": "set",
+          "value": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+          "saveAs": "casLoginUrl"
+        },
+        {
+          "id": "fetchLoginPage",
+          "op": "request",
+          "method": "GET",
+          "url": "https://cas.swust.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.swust.edu.cn%2Fsso%2Fzfiotlogin",
+          "headers": {
+            "User-Agent": "{{casMobileUa}}",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "casLoginPage",
+          "saveStatusAs": "casLoginPageStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "extractExecution",
+          "op": "extract",
+          "input": "casLoginPage",
+          "format": "regex",
+          "pattern": "name=\"execution\"[^>]*value=\"([^\"$]+)\"",
+          "group": 1,
+          "optional": true,
+          "default": "e1s1",
+          "saveAs": "casExecution"
+        },
+        {
+          "id": "submitLogin",
+          "op": "request",
+          "method": "POST",
+          "url": "https://cas.swust.edu.cn/authserver/login",
+          "headers": {
+            "User-Agent": "{{casMobileUa}}",
+            "Referer": "{{casLoginUrl}}",
+            "Origin": "https://cas.swust.edu.cn",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "form": {
+            "username": "{{mobile}}",
+            "dynamicCode": "{{code}}",
+            "execution": "{{casExecution}}",
+            "_eventId": "submit",
+            "lm": "dynamicLogin",
+            "geolocation": ""
+          },
+          "responseType": "text",
+          "saveAs": "casLoginResult",
+          "saveStatusAs": "casLoginStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "probeProfile",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xbsy/xbsy_cxGrxx.html",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "profileProbe",
+          "saveStatusAs": "profileProbeStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "probeToken",
+          "op": "extract",
+          "input": "profileProbe",
+          "format": "regex",
+          "pattern": "\"code\"\\s*:\\s*\"?0",
+          "group": 0,
+          "optional": true,
+          "default": "",
+          "saveAs": "profileProbeHit"
+        },
+        {
+          "id": "probeSeed",
+          "op": "set",
+          "value": [
+            {
+              "hit": "{{profileProbeHit}}"
+            }
+          ],
+          "saveAs": "probeSeed"
+        },
+        {
+          "id": "probeHits",
+          "op": "filter_list",
+          "input": "probeSeed",
+          "field": "hit",
+          "notEmpty": true,
+          "saveAs": "probeHits"
+        },
+        {
+          "id": "sessionFlag",
+          "op": "count_list",
+          "input": "probeHits",
+          "saveNonEmptyAs": "sessionAlive"
+        },
+        {
+          "id": "loginResultText",
+          "op": "map_value",
+          "input": "sessionAlive",
+          "values": {
+            "true": "登录成功：已取得教务会话，可以同步成绩与课表",
+            "false": "登录未通过：请确认手机号与短信验证码（动态码有时效，失效后请重新获取）"
+          },
+          "default": "登录未通过：请确认手机号与短信验证码",
+          "saveAs": "loginResultText"
+        },
+        {
+          "id": "emitLoginResult",
+          "op": "emit",
+          "input": "loginResultText",
+          "saveAs": "loginResultText"
+        }
+      ]
     }
   }
 }

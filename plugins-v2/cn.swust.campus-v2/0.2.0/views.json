@@ -8,7 +8,6 @@
       },
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
             "type": "segmented",
@@ -27,281 +26,324 @@
             "equals": 0,
             "children": [
               {
-                "type": "panel",
-                "tone": "warm",
+                "type": "column",
                 "children": [
                   {
-                    "type": "styledText",
-                    "value": "全部修读记录",
-                    "style": "title",
-                    "color": "warm"
-                  },
-                  {
-                    "type": "row",
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
                     "children": [
                       {
-                        "type": "metric",
-                        "label": "平均学分绩点",
-                        "value": {
-                          "field": "gpa"
-                        },
-                        "caption": "满分 5.0",
-                        "tone": "warm"
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "metric",
+                            "label": "平均学分绩点",
+                            "value": {
+                              "field": "gpa"
+                            },
+                            "tone": "surface",
+                            "caption": "满分 5.0"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "加权平均分",
+                            "value": {
+                              "field": "weightedAverage"
+                            },
+                            "tone": "surface"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "必修绩点",
+                            "value": {
+                              "field": "requiredGpaText"
+                            },
+                            "tone": "surface"
+                          }
+                        ],
+                        "gap": 10
                       },
                       {
-                        "type": "metric",
-                        "label": "加权平均分",
+                        "type": "progress",
                         "value": {
-                          "field": "weightedAverage"
+                          "field": "creditRate"
                         },
-                        "tone": "warm"
-                      },
-                      {
-                        "type": "metric",
-                        "label": "必修绩点",
-                        "value": {
-                          "field": "requiredGpaText"
-                        },
-                        "tone": "warm"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "progress",
-                    "value": {
-                      "field": "creditRate"
-                    },
-                    "label": "学分进度",
-                    "trailing": {
-                      "field": "creditProgressText"
-                    },
-                    "tone": "warm"
-                  },
-                  {
-                    "type": "button",
-                    "label": "查看学分进度",
-                    "action": "openCredit",
-                    "tone": "accent",
-                    "enabled": true
-                  }
-                ]
-              },
-              {
-                "type": "button",
-                "label": "预计成绩与目标绩点试算",
-                "action": "trialGpa",
-                "tone": "accent",
-                "enabled": true
-              },
-              {
-                "type": "row",
-                "children": [
-                  {
-                    "type": "metric",
-                    "label": "试算后绩点",
-                    "value": {
-                      "field": "trialProjected"
-                    },
-                    "tone": "warm"
-                  },
-                  {
-                    "type": "metric",
-                    "label": "所需预计分数",
-                    "value": {
-                      "field": "trialRequired"
-                    },
-                    "tone": "warm"
-                  },
-                  {
-                    "type": "metric",
-                    "label": "目标是否可达",
-                    "value": {
-                      "field": "trialReachable"
-                    },
-                    "tone": "warm"
-                  }
-                ]
-              },
-              {
-                "type": "collapsible",
-                "title": "成绩分析",
-                "subtitle": "分布、学期变化与计算口径",
-                "children": [
-                  {
-                    "type": "styledText",
-                    "value": {
-                      "field": "analysisSummary"
-                    },
-                    "style": "body"
-                  },
-                  {
-                    "type": "row",
-                    "children": [
-                      {
-                        "type": "badge",
-                        "label": {
-                          "field": "bucket90Text"
-                        },
-                        "tone": "success"
-                      },
-                      {
-                        "type": "badge",
-                        "label": {
-                          "field": "bucket80Text"
+                        "label": "学分进度",
+                        "trailing": {
+                          "field": "creditProgressText"
                         },
                         "tone": "accent"
-                      },
-                      {
-                        "type": "badge",
-                        "label": {
-                          "field": "bucket70Text"
-                        },
-                        "tone": "warm"
                       }
                     ]
                   },
                   {
                     "type": "row",
+                    "gap": 0,
+                    "mainAxisAlignment": "end",
+                    "flex": [
+                      0
+                    ],
                     "children": [
                       {
-                        "type": "badge",
-                        "label": {
-                          "field": "bucket60Text"
-                        },
-                        "tone": "warning"
-                      },
-                      {
-                        "type": "badge",
-                        "label": {
-                          "field": "bucketFailText"
-                        },
-                        "tone": "danger"
+                        "type": "button",
+                        "label": "查看学分进度",
+                        "action": "openCredit",
+                        "tone": "surface",
+                        "height": 38,
+                        "enabled": true
                       }
                     ]
                   },
                   {
-                    "type": "styledText",
-                    "value": "分布按累计修读课程的数值成绩计算",
-                    "style": "caption"
-                  }
-                ]
-              },
-              {
-                "type": "collection",
-                "id": "gradesList",
-                "bind": "grades",
-                "titleField": "courseName",
-                "searchHint": "搜索课程 / 性质 / 学期",
-                "searchFields": [
-                  "courseName",
-                  "courseType",
-                  "semesterName"
-                ],
-                "emptyText": "还没有成绩数据",
-                "filters": [
-                  {
-                    "label": "必修",
-                    "field": "courseType",
-                    "value": "必修"
-                  },
-                  {
-                    "label": "限选",
-                    "field": "courseType",
-                    "value": "限选"
-                  },
-                  {
-                    "label": "任选",
-                    "field": "courseType",
-                    "value": "任选"
-                  },
-                  {
-                    "label": "体育",
-                    "field": "courseType",
-                    "value": "体育"
-                  }
-                ],
-                "sorts": [
-                  {
-                    "label": "绩点从高到低",
-                    "field": "gradePoint",
-                    "numeric": true,
-                    "descending": true
-                  },
-                  {
-                    "label": "学分",
-                    "field": "credit",
-                    "numeric": true,
-                    "descending": true
-                  },
-                  {
-                    "label": "学期",
-                    "field": "semesterName"
-                  },
-                  {
-                    "label": "课程名",
-                    "field": "courseName"
-                  }
-                ],
-                "item": {
-                  "type": "panel",
-                  "tone": "surface",
-                  "padding": 14,
-                  "children": [
-                    {
-                      "type": "row",
-                      "alignment": "center",
-                      "children": [
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "courseName"
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
+                    "children": [
+                      {
+                        "type": "styledText",
+                        "value": "目标绩点试算",
+                        "style": "subtitle"
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "metric",
+                            "label": "试算后绩点",
+                            "value": {
+                              "field": "trialProjected"
+                            },
+                            "tone": "surface"
                           },
-                          "style": "subtitle"
+                          {
+                            "type": "metric",
+                            "label": "所需预计分数",
+                            "value": {
+                              "field": "trialRequired"
+                            },
+                            "tone": "surface"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "目标是否可达",
+                            "value": {
+                              "field": "trialReachable"
+                            },
+                            "tone": "surface"
+                          }
+                        ],
+                        "gap": 10
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "gap": 0,
+                    "mainAxisAlignment": "end",
+                    "flex": [
+                      0
+                    ],
+                    "children": [
+                      {
+                        "type": "button",
+                        "label": "试算目标绩点",
+                        "action": "trialGpa",
+                        "tone": "surface",
+                        "height": 38,
+                        "enabled": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collapsible",
+                    "title": "成绩分析",
+                    "subtitle": "分布与计算口径",
+                    "children": [
+                      {
+                        "type": "styledText",
+                        "value": {
+                          "field": "analysisSummary"
                         },
-                        {
-                          "type": "badge",
-                          "label": {
-                            "field": "scoreText"
+                        "style": "body"
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket90Text"
+                            },
+                            "tone": "success"
                           },
-                          "tone": "warm"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "row",
-                      "children": [
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "courseType"
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket80Text"
+                            },
+                            "tone": "accent"
                           },
-                          "style": "caption"
-                        },
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "credit"
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket70Text"
+                            },
+                            "tone": "warm"
+                          }
+                        ],
+                        "gap": 8
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket60Text"
+                            },
+                            "tone": "warning"
                           },
-                          "style": "caption"
-                        },
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "gradePoint"
-                          },
-                          "style": "caption"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "styledText",
-                      "value": {
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucketFailText"
+                            },
+                            "tone": "danger"
+                          }
+                        ],
+                        "gap": 8
+                      },
+                      {
+                        "type": "styledText",
+                        "value": "按累计修读课程的数值成绩计算",
+                        "style": "caption"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collection",
+                    "id": "gradesList",
+                    "bind": "grades",
+                    "titleField": "courseName",
+                    "searchHint": "搜索课程 / 性质 / 学期",
+                    "searchFields": [
+                      "courseName",
+                      "courseType",
+                      "semesterName"
+                    ],
+                    "emptyText": "暂无成绩",
+                    "filters": [
+                      {
+                        "label": "必修",
+                        "field": "courseType",
+                        "value": "必修"
+                      },
+                      {
+                        "label": "限选",
+                        "field": "courseType",
+                        "value": "限选"
+                      },
+                      {
+                        "label": "任选",
+                        "field": "courseType",
+                        "value": "任选"
+                      },
+                      {
+                        "label": "体育",
+                        "field": "courseType",
+                        "value": "体育"
+                      }
+                    ],
+                    "sorts": [
+                      {
+                        "label": "绩点从高到低",
+                        "field": "gradePoint",
+                        "numeric": true,
+                        "descending": true
+                      },
+                      {
+                        "label": "学分",
+                        "field": "credit",
+                        "numeric": true,
+                        "descending": true
+                      },
+                      {
+                        "label": "学期",
                         "field": "semesterName"
                       },
-                      "style": "caption"
+                      {
+                        "label": "课程名",
+                        "field": "courseName"
+                      }
+                    ],
+                    "item": {
+                      "type": "panel",
+                      "tone": "surface",
+                      "padding": 12,
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseName"
+                              },
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "badge",
+                              "label": {
+                                "field": "scoreText"
+                              },
+                              "tone": "warm"
+                            }
+                          ],
+                          "alignment": "center"
+                        },
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseType"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "credit"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "gradePoint"
+                              },
+                              "style": "caption"
+                            }
+                          ],
+                          "gap": 8
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "semesterName"
+                          },
+                          "style": "caption"
+                        }
+                      ]
                     }
-                  ]
-                }
+                  }
+                ],
+                "gap": 14
               }
             ]
           },
@@ -312,26 +354,21 @@
             "children": [
               {
                 "type": "column",
-                "gap": 12,
                 "children": [
                   {
                     "type": "panel",
-                    "tone": "warm",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
                     "children": [
                       {
-                        "type": "styledText",
-                        "value": "考试安排",
-                        "style": "title",
-                        "color": "warm"
-                      },
-                      {
                         "type": "metric",
-                        "label": "考试记录",
+                        "label": "考试场次",
                         "value": {
                           "field": "examCount"
                         },
-                        "caption": "累计考试 · 时间待定的排在后面",
-                        "tone": "warm"
+                        "tone": "surface",
+                        "caption": "含时间待定"
                       }
                     ]
                   },
@@ -346,7 +383,7 @@
                       "examName",
                       "examRoom"
                     ],
-                    "emptyText": "暂无考试数据。登录教务系统后同步考试安排。",
+                    "emptyText": "暂无考试安排",
                     "sorts": [
                       {
                         "label": "考试时间",
@@ -360,11 +397,11 @@
                     "item": {
                       "type": "panel",
                       "tone": "surface",
-                      "padding": 14,
+                      "padding": 12,
+                      "gap": 8,
                       "children": [
                         {
                           "type": "row",
-                          "alignment": "center",
                           "children": [
                             {
                               "type": "styledText",
@@ -380,7 +417,8 @@
                               },
                               "tone": "warm"
                             }
-                          ]
+                          ],
+                          "alignment": "center"
                         },
                         {
                           "type": "styledText",
@@ -406,12 +444,14 @@
                               },
                               "style": "caption"
                             }
-                          ]
+                          ],
+                          "gap": 8
                         }
                       ]
                     }
                   }
-                ]
+                ],
+                "gap": 14
               }
             ]
           },
@@ -422,26 +462,21 @@
             "children": [
               {
                 "type": "column",
-                "gap": 12,
                 "children": [
                   {
                     "type": "panel",
-                    "tone": "warm",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
                     "children": [
-                      {
-                        "type": "styledText",
-                        "value": "教学评价",
-                        "style": "title",
-                        "color": "warm"
-                      },
                       {
                         "type": "metric",
                         "label": "评价记录",
                         "value": {
                           "field": "evaluationCount"
                         },
-                        "caption": "评价状态以教务为准",
-                        "tone": "warm"
+                        "tone": "surface",
+                        "caption": "以教务系统为准"
                       }
                     ]
                   },
@@ -456,7 +491,7 @@
                       "teacher",
                       "className"
                     ],
-                    "emptyText": "暂无评价数据",
+                    "emptyText": "暂无评价记录",
                     "sorts": [
                       {
                         "label": "课程名",
@@ -472,11 +507,11 @@
                     "item": {
                       "type": "panel",
                       "tone": "surface",
-                      "padding": 14,
+                      "padding": 12,
+                      "gap": 8,
                       "children": [
                         {
                           "type": "row",
-                          "alignment": "center",
                           "children": [
                             {
                               "type": "styledText",
@@ -492,7 +527,8 @@
                               },
                               "tone": "warm"
                             }
-                          ]
+                          ],
+                          "alignment": "center"
                         },
                         {
                           "type": "row",
@@ -518,12 +554,14 @@
                               },
                               "style": "caption"
                             }
-                          ]
+                          ],
+                          "gap": 8
                         }
                       ]
                     }
                   }
-                ]
+                ],
+                "gap": 14
               }
             ]
           },
@@ -534,26 +572,21 @@
             "children": [
               {
                 "type": "column",
-                "gap": 12,
                 "children": [
                   {
                     "type": "panel",
-                    "tone": "warm",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
                     "children": [
-                      {
-                        "type": "styledText",
-                        "value": "选课记录",
-                        "style": "title",
-                        "color": "warm"
-                      },
                       {
                         "type": "metric",
                         "label": "选课记录",
                         "value": {
                           "field": "selectionCount"
                         },
-                        "caption": "已选课程以教务为准",
-                        "tone": "warm"
+                        "tone": "surface",
+                        "caption": "以教务系统为准"
                       }
                     ]
                   },
@@ -582,11 +615,11 @@
                     "item": {
                       "type": "panel",
                       "tone": "surface",
-                      "padding": 14,
+                      "padding": 12,
+                      "gap": 8,
                       "children": [
                         {
                           "type": "row",
-                          "alignment": "center",
                           "children": [
                             {
                               "type": "styledText",
@@ -602,7 +635,8 @@
                               },
                               "tone": "warm"
                             }
-                          ]
+                          ],
+                          "alignment": "center"
                         },
                         {
                           "type": "row",
@@ -621,7 +655,8 @@
                               },
                               "style": "caption"
                             }
-                          ]
+                          ],
+                          "gap": 8
                         },
                         {
                           "type": "styledText",
@@ -633,11 +668,13 @@
                       ]
                     }
                   }
-                ]
+                ],
+                "gap": 14
               }
             ]
           }
-        ]
+        ],
+        "gap": 14
       },
       "background": "warm",
       "routes": {
@@ -652,26 +689,9 @@
         "children": [
           {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
-            "children": [
-              {
-                "type": "styledText",
-                "value": "入口访问说明",
-                "style": "title",
-                "color": "warm"
-              },
-              {
-                "type": "styledText",
-                "value": "校历和校园档案离线可用。教务系统需连接校园网或先登录 aTrust。",
-                "style": "caption"
-              }
-            ]
-          },
-          {
-            "type": "panel",
             "tone": "surface",
             "padding": 14,
+            "gap": 8,
             "children": [
               {
                 "type": "styledText",
@@ -680,7 +700,6 @@
               },
               {
                 "type": "row",
-                "gap": 10,
                 "children": [
                   {
                     "type": "styledText",
@@ -703,7 +722,8 @@
                     },
                     "style": "caption"
                   }
-                ]
+                ],
+                "gap": 10
               },
               {
                 "type": "styledText",
@@ -714,221 +734,122 @@
           },
           {
             "type": "styledText",
-            "value": "学习",
-            "style": "title"
+            "value": "教务系统",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
           },
           {
             "type": "panel",
             "tone": "surface",
-            "padding": 14,
+            "padding": 0,
+            "gap": 0,
             "children": [
               {
-                "type": "styledText",
-                "value": "查看完整校历",
-                "style": "subtitle"
-              },
-              {
-                "type": "styledText",
-                "value": "月历 · 放假安排 · 我的日程",
-                "style": "caption"
-              },
-              {
-                "type": "button",
-                "label": "打开完整校历",
-                "action": "openCalendar",
-                "tone": "accent",
-                "enabled": true
-              }
-            ]
-          },
-          {
-            "type": "panel",
-            "tone": "surface",
-            "padding": 14,
-            "children": [
-              {
-                "type": "styledText",
-                "value": "选课与志愿",
-                "style": "subtitle"
-              },
-              {
-                "type": "styledText",
-                "value": "四类课程池 · 志愿填报状态",
-                "style": "caption"
-              },
-              {
-                "type": "button",
-                "label": "查看选课与志愿",
+                "type": "actionRow",
+                "label": "选课与志愿",
+                "subtitle": "四类课程池 · 志愿填报",
+                "icon": "school",
                 "action": "openSelection",
-                "tone": "accent",
-                "enabled": true
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "gap": 10,
-            "children": [
-              {
-                "type": "badge",
-                "label": "新教务",
-                "tone": "accent"
+                "trailingIcon": "chevronRight"
               },
               {
-                "type": "badge",
-                "label": "需校园网 / aTrust",
-                "tone": "warning"
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "gap": 10,
-            "children": [
-              {
-                "type": "panel",
-                "tone": "surface",
-                "padding": 14,
-                "children": [
-                  {
-                    "type": "styledText",
-                    "value": "老教务",
-                    "style": "subtitle"
-                  },
-                  {
-                    "type": "styledText",
-                    "value": "成绩 · 考试 · 课表",
-                    "style": "caption"
-                  },
-                  {
-                    "type": "button",
-                    "label": "打开老教务",
-                    "action": "openOldJw",
-                    "tone": "accent",
-                    "enabled": true
-                  }
-                ]
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
               },
               {
-                "type": "panel",
-                "tone": "surface",
-                "padding": 14,
-                "children": [
-                  {
-                    "type": "styledText",
-                    "value": "实验教务",
-                    "style": "subtitle"
-                  },
-                  {
-                    "type": "styledText",
-                    "value": "实验安排与选课",
-                    "style": "caption"
-                  },
-                  {
-                    "type": "button",
-                    "label": "打开实验教务",
-                    "action": "openLabJw",
-                    "tone": "accent",
-                    "enabled": true
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "gap": 10,
-            "children": [
+                "type": "actionRow",
+                "label": "老教务",
+                "subtitle": "成绩 · 考试 · 课表",
+                "icon": "historyEdu",
+                "action": "openOldJw",
+                "trailingIcon": "chevronRight"
+              },
               {
-                "type": "panel",
-                "tone": "surface",
-                "padding": 14,
-                "children": [
-                  {
-                    "type": "styledText",
-                    "value": "一站式大厅",
-                    "style": "subtitle"
-                  },
-                  {
-                    "type": "styledText",
-                    "value": "校园服务聚合入口",
-                    "style": "caption"
-                  },
-                  {
-                    "type": "button",
-                    "label": "打开一站式大厅",
-                    "action": "openHall",
-                    "tone": "accent",
-                    "enabled": true
-                  }
-                ]
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "实验教务",
+                "subtitle": "实验安排 · 选课",
+                "icon": "science",
+                "action": "openLabJw",
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "一站式大厅",
+                "subtitle": "校园服务聚合入口",
+                "icon": "apps",
+                "action": "openHall",
+                "trailingIcon": "chevronRight"
               }
             ]
           },
           {
             "type": "styledText",
-            "value": "特色培养",
-            "style": "title"
+            "value": "校园服务",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
           },
           {
             "type": "panel",
             "tone": "surface",
-            "padding": 14,
+            "padding": 0,
+            "gap": 0,
             "children": [
               {
-                "type": "styledText",
-                "value": "2026 年创新实践班",
-                "style": "subtitle"
+                "type": "actionRow",
+                "label": "完整校历",
+                "subtitle": "月历 · 放假安排 · 我的日程",
+                "icon": "event",
+                "action": "openCalendar",
+                "trailingIcon": "chevronRight"
               },
               {
-                "type": "badge",
-                "label": "25 个班",
-                "tone": "warning"
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
               },
               {
-                "type": "styledText",
-                "value": "25 个班 · 负责人、师资、培养模式",
-                "style": "caption"
-              },
-              {
-                "type": "button",
-                "label": "查看创新实践班",
+                "type": "actionRow",
+                "label": "创新实践班",
+                "subtitle": "2026 年 · 25 个班",
+                "icon": "autoAwesome",
                 "action": "openInnovation",
-                "tone": "accent",
-                "enabled": true
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "校园班车",
+                "subtitle": "时刻 · 站点 · 线路",
+                "icon": "directionsBus",
+                "action": "openBus",
+                "trailingIcon": "chevronRight"
               }
             ]
           },
           {
             "type": "styledText",
-            "value": "校园班车",
-            "style": "title"
-          },
-          {
-            "type": "panel",
-            "tone": "surface",
-            "padding": 14,
-            "children": [
-              {
-                "type": "styledText",
-                "value": "校园班车",
-                "style": "subtitle"
-              },
-              {
-                "type": "styledText",
-                "value": "班车时刻、站点与线路信息",
-                "style": "caption"
-              },
-              {
-                "type": "button",
-                "label": "查看校园班车",
-                "action": "openBus",
-                "tone": "accent",
-                "enabled": true
-              }
-            ]
+            "value": "教务相关入口需连接校园网或 aTrust",
+            "style": "caption"
           }
-        ]
+        ],
+        "gap": 14
       },
       "background": "warm",
       "routes": {
@@ -950,34 +871,21 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
-                "type": "styledText",
-                "value": "我的日程",
-                "style": "title",
-                "color": "warm"
-              },
-              {
                 "type": "metric",
-                "label": "日历日程",
+                "label": "日程",
                 "value": {
                   "field": "calendarEventCount"
                 },
-                "caption": "来自当前本地日程记录",
-                "tone": "warm"
+                "tone": "surface",
+                "caption": "来自本地日程"
               }
             ]
           },
@@ -987,7 +895,7 @@
             "bind": "calendarEvents",
             "titleField": "title",
             "searchHint": "搜索日程",
-            "emptyText": "暂无日程数据。",
+            "emptyText": "暂无日程",
             "sorts": [
               {
                 "label": "开始时间",
@@ -997,11 +905,11 @@
             "item": {
               "type": "panel",
               "tone": "surface",
-              "padding": 14,
+              "padding": 12,
+              "gap": 8,
               "children": [
                 {
                   "type": "row",
-                  "alignment": "center",
                   "children": [
                     {
                       "type": "styledText",
@@ -1015,7 +923,8 @@
                       "label": "日程",
                       "tone": "warm"
                     }
-                  ]
+                  ],
+                  "alignment": "center"
                 },
                 {
                   "type": "styledText",
@@ -1025,23 +934,30 @@
                   "style": "body"
                 },
                 {
-                  "type": "styledText",
-                  "value": {
-                    "field": "startAt"
-                  },
-                  "style": "caption"
-                },
-                {
-                  "type": "styledText",
-                  "value": {
-                    "field": "note"
-                  },
-                  "style": "caption"
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "startAt"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "note"
+                      },
+                      "style": "caption"
+                    }
+                  ],
+                  "gap": 8
                 }
               ]
             }
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "hall": {
@@ -1053,44 +969,40 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
                 "value": "一站式大厅",
-                "style": "title",
-                "color": "warm"
+                "style": "subtitle"
               },
               {
                 "type": "styledText",
                 "value": "校园服务聚合入口",
-                "style": "body"
+                "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "v2 草稿页面",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
               }
             ]
-          },
-          {
-            "type": "styledText",
-            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
-            "style": "caption"
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "innovation": {
@@ -1102,44 +1014,40 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
                 "value": "创新实践班",
-                "style": "title",
-                "color": "warm"
+                "style": "subtitle"
               },
               {
                 "type": "styledText",
-                "value": "2026 年创新实践班 · 25 个班 · 负责人、师资与培养模式",
-                "style": "body"
+                "value": "2026 年 · 25 个班",
+                "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "v2 草稿页面",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
               }
             ]
-          },
-          {
-            "type": "styledText",
-            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
-            "style": "caption"
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "bus": {
@@ -1151,44 +1059,40 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
                 "value": "校园班车",
-                "style": "title",
-                "color": "warm"
+                "style": "subtitle"
               },
               {
                 "type": "styledText",
-                "value": "班车时刻、站点与线路信息",
-                "style": "body"
+                "value": "时刻 · 站点 · 线路",
+                "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "v2 草稿页面",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
               }
             ]
-          },
-          {
-            "type": "styledText",
-            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
-            "style": "caption"
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "oldJw": {
@@ -1200,44 +1104,40 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
                 "value": "老教务",
-                "style": "title",
-                "color": "warm"
+                "style": "subtitle"
               },
               {
                 "type": "styledText",
-                "value": "成绩、考试与课表查询入口",
-                "style": "body"
+                "value": "成绩 · 考试 · 课表",
+                "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "v2 草稿页面",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
               }
             ]
-          },
-          {
-            "type": "styledText",
-            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
-            "style": "caption"
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "labJw": {
@@ -1249,44 +1149,40 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
                 "value": "实验教务",
-                "style": "title",
-                "color": "warm"
+                "style": "subtitle"
               },
               {
                 "type": "styledText",
-                "value": "实验安排与选课入口",
-                "style": "body"
+                "value": "实验安排 · 选课",
+                "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "v2 草稿页面",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
               }
             ]
-          },
-          {
-            "type": "styledText",
-            "value": "此子页面骨架已可由综合页真实进入；数据接入与完整原版布局仍在继续补齐。",
-            "style": "caption"
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "credit": {
@@ -1298,30 +1194,17 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回成绩",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
-                "value": "学业进度（来自学业情况查询页）",
-                "style": "title",
-                "color": "warm"
-              },
-              {
-                "type": "styledText",
-                "value": "学分要求明细以学业情况查询页为准，本页只读取汇总。",
-                "style": "caption"
+                "value": "学业进度",
+                "style": "subtitle"
               },
               {
                 "type": "row",
@@ -1332,7 +1215,7 @@
                     "value": {
                       "field": "planTotalCourses"
                     },
-                    "tone": "warm"
+                    "tone": "surface"
                   },
                   {
                     "type": "metric",
@@ -1340,9 +1223,10 @@
                     "value": {
                       "field": "planPassedCourses"
                     },
-                    "tone": "warm"
+                    "tone": "surface"
                   }
-                ]
+                ],
+                "gap": 10
               },
               {
                 "type": "row",
@@ -1353,7 +1237,7 @@
                     "value": {
                       "field": "planNotStartedCourses"
                     },
-                    "tone": "warm"
+                    "tone": "surface"
                   },
                   {
                     "type": "metric",
@@ -1361,9 +1245,10 @@
                     "value": {
                       "field": "planInProgressCourses"
                     },
-                    "tone": "warm"
+                    "tone": "surface"
                   }
-                ]
+                ],
+                "gap": 10
               },
               {
                 "type": "styledText",
@@ -1380,40 +1265,26 @@
             ]
           },
           {
-            "type": "collapsible",
-            "title": "培养方案文档（PDF）",
-            "subtitle": "来自学生信息查询页的培养方案标签",
-            "initiallyExpanded": false,
-            "children": [
-              {
-                "type": "styledText",
-                "value": {
-                  "field": "planPdfText"
-                },
-                "style": "caption"
-              }
-            ]
-          },
-          {
             "type": "panel",
-            "tone": "warm",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
-                "value": "学分进度（成绩聚合）",
-                "style": "title",
-                "color": "warm"
+                "value": "学分进度",
+                "style": "subtitle"
               },
               {
                 "type": "progress",
                 "value": {
                   "field": "creditRate"
                 },
-                "label": "已修学分进度",
+                "label": "已修学分",
                 "trailing": {
                   "field": "creditProgressText"
                 },
-                "tone": "warm"
+                "tone": "accent"
               },
               {
                 "type": "row",
@@ -1424,7 +1295,7 @@
                     "value": {
                       "field": "earnedCredit"
                     },
-                    "tone": "warm"
+                    "tone": "surface"
                   },
                   {
                     "type": "metric",
@@ -1432,25 +1303,44 @@
                     "value": {
                       "field": "gpa"
                     },
-                    "caption": "满分 5.0",
-                    "tone": "warm"
+                    "tone": "surface",
+                    "caption": "满分 5.0"
                   }
-                ]
+                ],
+                "gap": 10
+              },
+              {
+                "type": "styledText",
+                "value": "分母取本地计划学分，缺失时只显示已获学分",
+                "style": "caption"
               }
             ]
           },
           {
-            "type": "styledText",
-            "value": "进度分母取本地计划学分字段；计划学分口径以教务系统为准，缺失时进度条只显示已获学分。",
-            "style": "caption"
+            "type": "collapsible",
+            "title": "培养方案（PDF）",
+            "subtitle": "来自学生信息页",
+            "initiallyExpanded": false,
+            "children": [
+              {
+                "type": "styledText",
+                "value": {
+                  "field": "planPdfText"
+                },
+                "style": "caption"
+              }
+            ]
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "auth": {
       "title": "登录与同步",
       "actions": {
-        "loginAndTimetable": "loginAndTimetable"
+        "loginAndTimetable": "loginAndTimetable",
+        "smsSendCode": "smsSendCode",
+        "smsLogin": "smsLogin"
       },
       "routes": {
         "back": "hub"
@@ -1458,49 +1348,88 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
                 "type": "styledText",
-                "value": "统一身份认证 + Cookie 会话",
-                "style": "title",
-                "color": "warm"
+                "value": "统一身份认证",
+                "style": "subtitle"
               },
               {
                 "type": "styledText",
-                "value": "在本应用内置浏览器完成学校统一身份认证后，宿主会把教务会话 Cookie 导入插件会话；插件本身不收集账号密码，也读不到 Cookie 内容。",
+                "value": "手机号 + 短信验证码登录，插件内直接完成统一认证。",
                 "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "需校园网 / aTrust",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "需校园网 / aTrust",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
               }
             ]
           },
           {
-            "type": "button",
-            "label": "同步成绩与课表",
-            "action": "loginAndTimetable",
-            "tone": "accent",
-            "enabled": true
+            "type": "row",
+            "gap": 0,
+            "mainAxisAlignment": "end",
+            "flex": [
+              0
+            ],
+            "children": [
+              {
+                "type": "button",
+                "label": "发送验证码",
+                "action": "smsSendCode",
+                "tone": "surface",
+                "height": 38,
+                "enabled": true
+              },
+              {
+                "type": "button",
+                "label": "短信登录",
+                "action": "smsLogin",
+                "tone": "accent",
+                "height": 38,
+                "enabled": true
+              },
+              {
+                "type": "button",
+                "label": "同步成绩与课表",
+                "action": "loginAndTimetable",
+                "tone": "surface",
+                "height": 38,
+                "enabled": true
+              }
+            ]
           },
           {
             "type": "styledText",
-            "value": "抓取结果预览（尚未写回保险库，完整同步确认流程待接入）",
+            "value": {"field": "smsSendMessage"},
             "style": "caption"
+          },
+          {
+            "type": "styledText",
+            "value": {"field": "loginResultText"},
+            "style": "caption"
+          },
+          {
+            "type": "styledText",
+            "value": "抓取结果",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
           },
           {
             "type": "collection",
@@ -1508,11 +1437,12 @@
             "bind": "courses",
             "titleField": "name",
             "searchHint": "搜索抓取课程",
-            "emptyText": "尚未抓取到课程。",
+            "emptyText": "尚未抓取到课程",
             "item": {
               "type": "panel",
               "tone": "surface",
               "padding": 12,
+              "gap": 8,
               "children": [
                 {
                   "type": "styledText",
@@ -1537,11 +1467,12 @@
             "bind": "sessions",
             "titleField": "courseId",
             "searchHint": "搜索抓取时段",
-            "emptyText": "尚未抓取到课程时段。",
+            "emptyText": "尚未抓取到时段",
             "item": {
               "type": "panel",
               "tone": "surface",
               "padding": 12,
+              "gap": 8,
               "children": [
                 {
                   "type": "styledText",
@@ -1560,7 +1491,8 @@
               ]
             }
           }
-        ]
+        ],
+        "gap": 14
       }
     },
     "selection": {
@@ -1574,34 +1506,37 @@
       "background": "warm",
       "root": {
         "type": "column",
-        "gap": 12,
         "children": [
           {
-            "type": "button",
-            "label": "← 返回综合",
-            "action": "back",
-            "tone": "accent",
-            "enabled": true
-          },
-          {
             "type": "panel",
-            "tone": "warm",
-            "padding": 16,
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
             "children": [
               {
-                "type": "styledText",
-                "value": "选课与志愿",
-                "style": "title",
-                "color": "warm"
-              },
-              {
-                "type": "styledText",
-                "value": "志愿制：主修（必修）与主修专业（限选）通常由计划预置，素质选修课和体育项目按第 1/2/3 志愿填报，并可设是否调剂，结果状态为待筛选。",
-                "style": "caption"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "课程池条目",
+                    "value": {
+                      "field": "selectionPoolCount"
+                    },
+                    "tone": "surface"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "已选 / 志愿",
+                    "value": {
+                      "field": "selectionEntryCount"
+                    },
+                    "tone": "surface"
+                  }
+                ],
+                "gap": 10
               },
               {
                 "type": "row",
-                "gap": 10,
                 "children": [
                   {
                     "type": "badge",
@@ -1613,38 +1548,33 @@
                     "label": "需校园网 / aTrust",
                     "tone": "warning"
                   }
-                ]
+                ],
+                "gap": 8
+              },
+              {
+                "type": "styledText",
+                "value": "必修与限选由计划预置，素质选修与体育按志愿填报。",
+                "style": "caption"
               }
             ]
           },
           {
             "type": "row",
-            "gap": 10,
+            "gap": 0,
+            "mainAxisAlignment": "end",
+            "flex": [
+              0
+            ],
             "children": [
               {
-                "type": "metric",
-                "label": "课程池条目",
-                "value": {
-                  "field": "selectionPoolCount"
-                },
-                "tone": "warm"
-              },
-              {
-                "type": "metric",
-                "label": "已选 / 志愿",
-                "value": {
-                  "field": "selectionEntryCount"
-                },
-                "tone": "warm"
+                "type": "button",
+                "label": "同步选课与志愿",
+                "action": "syncSelection",
+                "tone": "surface",
+                "height": 38,
+                "enabled": true
               }
             ]
-          },
-          {
-            "type": "button",
-            "label": "同步选课与志愿数据",
-            "action": "syncSelection",
-            "tone": "accent",
-            "enabled": true
           },
           {
             "type": "segmented",
@@ -1674,7 +1604,7 @@
                   "groupName",
                   "courseCode"
                 ],
-                "emptyText": "还没有该类课程池数据，先点上方的同步按钮。",
+                "emptyText": "暂无课程池数据",
                 "sorts": [
                   {
                     "label": "已选人数",
@@ -1696,11 +1626,11 @@
                 "item": {
                   "type": "panel",
                   "tone": "surface",
-                  "padding": 14,
+                  "padding": 12,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "row",
-                      "alignment": "center",
                       "children": [
                         {
                           "type": "styledText",
@@ -1716,7 +1646,8 @@
                           },
                           "tone": "accent"
                         }
-                      ]
+                      ],
+                      "alignment": "center"
                     },
                     {
                       "type": "row",
@@ -1742,7 +1673,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -1768,7 +1700,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -1777,13 +1710,6 @@
                           "type": "styledText",
                           "value": {
                             "field": "teacher"
-                          },
-                          "style": "caption"
-                        },
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "classTime"
                           },
                           "style": "caption"
                         },
@@ -1801,7 +1727,15 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
                     }
                   ]
                 }
@@ -1825,7 +1759,7 @@
                   "groupName",
                   "courseCode"
                 ],
-                "emptyText": "还没有该类课程池数据，先点上方的同步按钮。",
+                "emptyText": "暂无课程池数据",
                 "sorts": [
                   {
                     "label": "已选人数",
@@ -1847,11 +1781,11 @@
                 "item": {
                   "type": "panel",
                   "tone": "surface",
-                  "padding": 14,
+                  "padding": 12,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "row",
-                      "alignment": "center",
                       "children": [
                         {
                           "type": "styledText",
@@ -1867,7 +1801,8 @@
                           },
                           "tone": "accent"
                         }
-                      ]
+                      ],
+                      "alignment": "center"
                     },
                     {
                       "type": "row",
@@ -1893,7 +1828,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -1919,7 +1855,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -1928,13 +1865,6 @@
                           "type": "styledText",
                           "value": {
                             "field": "teacher"
-                          },
-                          "style": "caption"
-                        },
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "classTime"
                           },
                           "style": "caption"
                         },
@@ -1952,7 +1882,15 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
                     }
                   ]
                 }
@@ -1976,7 +1914,7 @@
                   "groupName",
                   "courseCode"
                 ],
-                "emptyText": "还没有该类课程池数据，先点上方的同步按钮。",
+                "emptyText": "暂无课程池数据",
                 "sorts": [
                   {
                     "label": "已选人数",
@@ -1998,11 +1936,11 @@
                 "item": {
                   "type": "panel",
                   "tone": "surface",
-                  "padding": 14,
+                  "padding": 12,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "row",
-                      "alignment": "center",
                       "children": [
                         {
                           "type": "styledText",
@@ -2018,7 +1956,8 @@
                           },
                           "tone": "accent"
                         }
-                      ]
+                      ],
+                      "alignment": "center"
                     },
                     {
                       "type": "row",
@@ -2044,7 +1983,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -2070,7 +2010,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -2079,13 +2020,6 @@
                           "type": "styledText",
                           "value": {
                             "field": "teacher"
-                          },
-                          "style": "caption"
-                        },
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "classTime"
                           },
                           "style": "caption"
                         },
@@ -2103,7 +2037,15 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
                     }
                   ]
                 }
@@ -2127,7 +2069,7 @@
                   "groupName",
                   "courseCode"
                 ],
-                "emptyText": "还没有该类课程池数据，先点上方的同步按钮。",
+                "emptyText": "暂无课程池数据",
                 "sorts": [
                   {
                     "label": "已选人数",
@@ -2149,11 +2091,11 @@
                 "item": {
                   "type": "panel",
                   "tone": "surface",
-                  "padding": 14,
+                  "padding": 12,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "row",
-                      "alignment": "center",
                       "children": [
                         {
                           "type": "styledText",
@@ -2169,7 +2111,8 @@
                           },
                           "tone": "accent"
                         }
-                      ]
+                      ],
+                      "alignment": "center"
                     },
                     {
                       "type": "row",
@@ -2195,7 +2138,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -2221,7 +2165,8 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
                     },
                     {
                       "type": "row",
@@ -2230,13 +2175,6 @@
                           "type": "styledText",
                           "value": {
                             "field": "teacher"
-                          },
-                          "style": "caption"
-                        },
-                        {
-                          "type": "styledText",
-                          "value": {
-                            "field": "classTime"
                           },
                           "style": "caption"
                         },
@@ -2254,7 +2192,15 @@
                           },
                           "style": "caption"
                         }
-                      ]
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
                     }
                   ]
                 }
@@ -2264,7 +2210,9 @@
           {
             "type": "styledText",
             "value": "已选与志愿",
-            "style": "title"
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
           },
           {
             "type": "collection",
@@ -2278,7 +2226,7 @@
               "teacher",
               "classTime"
             ],
-            "emptyText": "还没有已选或志愿记录，先点同步。",
+            "emptyText": "暂无已选或志愿记录",
             "sorts": [
               {
                 "label": "类别",
@@ -2297,11 +2245,11 @@
             "item": {
               "type": "panel",
               "tone": "surface",
-              "padding": 14,
+              "padding": 12,
+              "gap": 8,
               "children": [
                 {
                   "type": "row",
-                  "alignment": "center",
                   "children": [
                     {
                       "type": "styledText",
@@ -2317,11 +2265,11 @@
                       },
                       "tone": "success"
                     }
-                  ]
+                  ],
+                  "alignment": "center"
                 },
                 {
                   "type": "row",
-                  "gap": 8,
                   "children": [
                     {
                       "type": "badge",
@@ -2337,7 +2285,8 @@
                       },
                       "tone": "warm"
                     }
-                  ]
+                  ],
+                  "gap": 8
                 },
                 {
                   "type": "row",
@@ -2356,21 +2305,8 @@
                       },
                       "style": "caption"
                     }
-                  ]
-                },
-                {
-                  "type": "styledText",
-                  "value": {
-                    "field": "adjustText"
-                  },
-                  "style": "caption"
-                },
-                {
-                  "type": "styledText",
-                  "value": {
-                    "field": "classTime"
-                  },
-                  "style": "caption"
+                  ],
+                  "gap": 8
                 },
                 {
                   "type": "row",
@@ -2378,7 +2314,7 @@
                     {
                       "type": "styledText",
                       "value": {
-                        "field": "location"
+                        "field": "adjustText"
                       },
                       "style": "caption"
                     },
@@ -2389,12 +2325,28 @@
                       },
                       "style": "caption"
                     }
-                  ]
+                  ],
+                  "gap": 8
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "classTime"
+                  },
+                  "style": "caption"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "location"
+                  },
+                  "style": "caption"
                 }
               ]
             }
           }
-        ]
+        ],
+        "gap": 14
       }
     }
   }
