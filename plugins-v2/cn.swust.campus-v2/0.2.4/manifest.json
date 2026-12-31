@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "0.1.111：继承 0.1.110，综合页行卡形状不变，补回 0.1.110 收菜单漏掉的内容——校历与学业加「特色培养 / 校园与生活」两行，新增二级页 hubCampusLife（班车 2 张 sheet、电话 4 行、服务 4 块），hubJwServices 补回一站式服务大厅 /校历 / 图书馆 / 统一认证 4 行与三个组标题；「管理综合页」收敛为 2 个真实分节。只动 views。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.2.4",
+  "hostRange": ">=1.39.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://cas.swust.edu.cn",
+        "https://jwxt.swust.edu.cn",
+        "https://sjjx.dean.swust.edu.cn",
+        "https://matrix.dean.swust.edu.cn"
+      ]
+    },
+    {
+      "capability": "data.write",
+      "origins": []
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    },
+    {
+      "slot": "school.profile",
+      "profile": {
+        "id": "swust",
+        "name": "西南科技大学",
+        "shortName": "SWUST",
+        "tagline": "校本教务、实验教务与老教务三源只读查询",
+        "calendar": {
+          "2026-2027-1": {
+            "year": 2026,
+            "month": 8,
+            "day": 31,
+            "weeks": 20
+          },
+          "2026-2027-2": {
+            "year": 2027,
+            "month": 2,
+            "day": 22,
+            "weeks": 20
+          },
+          "2027-2028-1": {
+            "year": 2027,
+            "month": 8,
+            "day": 30,
+            "weeks": 20
+          }
+        },
+        "holidays": [
+          {
+            "name": "中秋节",
+            "start": "2026-09-15",
+            "end": "2026-09-15"
+          },
+          {
+            "name": "国庆节",
+            "start": "2026-10-01",
+            "end": "2026-10-07"
+          },
+          {
+            "name": "元旦",
+            "start": "2027-01-01",
+            "end": "2027-01-01"
+          },
+          {
+            "name": "清明节",
+            "start": "2027-04-03",
+            "end": "2027-04-05"
+          },
+          {
+            "name": "劳动节",
+            "start": "2027-05-01",
+            "end": "2027-05-05"
+          },
+          {
+            "name": "端午节",
+            "start": "2027-06-09",
+            "end": "2027-06-09"
+          },
+          {
+            "name": "中秋节",
+            "start": "2027-09-15",
+            "end": "2027-09-15"
+          },
+          {
+            "name": "国庆节",
+            "start": "2027-10-01",
+            "end": "2027-10-07"
+          },
+          {
+            "name": "元旦",
+            "start": "2028-01-01",
+            "end": "2028-01-01"
+          }
+        ]
+      }
+    }
+  ],
+  "features": [
+    "三源独立状态与进度持久化（state/progress/detail 各自记录）",
+    "源卡短状态、色调、进度与结构化最近错误详情按源对齐，批次结果优先",
+    "最近同步详情按数据源列出短状态、色调与对应详情",
+    "数据源页（三张真实可切换源卡/账号卡/重验退出/轻量全量按钮）",
+    "新教务轻量/全量同步与全量学籍/培养方案写回（空结果保留旧值）",
+    "实验教务 AEXP 当前学期有界分页同步与老教务 matrix 成绩考试同步",
+    "安装启用即授权（日常同步直接写回、统一汇总反馈）",
+    "会话恢复（session_activate.verifyExisting 复核后提升为已登录）",
+    "统一身份认证短信登录（手机号/动态码/60 秒倒计时）",
+    "综合主页分组与内置浏览器入口",
+    "新版教务原生只读查询（服务清单/评价/选课/培养方案）",
+    "成绩与考试主页（v2 重制）",
+    "创新实践班 25 班分组、搜索与详情",
+    "学分页三维度分组筛选",
+    "培养方案 PDF 课程表逐行解析（课程号/学分/学时/学期/学位课标记）",
+    "培养方案附件发现：多来源链接、预览页解包与专业过滤",
+    "培养方案按学期分组、学位课单列与总学分统计",
+    "未登录不沿用缓存学籍；退出与新登录清理 plan_major/plan_grade",
+    "培养方案空态判定与成绩分析对比口径",
+    "综合页补回特色培养 / 校园与生活两行与校园班车 / 校园电话 / 校园服务三块内容"
+  ],
+  "requestBudget": 200
+}
