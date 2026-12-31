@@ -75,24 +75,24 @@
                           "field": "creditProgressText"
                         },
                         "tone": "accent"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "row",
-                    "gap": 0,
-                    "mainAxisAlignment": "end",
-                    "flex": [
-                      0
-                    ],
-                    "children": [
+                      },
                       {
-                        "type": "button",
-                        "label": "查看学分进度",
-                        "action": "openCredit",
-                        "tone": "surface",
-                        "height": 38,
-                        "enabled": true
+                        "type": "row",
+                        "gap": 0,
+                        "mainAxisAlignment": "end",
+                        "flex": [
+                          0
+                        ],
+                        "children": [
+                          {
+                            "type": "button",
+                            "label": "查看学分进度",
+                            "action": "openCredit",
+                            "tone": "surface",
+                            "height": 34,
+                            "enabled": true
+                          }
+                        ]
                       }
                     ]
                   },
@@ -103,9 +103,24 @@
                     "gap": 10,
                     "children": [
                       {
-                        "type": "styledText",
-                        "value": "目标绩点试算",
-                        "style": "subtitle"
+                        "type": "row",
+                        "gap": 8,
+                        "flex": [1, 0],
+                        "children": [
+                          {
+                            "type": "styledText",
+                            "value": "目标绩点试算",
+                            "style": "subtitle"
+                          },
+                          {
+                            "type": "button",
+                            "label": "试算",
+                            "action": "trialGpa",
+                            "tone": "surface",
+                            "height": 34,
+                            "enabled": true
+                          }
+                        ]
                       },
                       {
                         "type": "row",
@@ -139,24 +154,7 @@
                       }
                     ]
                   },
-                  {
-                    "type": "row",
-                    "gap": 0,
-                    "mainAxisAlignment": "end",
-                    "flex": [
-                      0
-                    ],
-                    "children": [
-                      {
-                        "type": "button",
-                        "label": "试算目标绩点",
-                        "action": "trialGpa",
-                        "tone": "surface",
-                        "height": 38,
-                        "enabled": true
-                      }
-                    ]
-                  },
+
                   {
                     "type": "collapsible",
                     "title": "成绩分析",
@@ -1384,9 +1382,7 @@
             "type": "row",
             "gap": 0,
             "mainAxisAlignment": "end",
-            "flex": [
-              0
-            ],
+            "flex": [0, 0, 0],
             "children": [
               {
                 "type": "button",
