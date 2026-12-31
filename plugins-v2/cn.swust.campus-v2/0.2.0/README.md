@@ -193,7 +193,7 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 | `/xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512` | POST form | 某类的课程池（每个教学班一行） | `{flag, tmpList[], sfxsjc}` |
 | `/xsxk/zzxkyzb_cxZzxkYzbChoosedDisplay.html?gnmkdm=N253512` | POST form | 已选 / 志愿填报记录 | `[{...}]` 裸数组 |
 
-- `/xsxk/zzxkyzb_cxZzxkYzbDisplay.html`（框架 HTML）与 `/xsxk/zzxkyzbjk_cxJxbWithKchZzxkYzb.html`（按单个 `kch_id` 取教学班）未纳入本流程：前者无数据，后者需按课程逐个请求（354 门课远超 16 次请求预算）。教学班层面的教师/时间/地点/容量由「已选 / 志愿」接口直接给出。
+- `/xsxk/zzxkyzb_cxZzxkYzbDisplay.html`（框架 HTML）在**不带查询条件时返回空壳**（正文「请使用上方的查询工具条查询所需要选的教学班！」），页面的课程与教学班表格是客户端按 `PartDisplay` 结果渲染的，因此没有「一次拿全」的捷径。教学班层面的教师/时间/地点/容量改由 `/xsxk/zzxkyzbjk_cxJxbWithKchZzxkYzb.html` 逐门课补齐（见下节「教学班明细展开」）。
 - `PartDisplay` 的 `kspage`/`jspage` 是分组分页参数；`jspage=200` 时可一次取回整类（实测 219 条），无需「点此查看更多」翻页。
 
 **`tmpList` 字段（课程池）**：`kcmc` 课程名、`kch` 课程号、`kch_id` 课程 ID、`jxbmc` 教学班名、`xf` 学分、`jxbxf` 教学班学分、`rwzxs` 任务总学时、`yxzrs` 已选人数、`kzmc` 课程组名、`sftj` 是否调剂、`cxbj` 重修标记、`xxkbj` 有先行课标记、`kklxdm`、`kcrow`、`jxb_id`。**不含**教师、上课时间、地点、容量。
@@ -206,11 +206,41 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 
 **写死的常量位（来源：同上隐藏域实测）**：`xklc=1`、`bklx_id=0`、`sfkkjyxdxnxq=0`、`kzkcgs=0`、`gnjkxdnj=0`、`bjgkczxbbjwcx=0`、`sfkknj/sfkkzy/kzybkxy/sfznkx/zdkxms=0`、`bhbcyxkjxb/sfkcfx/kkbk/adzxk/kxqxsbj/kkbkdj/bklbkcj/sfkgbcx/sfrxtgkcxd=0`、`tykczgxdcs=0`、`bbhzxjxb/zxgbxkkg/rlkz/xkzgbj/glxxzgk/sfkhk=0`、`xkkz_xh=`（空）、`jxbzb=`（空）。`ChoosedDisplay` 的 `xkly` 固定 `0`（实测 0/1 返回同一集合）。
 
-**输出变量**：`selectionPools`（四类合并、`id` 去重）、`selectionPools01`/`91`/`10`/`05`（分类池，供分段视图各自 `bind`）、`selections`（已选 / 志愿，已过滤占位行；与 `loginAndTimetable` 的 `selections` 同名，后跑者覆盖）与别名 `selectionEntries` / `selectionEntryCount`（选课页绑定这两个，避免被同步流程覆盖）、`selectionPoolCount`、`selectionPoolCount01`…`05`、`selectionCount`、`selectionCategories`（`[{key,label,count}]`）。池条目额外产出可读文案 `creditText`/`takenText`/`hoursText`；已选条目产出 `teacher`（从 `jsxx` 正则取首个姓名）、`statusText`、`volunteerText`、`adjustText`、`seatText`（`已选 taken/容量`）。
+**输出变量**：`selectionPools`（四类合并、`id` 去重）、`selectionPools01`/`91`/`10`/`05`（分类池，供分段视图各自 `bind`）、`selections`（已选 / 志愿，已过滤占位行；与 `loginAndTimetable` 的 `selections` 同名，后跑者覆盖）与别名 `selectionEntries` / `selectionEntryCount`（选课页绑定这两个，避免被同步流程覆盖）、`selectionPoolCount`、`selectionPoolCount01`…`05`、`selectionCount`、`selectionCategories`（`[{key,label,count}]`）。池条目额外产出可读文案 `creditText`/`takenText`/`hoursText`，以及教学班明细字段 `teacher`/`classTime`/`location`/`capacityText`（未展开时为空串）与 `detailState`（`教学班明细已展开` / `教学班明细未展开`）；已选条目产出 `teacher`（从 `jsxx` 正则取首个姓名）、`statusText`、`volunteerText`、`adjustText`、`seatText`（`已选 taken/容量`）。
 
-**预算**：49 步（上限 128）、6 次请求（上限 16）、11 次 `emit`。四类池各 1 次 + 首页 1 次 + 已选 1 次。
+**预算**：66 步（上限 128）、顶层 6 次请求 + 4 个 `repeat` 逐门课明细（`maxIterations` 24 / 8 / 44 / 34，合计上限 110 次），最坏 116 次（上限 120，清单里 `requestBudget` 已设为 120）；11 次 `emit`。
 
-**已知限制**：课程池接口不返回教师、上课时间、地点与容量，因此「课程池」条目只到课程组 / 教学班级别（课程名、课程号、学分、教学班、已选人数、学时、课程组）；教师、时间、地点、`已选/容量` 在「已选与志愿」区块完整呈现。需要逐门课看教学班明细或填报志愿时，仍走原版选课页（`#/03/N253512`）。
+**已知限制**：课程池接口本身不返回教师、上课时间、地点与容量，这些只能靠逐门课的明细接口补；本轮预算只够展开 110 条以内的池条目（四类合计 354 条），超出部分保留「未展开」。需要逐门课看全部教学班或填报志愿时，仍走原版选课页（`#/03/N253512`）。
+
+### 教学班明细展开
+
+宿主从本版起把页面动作的请求上限做成了清单字段 `requestBudget`（默认 16，本插件设 120），所以 `loadSelection` 可以在一次动作里逐门课补明细。
+
+**接口**：`POST /xsxk/zzxkyzbjk_cxJxbWithKchZzxkYzb.html?gnmkdm=N253512`（form 表单，`Referer` 用选课首页地址）按 `kch_id` 取该课程下的**全部教学班**，返回裸数组、每个教学班一条。
+
+响应字段：`jxb_id` / `do_jxb_id` 教学班 ID、`jsxx` 教师（`工号/姓名/职称`，多教师用 `;` 分隔）、`sksj` 上课时间（如 `星期三第3-4节{1-16周}`）、`jxdd` 教学地点（如 `东1208`）、`xqumc` 校区、`jxbrl` 教学班容量、`yxzrs` 已选人数、`jxms` 教学班名称备注（常见 `--`）、`kkxymc` 开课学院、`kcxzmc` 课程性质、`kclbmc` 课程类别、`skfsmc` 授课方式、`yqmc` 园区、`xf` 学分、`sfkhk`。
+
+**必填参数**：52 个表单字段（学生维度 + 四类页签参数 + `kch_id`）。其中两组开关按类别不同，写错时服务端返回字符串 `"0"`（前端 `data=="0"` 判定为「非法访问」），不是空数组：
+
+| 类别 | `rwlx` | `xkly` | `sfkxq` | `xkxskcgskg` | `rlzlkz` | 单门课返回条数（实测） |
+| --- | --- | --- | --- | --- | --- | --- |
+| 主修（必修）`01` | `1` | `1` | `0` | `0` | `1` | 1 |
+| 主修专业（限选）`91` | `1` | `0` | `0` | `0` | `1` | 1 |
+| 素质选修课 `10` | `2` | `0` | `1` | `1` | `0` | 1 |
+| 体育项目 `05` | `2` | `0` | `1` | `1` | `0` | 1～23（按课程） |
+
+- `jxbzb` 传教学班 ID 不过滤（返回空数组），`jxb_id` 传了也不过滤，因此「一门课一次请求」拿回的是整门课的教学班；体育项目的 119 条池条目其实只对应 12 门课程（单门最多 23 个教学班）。
+- 响应按文本取回，再用 `extract` 正则 `\[[\s\S]*\]` 取出数组文本、`parse_json` 解析；取不到时回落 `[]`。这样某个类别被服务端拒绝（`"0"`）时该类条目整体保持「未展开」，不会让整轮同步失败。
+
+**合并方式**（`append_list` 的「首项保留」去重当左连接用）：
+
+1. 池条目在 `map_records` 时多带 `jxbId`（`jxb_id`）与 5 个占位字段：`teacher`/`classTime`/`location`/`capacityText`（空串）与 `detailState`（`教学班明细未展开`）。
+2. 每类池先用 `limit_list` 截出预算内的前 N 条，再 `repeat` 逐条：`extract` 取 `item.jxbId` / `item.courseId` → 请求明细 → `map_records` 出整门课的教学班（含每班 `capacityText`）→ `filter_list` 按 `jxbId` 等值只留与池条目相同的那一个教学班 → `extract` 取 `0.teacher` / `0.classTime` / `0.location` / `0.capacityText` → `filter_list` 从 `selectionPools` 取回同一条池条目，`map_records` 重建成完整行（`detailState` 改为 `教学班明细已展开`）→ `append_list` 累加。
+3. 收尾 `append_list inputs: [已展开行, 原池行] uniqueBy: id`：已展开行排在前面并被保留，原池行只补上没被展开的 id，因此条目总数不变、也不会出现半截行。
+
+**预算取舍**：`repeat` 单次迭代硬上限 64，因此按类别拆成 4 个循环，`maxIterations` 分别是 `01`=24、`91`=8、`10`=44、`05`=34（合计上限 110 条）。顺序按 必修 → 限选 → 素质 → 体育；本次实测池量 14 / 2 / 219 / 119（素质池随选课进度在 219～220 之间浮动），实际明细请求 14 + 2 + 44 + 34 = 94 次，加首页 1 次、四类池 4 次、已选 1 次共 100 次（上限 120，最坏 116 次）。素质 220 条里只展开前 44 条、体育 119 条里只展开前 34 条，其余 260 条保留 `detailState=教学班明细未展开`，`teacher`/`classTime`/`location`/`capacityText` 为空串，不报错。
+
+**未展开条目在页面上的表现**：`pages.selection` 的池条目新增一行 caption，绑定 `teacher` / `classTime` / `location` / `capacityText`；未展开时这四个字段都是空串，渲染为空文本，同一行末尾的 `detailState` 显示「教学班明细未展开」，不会出现空缺标签或错位。
 ### 原版页面深链（供后续做跳转用）
 
 | 页面 | 深链 |
@@ -230,7 +260,7 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 
 ## 本版页面变化
 
-- 新增独立页面 `pages.selection`（选课与志愿，`background: warm`）：顶部四类课程 segmented（主修（必修）/ 主修专业（限选）/ 素质选修课 / 体育项目），每类一个 `collection` 绑定对应分类池（`selectionPools01/91/10/05`），条目展示课程名、教学班徽标、课程号、学分、已选人数、学时、课程组；下方「已选与志愿」`collection` 绑定 `selections`，条目展示课程名、状态徽标（已选上 / 待筛选）、类别、第 N 志愿、调剂文案、教学班、教师、上课时间、地点、`已选 taken/容量`。入口：综合页新增「选课与志愿」面板按钮（`openSelection` → `selection`），未改 `manifest.json` 的 `ui.navTab` 与 `settings.entry`。
+- 新增独立页面 `pages.selection`（选课与志愿，`background: warm`）：顶部四类课程 segmented（主修（必修）/ 主修专业（限选）/ 素质选修课 / 体育项目），每类一个 `collection` 绑定对应分类池（`selectionPools01/91/10/05`），条目展示课程名、教学班徽标、课程号、学分、已选人数、学时、课程组，并新增一行 caption 展示教师 / 上课时间 / 教学地点 / `已选 taken/容量`，未展开的条目显示「教学班明细未展开」；下方「已选与志愿」`collection` 绑定 `selections`，条目展示课程名、状态徽标（已选上 / 待筛选）、类别、第 N 志愿、调剂文案、教学班、教师、上课时间、地点、`已选 taken/容量`。入口：综合页新增「选课与志愿」面板按钮（`openSelection` → `selection`），未改 `manifest.json` 的 `ui.navTab` 与 `settings.entry`。
 - `pages.selection.actions.syncSelection` → flow `loadSelection`，与 `auth` 页一样遵循「动作名与 flow id 同名或显式映射」的约定（此处为显式映射，键名与 flow id 不同但取值一致）。
 
 - 成绩页：`segmented` 由两段扩到三段（成绩 / 考试 / 评价）。索引固定为 成绩=0、考试=1、评价=2，既有两段内容未改动；新增 `when equals=2` 分支，内含暖色「教学评价」面板（`evaluationCount` + 「评价状态以教务为准」）与 `evaluationsList` 列表（空态「暂无评价数据」，按课程名 / 评分排序，条目展示课程名、状态徽标、教师、教学班、评分）。
@@ -267,3 +297,5 @@ dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2
 本次（加入「选课记录」后）实测：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 仍返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=97ae4999cf0653a521de2fb4fd8776eaba0328ed3067d0133c03cf0fc96326b5`（digest 不含 README，改文档不会改它）；`DeclarativeFlow.fromDocument` 对全部 3 个流程深度解析通过（`loginAndTimetable` 顶层 128 步 / 含 `repeat` 子步骤 136 步 / 11 次请求，均未超 128 与 16 上限），`DeclarativeViews.parse` 载入 10 个页面通过；另用合成传输单独跑通 `selectionRecords` 容器：恰好 1 次请求命中 `/xsxxxggl/xsxxwh_cxXsxkxx.html`，两行合成记录映射出 `courseName` / `courseCode` / `teacher` / `className` / `location` / `classTime` / `category` / `college`，缺 `jxdd` / `sksj` 的行按 `default: ""` 落空串，`selectionCount=2`，`id` 按模板拼成 `s-ONL7-网课01班`。
 
 本次（加入「选课与志愿」`loadSelection` 后）实测：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=3db273e7efb1abf650b1b4c77b8608c280b1ea052f38543ce11c995652f12c87`；`DeclarativeFlow.fromDocument` 对全部 4 个流程深度解析通过（`loadSelection` 49 步 / 6 次请求 / 11 次 `emit`，`loginAndTimetable` 顶层 128 步 / 11 次请求，均未超 128 步与 16 次请求上限），`DeclarativeViews.parse` 载入 11 个页面通过（新增 `selection`）；并用真实会话对四类池与已选接口各取一次数据后，按流程内的 `map_records` 规格离线复算映射：池条目 14 / 2 / 219 / 119 共 354 条、合并去重后 `selectionPools` 仍为 354，`selections` 为 22 条（其中 `jdlx=1` 占位行 3 条被 `filter_list` 丢弃后应为 19 条），`statusText` 已选上 16 / 待筛选 6，`teacher` 正则从 `1020030017/蔡波/讲师（高校）` 得到 `蔡波`，`seatText` 形如 `已选 101/100`。
+
+本次（加入「教学班明细展开」后，2026-12-31 实测）：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=6c9cf09278e761c5ec8afcf0824c55ef92216273d72421c41fd823cee10f67cf`；`ExternalPlugin.loadDirectory` 深度解析 flows + views 通过，`loadSelection` 顶层 66 步 / 6 次顶层请求 / 4 个 `repeat`（`maxIterations` 24 / 8 / 44 / 34，单次迭代 14 步、1 次请求）最坏 116 请求，均未超 128 步与 120 请求；另用合成传输真跑一次 `loadSelection`（2 条必修 + 10 条限选 + 1 条素质 + 同课程 2 条体育 + 空已选）：请求 19 次、其中明细 13 次（2 + 8 + 1 + 2，限选按上限 8 截断），必修条目映射出 `teacher=兰梅`、`classTime=星期三第3-4节{1-16周}`、`location=东1208`、`capacityText=已选 72/76`；同一门课的两个体育教学班各自匹配到自己的教师与时间（`卢峰` / 星期三第3-4节 与 `王翔宇` / 星期一第7-8节），说明按 `jxb_id` 等值筛选生效；限选 10 条中 8 条 `教学班明细已展开`、2 条 `教学班明细未展开` 且四个明细字段为空串；合并后池仍 15 条、`id` 无重复。真实会话侧另用页面记录到的表单回放四类明细接口，返回条数与字段（`jsxx` / `sksj` / `jxdd` / `jxbrl` / `yxzrs`）与上表一致。

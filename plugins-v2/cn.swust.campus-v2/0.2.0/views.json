@@ -1760,6 +1760,46 @@
                             "field": "hoursText"
                           },
                           "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "classTime"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
+                          },
+                          "style": "caption"
                         }
                       ]
                     }
@@ -1869,6 +1909,46 @@
                           "type": "styledText",
                           "value": {
                             "field": "hoursText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "classTime"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
                           },
                           "style": "caption"
                         }
@@ -1982,6 +2062,46 @@
                             "field": "hoursText"
                           },
                           "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "classTime"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
+                          },
+                          "style": "caption"
                         }
                       ]
                     }
@@ -2091,6 +2211,46 @@
                           "type": "styledText",
                           "value": {
                             "field": "hoursText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "classTime"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
                           },
                           "style": "caption"
                         }
