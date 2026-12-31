@@ -51,7 +51,7 @@
 - 关键字段：`kcmc`、`kch`、`kssj`(考试时间文本)、`cdmc`(考场)、`jxdd`、`zwh`(座位号)、`ksmc`(考试名称)、`xf`、`xnm`/`xqm`。
 
 ### 已下线 / 不可用
-- 培养方案：`/pyfa/pyfa_cxXsPyfa.html`、`/pyfa/pyfa_cxXsPyfaIndex.html`、`/xsxxxggl/*`、`/jxzxjh/*`、`/xsjhsy/*` 全部 404「系统维护页面」→ 插件不再抓培养方案，学分页改用成绩+计划字段的空态说明。
+- 培养方案：`/pyfa/pyfa_cxXsPyfa.html`、`/pyfa/pyfa_cxXsPyfaIndex.html`、`/xsxxxggl/xsxxxggl_cxXsPyfa.html`、`/jxzxjh/*`、`/xsjhsy/*` 全部 404「系统维护页面」→ 这些**猜出来的**课程级明细接口不可用。但培养方案本身仍可取：它挂在学生信息查询页（N100801）的「培养方案」标签里、以 **PDF** 形式返回，真实路径在 `/jxzxjhgl/`（与 404 的 `/jxzxjh/` 不是同一段）。详见 2026-12-31 复核与「插件实现：培养方案 PDF」小节；本条曾被误读成「插件不再抓培养方案」，已更正。
 - 学期列表：未发现独立接口；学期集合由成绩 `items` 的 `xnm/xnmmc/xqm/xqmmc` 去重推导。
 
 ## 抓取重设计要点
@@ -105,3 +105,55 @@
 ### 其他线索
 - 学生照片：`/photo/photo_cxEncodedXszp.html?type=2&encodeXhid=<密文>&zplx=rxqzp|rxhzp|syzp|bdzp`，需从学籍页拿 `encodeXhid`，暂未使用。
 - 字典：`/query/query_cxNzxZdz.html?zdm=<代码>`（`DQXNXQ` 返回 code 0 无 data，需正确 zdm）。
+
+---
+
+## 2026-12-31 复核：学生信息查询页（N100801）的全部子页
+
+上一轮我按 `/pyfa/*` 404 就断言「培养方案不可用」，是错的。N100801 页有 10 个标签，其中「培养方案」标签内部再嵌 iframe，返回 **PDF**。页面自身的脚本 `/js/comp/jwglxt/xjgl/xsxxgl/ckXsxx.js` 里暴露了全部子页地址：
+
+| 标签 | 子页地址 | 实测 |
+| --- | --- | --- |
+| 培养方案 | `/jxzxjhgl/jxzxjhxxwh_cxDyJxzxjhxx.html?jxzxjhxx_id=<方案ID>&fromXh_id=&gnmkdm=N100801` | **PDF**（`%PDF-`，~11KB）；方案 ID 从 N100801 页面 HTML 正则 `jxzxjhxx_id=(\d+)` 取 |
+| 选课信息 | `/xsxxxggl/xsxxwh_cxXsxkxx.html` | **JSON items，69 条**；kcmc/kch/jsxm/jxbmc/jxdd/sksj/kcgsmc/kclbmc/kkxy |
+| 学籍异动申请 | `/xjyd/xjydsq_cxXjydsq.html?doType=query&shzt=3` | **JSON items** |
+| 成绩信息 | `/cjcx/cjcx_cxDgXscj.html?gnmkdm=N305005&doType=query` | 同成绩接口 |
+| 等级考试 | `/xsxxxggl/xsxxwh_cxDjksxx.html` | 返回 2902B「错误提示」页，未定性（可能需功能开通或额外参数） |
+| 奖励 | `/xsjcgl/jlxxwh_getXsJlxx.html` | 同上 |
+| 处分 | `/xsjcgl/xscfxxwh_getXsCfxx.html` | 同上 |
+| 家庭成员 | `/xsxxxggl/xsxxwh_cxXsjtcy.html` | 同上 |
+| 学籍异动记录 | `/xsxxxggl/xsxxwh_cxXsxxjl.html` | 同上 |
+| 专业信息 | `/xsxxxggl/xsxxwh_cxZxzyxx.html` / `_cxFxzyxx.html` / `_cxWzyxx.html` | 同上 |
+| 学业预警 | `/xyyjgl/xyyj_cxXsbyjcbIndex.html` / `xyyj_cxXsxyxxLbIndex2.html` | 同上 |
+| 学年/学期 | `/xsxxxggl/xsxxwh_cxXxqm.html` / `_cxXsxnjd.html` / `_cxBjxxList.html` | 未测 |
+
+「错误提示」页是同一个 2902 字节壳页，换 Referer（`/jw-base/` 或父页）与补 `xh_id` 参数都不改变结果，判断为**功能未开通或需要页面内一次性令牌**，需要在真实页面里点标签后抓 XHR 才能定性。
+
+### 插件实现：培养方案 PDF（0.2.0）
+
+链路（与上表一致，写成可执行的最短路径）：
+
+1. `GET https://jwxt.swust.edu.cn/xsxxxggl/xsgrxxwh_cxXsGrxx.html?gnmkdm=N100801&layout=default`
+   - 头：`Referer: https://jwxt.swust.edu.cn/jw-base/`、`Accept: text/html,application/xhtml+xml`；`responseType: text`；`onHttpError: continue`（拿不到就只让下游字段为空）。
+   - 这是「学生信息查询」页本体，「培养方案」是它的一个标签。
+2. 从该页 HTML 取方案 ID：正则 `jxzxjhxx_id=(\d+)`，`group: 1`，`optional: true`、`default: ""`。
+3. `GET https://jwxt.swust.edu.cn/jxzxjhgl/jxzxjhxxwh_cxDyJxzxjhxx.html?jxzxjhxx_id=<方案ID>&fromXh_id=&gnmkdm=N100801`
+   - 该标签内部再嵌一层 iframe，**这个地址直接返回 PDF 文档本体**：响应体以 `%PDF-` 开头，实测约 11 KB，`Content-Type` 不是 HTML。
+   - `responseType: base64`（运行时把响应字节编码成 base64 交给下一步），`onHttpError: continue`。
+4. `pdf_text`：`maxPages: 30`、`maxChars: 60000`、`onFail: continue`。允许降级的失败码只有「内容不可用」三类——`PDF_TEXT_EMPTY`（扫描版无文本层）、`PDF_PARSE_FAILED`（加密/损坏）、`PDF_INPUT_INVALID`（拿到的不是 PDF，典型是 HTML 错误页）。
+   - 结果对象形如 `{pageCount, extractedPages, pages: [{page, text, chars, truncated, error}], text, chars, truncated, truncatedPages, failedPages, textEmpty}`，正文在 `text`；流程用 `extract`（`format: json`、`path: text`）取出来。
+
+v2 flow 没有 `if/else`，0/1 次抓取用「常量列表 + `filter_list` + `repeat`」表达：`set` 造一条 `{plan: "{{planId}}"}` → `filter_list`（`notEmpty: true`）得到 0 或 1 项 → `repeat over:` 该列表、`maxIterations: 1`；闸门为空时迭代 0 次，PDF 请求根本不会发出。
+
+预算（`loginAndTimetable` 现状）：静态 **127** 步（解析上限 128）、**10** 次请求（本轮上限 16）、**1** 次 `pdf_text`（上限 2）；方案 ID 缺失时为 9 次请求、0 次 `pdf_text`。
+
+输出字段：`planId`、`planPdfAvailable`（文本 `"true"` / `"false"`，由「有没有解析出正文」推得）、`planPdfText`（正文；失败或未取到时为「未获取到培养方案文档」）。
+
+注意区分口径：
+- 方案**文档正文** → 本条 PDF 链路；
+- 计划课程**汇总数**与 GPA → 学业情况查询页 `/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515` 的服务端渲染文本；
+- 课程级**明细列表**（逐门课程/学分/建议学期）→ 仍无可用接口，`/pyfa/*` 已下线。
+
+### 经验教训
+- 判断某功能「是否可用」不能只看猜出来的接口 404；正方把很多内容放在**页面内嵌套 iframe / PDF / 服务端渲染 HTML** 里，必须走一遍真实页面：SPA 路由 → 外层 iframe → 标签 → 内层 iframe。
+- 页面自带脚本（`/js/comp/jwglxt/...js`）里通常有完整的子页地址表，比猜接口快且准。

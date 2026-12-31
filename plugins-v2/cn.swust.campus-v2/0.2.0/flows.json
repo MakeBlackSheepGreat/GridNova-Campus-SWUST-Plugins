@@ -1321,6 +1321,135 @@
           "saveAs": "planSummary"
         },
         {
+          "id": "fetchPlanDocPage",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xsxxxggl/xsgrxxwh_cxXsGrxx.html?gnmkdm=N100801&layout=default",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "planDocPage",
+          "saveStatusAs": "planDocPageStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "extractPlanDocId",
+          "op": "extract",
+          "input": "planDocPage",
+          "format": "regex",
+          "pattern": "jxzxjhxx_id=(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planId"
+        },
+        {
+          "id": "planDocSeed",
+          "op": "set",
+          "value": [
+            {
+              "plan": "{{planId}}"
+            }
+          ],
+          "saveAs": "planDocSeed"
+        },
+        {
+          "id": "planDocGate",
+          "op": "filter_list",
+          "input": "planDocSeed",
+          "field": "plan",
+          "notEmpty": true,
+          "saveAs": "planDocGate"
+        },
+        {
+          "id": "planDocFetch",
+          "op": "repeat",
+          "over": "planDocGate",
+          "maxIterations": 1,
+          "steps": [
+            {
+              "id": "planDocRequest",
+              "op": "request",
+              "method": "GET",
+              "url": "https://jwxt.swust.edu.cn/jxzxjhgl/jxzxjhxxwh_cxDyJxzxjhxx.html?jxzxjhxx_id={{planId}}&fromXh_id=&gnmkdm=N100801",
+              "headers": {
+                "User-Agent": "{{uaDesktop}}",
+                "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+                "Accept": "application/pdf,application/octet-stream,*/*"
+              },
+              "responseType": "base64",
+              "saveAs": "planPdfBase64",
+              "saveStatusAs": "planPdfStatus",
+              "onHttpError": "continue"
+            },
+            {
+              "id": "planPdfParse",
+              "op": "pdf_text",
+              "input": "planPdfBase64",
+              "maxPages": 30,
+              "maxChars": 60000,
+              "saveAs": "planPdfRaw",
+              "onFail": "continue",
+              "saveErrorAs": "planPdfError"
+            },
+            {
+              "id": "planPdfExtract",
+              "op": "extract",
+              "input": "planPdfRaw",
+              "format": "json",
+              "path": "text",
+              "optional": true,
+              "default": "",
+              "saveAs": "planPdfTextRaw"
+            }
+          ]
+        },
+        {
+          "id": "planPdfTextFinal",
+          "op": "default_var",
+          "input": "planPdfTextRaw",
+          "default": "未获取到培养方案文档",
+          "saveAs": "planPdfText"
+        },
+        {
+          "id": "planPdfSignalSeed",
+          "op": "set",
+          "value": [
+            {
+              "text": "{{planPdfTextRaw?}}"
+            }
+          ],
+          "saveAs": "planPdfSignal"
+        },
+        {
+          "id": "planPdfSignalGate",
+          "op": "filter_list",
+          "input": "planPdfSignal",
+          "field": "text",
+          "notEmpty": true,
+          "saveAs": "planPdfSignalGate"
+        },
+        {
+          "id": "planPdfCount",
+          "op": "count_list",
+          "input": "planPdfSignalGate",
+          "saveAs": "planPdfCount"
+        },
+        {
+          "id": "planPdfAvailable",
+          "op": "map_value",
+          "input": "planPdfCount",
+          "values": {
+            "0": "false",
+            "1": "true"
+          },
+          "default": "false",
+          "saveAs": "planPdfAvailable"
+        },
+        {
           "id": "e0Grades",
           "op": "emit",
           "input": "grades",
@@ -1637,6 +1766,1270 @@
           "op": "emit",
           "input": "planSummary",
           "saveAs": "planSummary"
+        },
+        {
+          "id": "e53PlanId",
+          "op": "emit",
+          "input": "planId",
+          "saveAs": "planId"
+        },
+        {
+          "id": "e54PlanPdfAvailable",
+          "op": "emit",
+          "input": "planPdfAvailable",
+          "saveAs": "planPdfAvailable"
+        },
+        {
+          "id": "e55PlanPdfText",
+          "op": "emit",
+          "input": "planPdfText",
+          "saveAs": "planPdfText"
+        },
+        {
+          "id": "selectionRecords",
+          "op": "repeat",
+          "count": 1,
+          "as": "selectionUnit",
+          "indexAs": "selectionRound",
+          "steps": [
+            {
+              "id": "fetchSelections",
+              "op": "request",
+              "method": "GET",
+              "url": "https://jwxt.swust.edu.cn/xsxxxggl/xsxxwh_cxXsxkxx.html",
+              "headers": {
+                "User-Agent": "{{uaDesktop}}",
+                "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+                "X-Requested-With": "XMLHttpRequest",
+                "Accept": "application/json, text/javascript, */*; q=0.01"
+              },
+              "responseType": "json",
+              "saveAs": "selectionPage",
+              "saveStatusAs": "selectionStatus",
+              "onHttpError": "continue"
+            },
+            {
+              "id": "mapSelections",
+              "op": "map_records",
+              "input": "selectionPage",
+              "items": "items",
+              "itemsMissingAsEmpty": true,
+              "skipNonMapItems": true,
+              "saveAs": "selectionsRaw",
+              "fields": {
+                "id": {
+                  "value": "s-{{courseCode}}-{{className}}",
+                  "type": "string"
+                },
+                "courseName": {
+                  "path": "kcmc",
+                  "type": "string",
+                  "default": ""
+                },
+                "courseCode": {
+                  "path": "kch",
+                  "type": "string",
+                  "default": ""
+                },
+                "teacher": {
+                  "path": "jsxm",
+                  "type": "string",
+                  "default": ""
+                },
+                "className": {
+                  "path": "jxbmc",
+                  "type": "string",
+                  "default": ""
+                },
+                "location": {
+                  "path": "jxdd",
+                  "type": "string",
+                  "default": ""
+                },
+                "classTime": {
+                  "path": "sksj",
+                  "type": "string",
+                  "default": ""
+                },
+                "category": {
+                  "path": "kclbmc",
+                  "type": "string",
+                  "default": ""
+                },
+                "college": {
+                  "path": "kkxy",
+                  "type": "string",
+                  "default": ""
+                }
+              }
+            },
+            {
+              "id": "countSelections",
+              "op": "count_list",
+              "input": "selectionsRaw",
+              "saveAs": "selectionCount"
+            },
+            {
+              "id": "e56Selections",
+              "op": "emit",
+              "input": "selectionsRaw",
+              "saveAs": "selections"
+            },
+            {
+              "id": "e57SelectionCount",
+              "op": "emit",
+              "input": "selectionCount",
+              "saveAs": "selectionCount"
+            }
+          ]
+        }
+      ]
+    },
+    "loadSelection": {
+      "id": "loadSelection",
+      "steps": [
+        {
+          "id": "selIndex",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xsxk/zzxkyzb_cxZzxkYzbIndex.html?gnmkdm=N253512&layout=default",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "selIndex",
+          "saveStatusAs": "selIndexStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "xXnm",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xkxnm\" id=\"xkxnm\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXnm"
+        },
+        {
+          "id": "xXqm",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xkxqm\" id=\"xkxqm\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXqm"
+        },
+        {
+          "id": "xXqhId",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xqh_id\" id=\"xqh_id\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXqhId"
+        },
+        {
+          "id": "xJgId",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"jg_id_1\" id=\"jg_id_1\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selJgId"
+        },
+        {
+          "id": "xZyhId",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"zyh_id\" id=\"zyh_id\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selZyhId"
+        },
+        {
+          "id": "xNjdmId",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"njdm_id\" id=\"njdm_id\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selNjdmId"
+        },
+        {
+          "id": "xBhId",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"bh_id\" id=\"bh_id\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selBhId"
+        },
+        {
+          "id": "xXbm",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xbm\" id=\"xbm\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXbm"
+        },
+        {
+          "id": "xMzm",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"mzm\" id=\"mzm\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selMzm"
+        },
+        {
+          "id": "xXslbdm",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xslbdm\" id=\"xslbdm\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXslbdm"
+        },
+        {
+          "id": "xXz",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xz\" id=\"xz\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXz"
+        },
+        {
+          "id": "xCcdm",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"ccdm\" id=\"ccdm\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selCcdm"
+        },
+        {
+          "id": "xXsbj",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"xsbj\" id=\"xsbj\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXsbj"
+        },
+        {
+          "id": "xZyfxId",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "name=\"zyfx_id\" id=\"zyfx_id\" value=\"([^\"]*)\"",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selZyfxId"
+        },
+        {
+          "id": "xKkz01",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "queryCourse\\(this,'01','([^']+)'",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXkkz01"
+        },
+        {
+          "id": "xKkz91",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "queryCourse\\(this,'91','([^']+)'",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXkkz91"
+        },
+        {
+          "id": "xKkz10",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "queryCourse\\(this,'10','([^']+)'",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXkkz10"
+        },
+        {
+          "id": "xKkz05",
+          "op": "extract",
+          "input": "selIndex",
+          "format": "regex",
+          "pattern": "queryCourse\\(this,'05','([^']+)'",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "selXkkz05"
+        },
+        {
+          "id": "pool01",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "rwlx": "1",
+            "xklc": "1",
+            "xkly": "1",
+            "bklx_id": "0",
+            "sfkkjyxdxnxq": "0",
+            "kzkcgs": "0",
+            "xqh_id": "{{selXqhId}}",
+            "jg_id": "{{selJgId}}",
+            "njdm_id_1": "{{selNjdmId}}",
+            "zyh_id_1": "{{selZyhId}}",
+            "gnjkxdnj": "0",
+            "zyh_id": "{{selZyhId}}",
+            "zyfx_id": "{{selZyfxId}}",
+            "njdm_id": "{{selNjdmId}}",
+            "bh_id": "{{selBhId}}",
+            "bjgkczxbbjwcx": "0",
+            "xbm": "{{selXbm}}",
+            "xslbdm": "{{selXslbdm}}",
+            "mzm": "{{selMzm}}",
+            "xz": "{{selXz}}",
+            "ccdm": "{{selCcdm}}",
+            "xsbj": "{{selXsbj}}",
+            "sfkknj": "0",
+            "sfkkzy": "0",
+            "kzybkxy": "0",
+            "sfznkx": "0",
+            "zdkxms": "0",
+            "sfkxq": "0",
+            "bhbcyxkjxb": "0",
+            "sfkcfx": "0",
+            "kkbk": "0",
+            "adzxk": "0",
+            "kxqxsbj": "0",
+            "kkbkdj": "0",
+            "bklbkcj": "0",
+            "sfkgbcx": "0",
+            "sfrxtgkcxd": "0",
+            "xkkz_xh": "",
+            "tykczgxdcs": "0",
+            "xkxnm": "{{selXnm}}",
+            "xkxqm": "{{selXqm}}",
+            "kklxdm": "01",
+            "bbhzxjxb": "0",
+            "zxgbxkkg": "0",
+            "xkkz_id": "{{selXkkz01}}",
+            "rlkz": "0",
+            "xkzgbj": "0",
+            "glxxzgk": "0",
+            "sfkhk": "0",
+            "kspage": "1",
+            "jspage": "200",
+            "jxbzb": ""
+          },
+          "responseType": "json",
+          "saveAs": "selPool01Raw",
+          "saveStatusAs": "selPool01Status",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "pool91",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "rwlx": "1",
+            "xklc": "1",
+            "xkly": "0",
+            "bklx_id": "0",
+            "sfkkjyxdxnxq": "0",
+            "kzkcgs": "0",
+            "xqh_id": "{{selXqhId}}",
+            "jg_id": "{{selJgId}}",
+            "njdm_id_1": "{{selNjdmId}}",
+            "zyh_id_1": "{{selZyhId}}",
+            "gnjkxdnj": "0",
+            "zyh_id": "{{selZyhId}}",
+            "zyfx_id": "{{selZyfxId}}",
+            "njdm_id": "{{selNjdmId}}",
+            "bh_id": "{{selBhId}}",
+            "bjgkczxbbjwcx": "0",
+            "xbm": "{{selXbm}}",
+            "xslbdm": "{{selXslbdm}}",
+            "mzm": "{{selMzm}}",
+            "xz": "{{selXz}}",
+            "ccdm": "{{selCcdm}}",
+            "xsbj": "{{selXsbj}}",
+            "sfkknj": "0",
+            "sfkkzy": "0",
+            "kzybkxy": "0",
+            "sfznkx": "0",
+            "zdkxms": "0",
+            "sfkxq": "0",
+            "bhbcyxkjxb": "0",
+            "sfkcfx": "0",
+            "kkbk": "0",
+            "adzxk": "0",
+            "kxqxsbj": "0",
+            "kkbkdj": "0",
+            "bklbkcj": "0",
+            "sfkgbcx": "0",
+            "sfrxtgkcxd": "0",
+            "xkkz_xh": "",
+            "tykczgxdcs": "0",
+            "xkxnm": "{{selXnm}}",
+            "xkxqm": "{{selXqm}}",
+            "kklxdm": "91",
+            "bbhzxjxb": "0",
+            "zxgbxkkg": "0",
+            "xkkz_id": "{{selXkkz91}}",
+            "rlkz": "0",
+            "xkzgbj": "0",
+            "glxxzgk": "0",
+            "sfkhk": "0",
+            "kspage": "1",
+            "jspage": "200",
+            "jxbzb": ""
+          },
+          "responseType": "json",
+          "saveAs": "selPool91Raw",
+          "saveStatusAs": "selPool91Status",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "pool10",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "rwlx": "2",
+            "xklc": "1",
+            "xkly": "0",
+            "bklx_id": "0",
+            "sfkkjyxdxnxq": "0",
+            "kzkcgs": "0",
+            "xqh_id": "{{selXqhId}}",
+            "jg_id": "{{selJgId}}",
+            "njdm_id_1": "{{selNjdmId}}",
+            "zyh_id_1": "{{selZyhId}}",
+            "gnjkxdnj": "0",
+            "zyh_id": "{{selZyhId}}",
+            "zyfx_id": "{{selZyfxId}}",
+            "njdm_id": "{{selNjdmId}}",
+            "bh_id": "{{selBhId}}",
+            "bjgkczxbbjwcx": "0",
+            "xbm": "{{selXbm}}",
+            "xslbdm": "{{selXslbdm}}",
+            "mzm": "{{selMzm}}",
+            "xz": "{{selXz}}",
+            "ccdm": "{{selCcdm}}",
+            "xsbj": "{{selXsbj}}",
+            "sfkknj": "0",
+            "sfkkzy": "0",
+            "kzybkxy": "0",
+            "sfznkx": "0",
+            "zdkxms": "0",
+            "sfkxq": "1",
+            "bhbcyxkjxb": "0",
+            "sfkcfx": "0",
+            "kkbk": "0",
+            "adzxk": "0",
+            "kxqxsbj": "0",
+            "kkbkdj": "0",
+            "bklbkcj": "0",
+            "sfkgbcx": "0",
+            "sfrxtgkcxd": "0",
+            "xkkz_xh": "",
+            "tykczgxdcs": "0",
+            "xkxnm": "{{selXnm}}",
+            "xkxqm": "{{selXqm}}",
+            "kklxdm": "10",
+            "bbhzxjxb": "0",
+            "zxgbxkkg": "0",
+            "xkkz_id": "{{selXkkz10}}",
+            "rlkz": "0",
+            "xkzgbj": "0",
+            "glxxzgk": "0",
+            "sfkhk": "0",
+            "kspage": "1",
+            "jspage": "200",
+            "jxbzb": ""
+          },
+          "responseType": "json",
+          "saveAs": "selPool10Raw",
+          "saveStatusAs": "selPool10Status",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "pool05",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "rwlx": "2",
+            "xklc": "1",
+            "xkly": "0",
+            "bklx_id": "0",
+            "sfkkjyxdxnxq": "0",
+            "kzkcgs": "0",
+            "xqh_id": "{{selXqhId}}",
+            "jg_id": "{{selJgId}}",
+            "njdm_id_1": "{{selNjdmId}}",
+            "zyh_id_1": "{{selZyhId}}",
+            "gnjkxdnj": "0",
+            "zyh_id": "{{selZyhId}}",
+            "zyfx_id": "{{selZyfxId}}",
+            "njdm_id": "{{selNjdmId}}",
+            "bh_id": "{{selBhId}}",
+            "bjgkczxbbjwcx": "0",
+            "xbm": "{{selXbm}}",
+            "xslbdm": "{{selXslbdm}}",
+            "mzm": "{{selMzm}}",
+            "xz": "{{selXz}}",
+            "ccdm": "{{selCcdm}}",
+            "xsbj": "{{selXsbj}}",
+            "sfkknj": "0",
+            "sfkkzy": "0",
+            "kzybkxy": "0",
+            "sfznkx": "0",
+            "zdkxms": "0",
+            "sfkxq": "1",
+            "bhbcyxkjxb": "0",
+            "sfkcfx": "0",
+            "kkbk": "0",
+            "adzxk": "0",
+            "kxqxsbj": "0",
+            "kkbkdj": "0",
+            "bklbkcj": "0",
+            "sfkgbcx": "0",
+            "sfrxtgkcxd": "0",
+            "xkkz_xh": "",
+            "tykczgxdcs": "0",
+            "xkxnm": "{{selXnm}}",
+            "xkxqm": "{{selXqm}}",
+            "kklxdm": "05",
+            "bbhzxjxb": "0",
+            "zxgbxkkg": "0",
+            "xkkz_id": "{{selXkkz05}}",
+            "rlkz": "0",
+            "xkzgbj": "0",
+            "glxxzgk": "0",
+            "sfkhk": "0",
+            "kspage": "1",
+            "jspage": "200",
+            "jxbzb": ""
+          },
+          "responseType": "json",
+          "saveAs": "selPool05Raw",
+          "saveStatusAs": "selPool05Status",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "selChoosed",
+          "op": "request",
+          "method": "POST",
+          "url": "https://jwxt.swust.edu.cn/xsxk/zzxkyzb_cxZzxkYzbChoosedDisplay.html?gnmkdm=N253512",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json, text/javascript, */*; q=0.01"
+          },
+          "form": {
+            "jg_id": "{{selJgId}}",
+            "zyh_id": "{{selZyhId}}",
+            "njdm_id": "{{selNjdmId}}",
+            "zyfx_id": "{{selZyfxId}}",
+            "bh_id": "{{selBhId}}",
+            "xz": "{{selXz}}",
+            "ccdm": "{{selCcdm}}",
+            "xqh_id": "{{selXqhId}}",
+            "xkxnm": "{{selXnm}}",
+            "xkxqm": "{{selXqm}}",
+            "xkly": "0"
+          },
+          "responseType": "json",
+          "saveAs": "selChoosedRaw",
+          "saveStatusAs": "selChoosedStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "mapPool01",
+          "op": "map_records",
+          "input": "selPool01Raw",
+          "items": "tmpList",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "selPoolList01",
+          "fields": {
+            "categoryKey": {
+              "value": "01",
+              "type": "string"
+            },
+            "category": {
+              "value": "主修（必修）",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "courseId": {
+              "path": "kch_id",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "taken": {
+              "path": "yxzrs",
+              "type": "int",
+              "default": 0
+            },
+            "hours": {
+              "path": "rwzxs",
+              "type": "int",
+              "default": 0
+            },
+            "groupName": {
+              "path": "kzmc",
+              "type": "string",
+              "default": ""
+            },
+            "adjust": {
+              "path": "sftj",
+              "type": "string",
+              "default": ""
+            },
+            "retake": {
+              "path": "cxbj",
+              "type": "string",
+              "default": "0"
+            },
+            "prereq": {
+              "path": "xxkbj",
+              "type": "string",
+              "default": "0"
+            },
+            "id": {
+              "value": "{{categoryKey}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "creditText": {
+              "value": "{{credit}} 学分",
+              "type": "string"
+            },
+            "takenText": {
+              "value": "已选 {{taken}} 人",
+              "type": "string"
+            },
+            "hoursText": {
+              "value": "{{hours}} 学时",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "mapPool91",
+          "op": "map_records",
+          "input": "selPool91Raw",
+          "items": "tmpList",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "selPoolList91",
+          "fields": {
+            "categoryKey": {
+              "value": "91",
+              "type": "string"
+            },
+            "category": {
+              "value": "主修专业（限选）",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "courseId": {
+              "path": "kch_id",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "taken": {
+              "path": "yxzrs",
+              "type": "int",
+              "default": 0
+            },
+            "hours": {
+              "path": "rwzxs",
+              "type": "int",
+              "default": 0
+            },
+            "groupName": {
+              "path": "kzmc",
+              "type": "string",
+              "default": ""
+            },
+            "adjust": {
+              "path": "sftj",
+              "type": "string",
+              "default": ""
+            },
+            "retake": {
+              "path": "cxbj",
+              "type": "string",
+              "default": "0"
+            },
+            "prereq": {
+              "path": "xxkbj",
+              "type": "string",
+              "default": "0"
+            },
+            "id": {
+              "value": "{{categoryKey}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "creditText": {
+              "value": "{{credit}} 学分",
+              "type": "string"
+            },
+            "takenText": {
+              "value": "已选 {{taken}} 人",
+              "type": "string"
+            },
+            "hoursText": {
+              "value": "{{hours}} 学时",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "mapPool10",
+          "op": "map_records",
+          "input": "selPool10Raw",
+          "items": "tmpList",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "selPoolList10",
+          "fields": {
+            "categoryKey": {
+              "value": "10",
+              "type": "string"
+            },
+            "category": {
+              "value": "素质选修课",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "courseId": {
+              "path": "kch_id",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "taken": {
+              "path": "yxzrs",
+              "type": "int",
+              "default": 0
+            },
+            "hours": {
+              "path": "rwzxs",
+              "type": "int",
+              "default": 0
+            },
+            "groupName": {
+              "path": "kzmc",
+              "type": "string",
+              "default": ""
+            },
+            "adjust": {
+              "path": "sftj",
+              "type": "string",
+              "default": ""
+            },
+            "retake": {
+              "path": "cxbj",
+              "type": "string",
+              "default": "0"
+            },
+            "prereq": {
+              "path": "xxkbj",
+              "type": "string",
+              "default": "0"
+            },
+            "id": {
+              "value": "{{categoryKey}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "creditText": {
+              "value": "{{credit}} 学分",
+              "type": "string"
+            },
+            "takenText": {
+              "value": "已选 {{taken}} 人",
+              "type": "string"
+            },
+            "hoursText": {
+              "value": "{{hours}} 学时",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "mapPool05",
+          "op": "map_records",
+          "input": "selPool05Raw",
+          "items": "tmpList",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "selPoolList05",
+          "fields": {
+            "categoryKey": {
+              "value": "05",
+              "type": "string"
+            },
+            "category": {
+              "value": "体育项目",
+              "type": "string"
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "courseId": {
+              "path": "kch_id",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "taken": {
+              "path": "yxzrs",
+              "type": "int",
+              "default": 0
+            },
+            "hours": {
+              "path": "rwzxs",
+              "type": "int",
+              "default": 0
+            },
+            "groupName": {
+              "path": "kzmc",
+              "type": "string",
+              "default": ""
+            },
+            "adjust": {
+              "path": "sftj",
+              "type": "string",
+              "default": ""
+            },
+            "retake": {
+              "path": "cxbj",
+              "type": "string",
+              "default": "0"
+            },
+            "prereq": {
+              "path": "xxkbj",
+              "type": "string",
+              "default": "0"
+            },
+            "id": {
+              "value": "{{categoryKey}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "creditText": {
+              "value": "{{credit}} 学分",
+              "type": "string"
+            },
+            "takenText": {
+              "value": "已选 {{taken}} 人",
+              "type": "string"
+            },
+            "hoursText": {
+              "value": "{{hours}} 学时",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "mergePools",
+          "op": "append_list",
+          "inputs": [
+            "selPoolList01",
+            "selPoolList91",
+            "selPoolList10",
+            "selPoolList05"
+          ],
+          "saveAs": "selectionPools",
+          "uniqueBy": "id"
+        },
+        {
+          "id": "emitPool01",
+          "op": "emit",
+          "input": "selPoolList01",
+          "saveAs": "selectionPools01"
+        },
+        {
+          "id": "emitPool91",
+          "op": "emit",
+          "input": "selPoolList91",
+          "saveAs": "selectionPools91"
+        },
+        {
+          "id": "emitPool10",
+          "op": "emit",
+          "input": "selPoolList10",
+          "saveAs": "selectionPools10"
+        },
+        {
+          "id": "emitPool05",
+          "op": "emit",
+          "input": "selPoolList05",
+          "saveAs": "selectionPools05"
+        },
+        {
+          "id": "countPools",
+          "op": "count_list",
+          "input": "selectionPools",
+          "saveAs": "selectionPoolCount"
+        },
+        {
+          "id": "countPool01",
+          "op": "count_list",
+          "input": "selPoolList01",
+          "saveAs": "selectionPoolCount01"
+        },
+        {
+          "id": "countPool91",
+          "op": "count_list",
+          "input": "selPoolList91",
+          "saveAs": "selectionPoolCount91"
+        },
+        {
+          "id": "countPool10",
+          "op": "count_list",
+          "input": "selPoolList10",
+          "saveAs": "selectionPoolCount10"
+        },
+        {
+          "id": "countPool05",
+          "op": "count_list",
+          "input": "selPoolList05",
+          "saveAs": "selectionPoolCount05"
+        },
+        {
+          "id": "mapChoosed",
+          "op": "map_records",
+          "input": "selChoosedRaw",
+          "itemsMissingAsEmpty": true,
+          "skipNonMapItems": true,
+          "saveAs": "selChoosedList",
+          "fields": {
+            "kind": {
+              "path": "jdlx",
+              "type": "string",
+              "default": "0"
+            },
+            "categoryKey": {
+              "path": "kklxdm",
+              "type": "string",
+              "default": ""
+            },
+            "category": {
+              "path": "kklxmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseName": {
+              "path": "kcmc",
+              "type": "string",
+              "default": ""
+            },
+            "courseCode": {
+              "path": "kch",
+              "type": "string",
+              "default": ""
+            },
+            "className": {
+              "path": "jxbmc",
+              "type": "string",
+              "default": ""
+            },
+            "classTime": {
+              "path": "sksj",
+              "type": "string",
+              "default": ""
+            },
+            "location": {
+              "path": "jxdd",
+              "type": "string",
+              "default": ""
+            },
+            "credit": {
+              "path": "xf",
+              "type": "double",
+              "default": null
+            },
+            "teacher": {
+              "path": "jsxx",
+              "regex": "/([^/;]+)",
+              "group": 1,
+              "type": "string",
+              "default": ""
+            },
+            "capacity": {
+              "path": "jxbrs",
+              "type": "int",
+              "default": 0
+            },
+            "taken": {
+              "path": "yxzrs",
+              "type": "int",
+              "default": 0
+            },
+            "volunteer": {
+              "path": "zy",
+              "type": "int",
+              "default": 0
+            },
+            "adjust": {
+              "path": "sftj",
+              "type": "string",
+              "default": "0"
+            },
+            "statusText": {
+              "path": "sxbj",
+              "type": "string",
+              "map": {
+                "0": "待筛选",
+                "1": "已选上"
+              },
+              "default": "待筛选"
+            },
+            "volunteerText": {
+              "value": "第{{volunteer}}志愿",
+              "type": "string"
+            },
+            "adjustText": {
+              "path": "sftj",
+              "type": "string",
+              "map": {
+                "0": "不调剂",
+                "1": "调剂"
+              },
+              "default": ""
+            },
+            "id": {
+              "value": "{{categoryKey}}-{{courseCode}}-{{className}}",
+              "type": "string"
+            },
+            "seatText": {
+              "value": "已选 {{taken}}/{{capacity}}",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "dropPlaceholders",
+          "op": "filter_list",
+          "input": "selChoosedList",
+          "field": "kind",
+          "notEquals": "1",
+          "saveAs": "selections"
+        },
+        {
+          "id": "countSelections",
+          "op": "count_list",
+          "input": "selections",
+          "saveAs": "selectionCount"
+        },
+        {
+          "id": "setCategories",
+          "op": "set",
+          "value": [
+            {
+              "key": "01",
+              "label": "主修（必修）",
+              "count": "{{selectionPoolCount01}}"
+            },
+            {
+              "key": "91",
+              "label": "主修专业（限选）",
+              "count": "{{selectionPoolCount91}}"
+            },
+            {
+              "key": "10",
+              "label": "素质选修课",
+              "count": "{{selectionPoolCount10}}"
+            },
+            {
+              "key": "05",
+              "label": "体育项目",
+              "count": "{{selectionPoolCount05}}"
+            }
+          ],
+          "saveAs": "selectionCategories"
+        },
+        {
+          "id": "emitPools",
+          "op": "emit",
+          "input": "selectionPools",
+          "saveAs": "selectionPools"
+        },
+        {
+          "id": "emitPoolCount",
+          "op": "emit",
+          "input": "selectionPoolCount",
+          "saveAs": "selectionPoolCount"
+        },
+        {
+          "id": "emitSelections",
+          "op": "emit",
+          "input": "selections",
+          "saveAs": "selections"
+        },
+        {
+          "id": "emitSelectionCount",
+          "op": "emit",
+          "input": "selectionCount",
+          "saveAs": "selectionCount"
+        },
+        {
+          "id": "emitEntries",
+          "op": "emit",
+          "input": "selections",
+          "saveAs": "selectionEntries"
+        },
+        {
+          "id": "emitEntryCount",
+          "op": "emit",
+          "input": "selectionCount",
+          "saveAs": "selectionEntryCount"
+        },
+        {
+          "id": "emitCategories",
+          "op": "emit",
+          "input": "selectionCategories",
+          "saveAs": "selectionCategories"
         }
       ]
     }

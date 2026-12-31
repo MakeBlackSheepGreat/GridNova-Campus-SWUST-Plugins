@@ -76,7 +76,9 @@
 | 个人信息 / 当前学期 | `GET /xbsy/xbsy_cxGrxx.html` | `profile` + 扁平学籍字段 | 可用 |
 | 教学评价 | `POST /xspjgl/xspj_cxXspjIndex.html?doType=query&gnmkdm=N401605&layout=default` | `evaluations` / `evaluationCount` | 可用（实测 200 JSON，19 条） |
 | 学业进度（计划课程统计 + GPA） | `GET /xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default`（服务端渲染 HTML） | `planTotalCourses` / `planPassedCourses` / `planFailedCourses` / `planNotStartedCourses` / `planInProgressCourses` / `planOutOfPlanPassed` / `gpaPage` / `planSummary` | 可用（正则解析服务端渲染文本） |
-| 培养方案课程级明细 | `/pyfa/*` | 无 | **不可用**：接口已下线（404「系统维护页面」），课程级列表取不到；计划课程**汇总数**与 GPA 改由上一行学业情况查询页提供 |
+| 培养方案文档（PDF） | `GET /xsxxxggl/xsgrxxwh_cxXsGrxx.html?gnmkdm=N100801&layout=default` → `GET /jxzxjhgl/jxzxjhxxwh_cxDyJxzxjhxx.html?jxzxjhxx_id=<方案ID>&gnmkdm=N100801` | `planId` / `planPdfAvailable` / `planPdfText` | 可用（方案 ID 从 N100801 页面正则 `jxzxjhxx_id=(\d+)` 取，子页直接返回 PDF，用 `pdf_text` 抽文本；详见下文「培养方案文档（PDF）」） |
+| 选课记录 | `GET /xsxxxggl/xsxxwh_cxXsxkxx.html` | `selections` / `selectionCount` | 可用（实测 200 JSON，69 条；详见下文「选课记录」） |
+| 培养方案课程级明细（旧接口） | `/pyfa/*` | 无 | **不可用**：接口确已下线（404「系统维护页面」）；计划课程**汇总数**与 GPA 走学业情况查询页，方案**文档正文**走出上一条 PDF 链路 |
 
 所有 `.html` 端点都要带 `Referer: https://jwxt.swust.edu.cn/jw-base/`；请求前必须先有统一身份认证会话 Cookie。
 
@@ -105,6 +107,110 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 
 **为什么不直接用 `[^0-9]{0,200}?` 跨**：关键字与数字之间夹着 `<!-- 计划总课程 -->` 注释，`[^0-9]` 确实能跨过注释；但同一段里也可能夹带**属性里含数字的标签**（例如 `平均学分绩点<!-- 平均学分绩点 -->（GPA）： <font color="red" size="4"> 3.516 </font>`）。实测 `平均学分绩点[^0-9]{0,200}?(\d+\.?\d*)` 会先在 `size="4"` 上命中、返回 `4` 而不是 `3.516`，`color="#c00"` 一类属性会得到 `00`。所以这里统一把完整标签当作不透明片段跳过：`(?:[^0-9<>]|<[^>]*>)` 只吃「非数字非尖括号字符」或「整段 `<...>`」，注释与标签都能跨，标签内数字不会被误取。合成 HTML 对拍结果：`[^0-9]` 版 `gpaPage=4`，标签感知版 `gpaPage=3.516`；六个计数两种写法结果一致。
 
+### 培养方案文档（PDF）
+
+链路（2026-12-31 浏览器实测，不是猜接口）：
+
+1. `GET /xsxxxggl/xsgrxxwh_cxXsGrxx.html?gnmkdm=N100801&layout=default` —— 「学生信息查询」页（`responseType: text`、`Referer: /jw-base/`、`onHttpError: continue`）。
+2. 该页「培养方案」**标签**内部再嵌一层 iframe：`/jxzxjhgl/jxzxjhxxwh_cxDyJxzxjhxx.html?jxzxjhxx_id=<方案ID>&fromXh_id=&gnmkdm=N100801`。方案 ID 用正则 `jxzxjhxx_id=(\d+)` 从第 1 步的 HTML 里取。
+3. 这个子页地址**直接 GET 返回的就是 PDF 文档本身**（响应体以 `%PDF-` 开头，约 11 KB），不是 HTML、也不是 JSON。
+4. 插件按 `responseType: base64` 收下文档字节，交给运行时 `pdf_text` 算子抽文本（`maxPages: 30`、`maxChars: 60000`）。
+
+`loginAndTimetable` 内的步骤（接在 `buildPlanSummary` 之后、扁平 `emit` 之前）：
+
+| 步骤 id | 操作 | 说明 |
+| --- | --- | --- |
+| `fetchPlanDocPage` | `request` GET N100801、`responseType: text`、`onHttpError: continue` | 取学生信息查询页 HTML |
+| `extractPlanDocId` | `extract` `format: regex`、`pattern: jxzxjhxx_id=(\d+)`、`optional: true`、`default: ""` | 得 `planId` |
+| `planDocSeed` + `planDocGate` | `set` 造一条常量项 → `filter_list` `notEmpty: true` | v2 flow 没有 if/else：先用列表 + 过滤把「有没有方案 ID」变成 0 项 / 1 项 |
+| `planDocFetch` | `repeat` `over: planDocGate`、`maxIterations: 1` | 闸门为空时迭代 0 次——整个 PDF 抓取连请求都不发 |
+| ↳ `planDocRequest` | `request` GET 方案 PDF、`responseType: base64`、`onHttpError: continue` | 只在方案 ID 非空时执行 |
+| ↳ `planPdfParse` | `pdf_text` `maxPages: 30`、`maxChars: 60000`、`onFail: continue` | 扫描版无文本层 / PDF 损坏 / 误拿 HTML 错误页都只降级，不中断同步 |
+| ↳ `planPdfExtract` | `extract` `format: json`、`path: text`、`optional: true` | 从 `pdf_text` 的结果对象里取出纯文本 |
+| `planPdfTextFinal` | `default_var` `default: 未获取到培养方案文档` | 没拿到文本时的占位文案 |
+| `planPdfSignalSeed` + `planPdfSignalGate` + `planPdfCount` + `planPdfAvailable` | `set` + `filter_list` + `count_list` + `map_value` | 由「有没有解析出正文」得出文本型 `true` / `false` |
+
+预算：本流程静态 128 步（上限 128；「选课记录」那 5 步包在 1 个 `repeat` 容器里，子步骤不计入顶层上限）、11 次请求（上限 16）、1 次 `pdf_text`（上限 2）。方案 ID 缺失时实际只发 10 次请求。
+
+输出：`planId`、`planPdfAvailable`（`"true"` / `"false"` 文本）、`planPdfText`（正文；没取到时为「未获取到培养方案文档」）。
+
+为什么不走批量抓取算子：方案 ID 是**页面级**的单个值，PDF 只有一份；用 `repeat` 的 0/1 闸门比再引一套候选链更省请求预算，也让「没有方案」和「PDF 解析失败」在输出上区分得开。
+
+### 选课记录
+
+`GET https://jwxt.swust.edu.cn/xsxxxggl/xsxxwh_cxXsxkxx.html`（`Referer: https://jwxt.swust.edu.cn/jw-base/`、`X-Requested-With: XMLHttpRequest`）返回 `{"items": [...], "totalResult": N}`，2026-12-31 实测 200 + JSON、69 条。
+
+| 视图字段 | 教务原字段 | 说明 |
+| --- | --- | --- |
+| `courseName` | `kcmc` | 课程名 |
+| `courseCode` | `kch` | 课程号 |
+| `teacher` | `jsxm` | 教师 |
+| `className` | `jxbmc` | 教学班 |
+| `location` | `jxdd` | 教学地点 |
+| `classTime` | `sksj` | 上课时间（原样文本，未做拆分） |
+| `category` | `kclbmc` | 课程类别 |
+| `college` | `kkxy` | 开课学院 |
+| `id` | — | 由 `s-{{courseCode}}-{{className}}` 模板拼出，仅作列表键，不上屏 |
+
+`loginAndTimetable` 内新增的步骤：
+
+| 步骤 id | 操作 | 说明 |
+| --- | --- | --- |
+| `selectionRecords` | `repeat` `count: 1` | 下面 5 步的容器，只执行一次（原因见下） |
+| ↳ `fetchSelections` | `request` GET 选课记录、`responseType: json`、`onHttpError: continue` | 取 `{items, totalResult}` |
+| ↳ `mapSelections` | `map_records` `items: items`、`itemsMissingAsEmpty: true`、`skipNonMapItems: true` | 8 个视图字段全部带 `default: ""` |
+| ↳ `countSelections` | `count_list` | 得 `selectionCount` |
+| ↳ `e56Selections` | `emit` | 输出 `selections`，供『选课』段列表绑定 |
+| ↳ `e57SelectionCount` | `emit` | 输出 `selectionCount`，供指标卡绑定 |
+
+**为什么包在 `repeat` 里**：`loginAndTimetable` 的**顶层**步骤已到 128 上限，而 `DeclarativeFlow.fromDocument` 只校验顶层 `steps` 数组长度（`repeat` 的子步骤另按 1..32 校验）。同文件里的 `planDocFetch` 已用同一手法把 `request` / `pdf_text` / `extract` 收进一个 `repeat`。这里 `count: 1` 保证只跑一次、不额外发请求。
+
+**字段缺省策略**：线上课 / 实践课可能缺 `jxdd`、`sksj`，因此每个映射字段都写 `"default": ""`；`type: string` 的字段在源值为空串时保留空串本身（运行时只在 `int` / `double` 等需要类型转换的字段上把空串回退成默认值），不会抛 `FLOW_EXTRACT_NOT_FOUND`。
+
+输出：`selections`（数组，按 `courseName` / `className` 可排序）、`selectionCount`（数值）。
+
+### 选课与志愿（`loadSelection`）
+
+选课页在 SPA 路由 `#/03/N253512`，外层 iframe 为 `/xsxk/zzxkyzb_cxZzxkYzbIndex.html?gnmkdm=N253512&layout=default`。本流程不操作页面，只按同源会话请求三个 JSON/HTML 端点，独立于 `loginAndTimetable`（后者顶层已 128/128 满额）。
+
+**四类课程对照表（2026-2027 学年第 2 学期实测）**：
+
+| 页签 | `kklxdm` | `rwlx` | `xkly` | `sfkxq` | `xkkz_id`（选课课程组，按学期变化） | 池条目数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 主修（必修） | `01` | `1` | `1` | `0` | 由页面 `queryCourse(this,'01',...)` 第三个参数给出 | 14 |
+| 主修专业（限选） | `91` | `1` | `0` | `0` | 同上（`'91',...`） | 2 |
+| 素质选修课 | `10` | `2` | `0` | `1` | 同上（`'10',...`） | 219 |
+| 体育项目 | `05` | `2` | `0` | `1` | 同上（`'05',...`） | 119 |
+
+- `rwlx` = 任务类型：`1` 为计划内预置类（必修 / 限选），`2` 为志愿填报类（素质选修 / 体育）。该值由页面 `initCxtj(kklxdm)` 在客户端写入隐藏域，服务端 HTML 里没有，因此在流程中按上表写死。
+- `xkkz_id` 每学期由教务生成，**不能写死**：流程用正则 `queryCourse\(this,'<kklxdm>','([^']+)'` 从选课首页 HTML 的页签 `onclick` 里取。
+
+**三个接口**（均需 `Referer: https://jwxt.swust.edu.cn/jw-base/`、`X-Requested-With: XMLHttpRequest`，会话 Cookie 来自 `session.import`）：
+
+| 端点 | 方法 | 用途 | 返回 |
+| --- | --- | --- | --- |
+| `/xsxk/zzxkyzb_cxZzxkYzbIndex.html?gnmkdm=N253512&layout=default` | GET | 选课首页 HTML：学年学期、学生维度隐藏域、四类页签的 `xkkz_id` | HTML（51 KB） |
+| `/xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512` | POST form | 某类的课程池（每个教学班一行） | `{flag, tmpList[], sfxsjc}` |
+| `/xsxk/zzxkyzb_cxZzxkYzbChoosedDisplay.html?gnmkdm=N253512` | POST form | 已选 / 志愿填报记录 | `[{...}]` 裸数组 |
+
+- `/xsxk/zzxkyzb_cxZzxkYzbDisplay.html`（框架 HTML）与 `/xsxk/zzxkyzbjk_cxJxbWithKchZzxkYzb.html`（按单个 `kch_id` 取教学班）未纳入本流程：前者无数据，后者需按课程逐个请求（354 门课远超 16 次请求预算）。教学班层面的教师/时间/地点/容量由「已选 / 志愿」接口直接给出。
+- `PartDisplay` 的 `kspage`/`jspage` 是分组分页参数；`jspage=200` 时可一次取回整类（实测 219 条），无需「点此查看更多」翻页。
+
+**`tmpList` 字段（课程池）**：`kcmc` 课程名、`kch` 课程号、`kch_id` 课程 ID、`jxbmc` 教学班名、`xf` 学分、`jxbxf` 教学班学分、`rwzxs` 任务总学时、`yxzrs` 已选人数、`kzmc` 课程组名、`sftj` 是否调剂、`cxbj` 重修标记、`xxkbj` 有先行课标记、`kklxdm`、`kcrow`、`jxb_id`。**不含**教师、上课时间、地点、容量。
+
+**`ChoosedDisplay` 字段（已选 / 志愿）**：`kcmc`、`kch`、`jxbmc`、`jsxx`（`工号/姓名/职称`，多人用 `;` 分隔）、`sksj` 上课时间、`jxdd` 地点、`xf` 学分、`jxbrs` 教学班容量、`yxzrs` 已选人数、`kklxdm`/`kklxmc` 课程类别、`zy` 志愿序号、`sftj` 是否调剂（0 不调剂 / 1 调剂，仅志愿类有）、`sxbj` 选上否、`jdlx` 行类型（`1` 为课程池占位行，需过滤）、`rwlx`、`xkkz_id`、`isInxksj`、`sfktk`、`tjkcs`/`tjzy`（可填志愿数与当前志愿）。
+
+**状态语义**：`sxbj=1` → 已选上（页面蓝色「已选上」）；`sxbj=0` 且 `zy≥1` → 志愿已填、结果待筛选；`jdlx=1` 的行是「素质选修课 / 体育项目」这类课程池占位行（`kch` 形如 `kklx_10`），流程用 `filter_list kind notEquals "1"` 丢掉。
+
+**学生维度参数来源**：全部来自 `GET /xsxk/zzxkyzb_cxZzxkYzbIndex.html` 的隐藏域（`name="x" id="x" value="v"` 形式，用 14 条 `extract` 正则取）：`xkxnm`/`xkxqm`（当前选课学年学期）、`xqh_id`、`jg_id_1`、`zyh_id`、`njdm_id`、`bh_id`、`xbm`、`mzm`、`xslbdm`、`xz`、`ccdm`、`xsbj`、`zyfx_id`。都写成 `optional: true` + `default: ""`，页面取不到只让参数为空，不中断。
+
+**写死的常量位（来源：同上隐藏域实测）**：`xklc=1`、`bklx_id=0`、`sfkkjyxdxnxq=0`、`kzkcgs=0`、`gnjkxdnj=0`、`bjgkczxbbjwcx=0`、`sfkknj/sfkkzy/kzybkxy/sfznkx/zdkxms=0`、`bhbcyxkjxb/sfkcfx/kkbk/adzxk/kxqxsbj/kkbkdj/bklbkcj/sfkgbcx/sfrxtgkcxd=0`、`tykczgxdcs=0`、`bbhzxjxb/zxgbxkkg/rlkz/xkzgbj/glxxzgk/sfkhk=0`、`xkkz_xh=`（空）、`jxbzb=`（空）。`ChoosedDisplay` 的 `xkly` 固定 `0`（实测 0/1 返回同一集合）。
+
+**输出变量**：`selectionPools`（四类合并、`id` 去重）、`selectionPools01`/`91`/`10`/`05`（分类池，供分段视图各自 `bind`）、`selections`（已选 / 志愿，已过滤占位行；与 `loginAndTimetable` 的 `selections` 同名，后跑者覆盖）与别名 `selectionEntries` / `selectionEntryCount`（选课页绑定这两个，避免被同步流程覆盖）、`selectionPoolCount`、`selectionPoolCount01`…`05`、`selectionCount`、`selectionCategories`（`[{key,label,count}]`）。池条目额外产出可读文案 `creditText`/`takenText`/`hoursText`；已选条目产出 `teacher`（从 `jsxx` 正则取首个姓名）、`statusText`、`volunteerText`、`adjustText`、`seatText`（`已选 taken/容量`）。
+
+**预算**：49 步（上限 128）、6 次请求（上限 16）、11 次 `emit`。四类池各 1 次 + 首页 1 次 + 已选 1 次。
+
+**已知限制**：课程池接口不返回教师、上课时间、地点与容量，因此「课程池」条目只到课程组 / 教学班级别（课程名、课程号、学分、教学班、已选人数、学时、课程组）；教师、时间、地点、`已选/容量` 在「已选与志愿」区块完整呈现。需要逐门课看教学班明细或填报志愿时，仍走原版选课页（`#/03/N253512`）。
 ### 原版页面深链（供后续做跳转用）
 
 | 页面 | 深链 |
@@ -124,11 +230,15 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 
 ## 本版页面变化
 
+- 新增独立页面 `pages.selection`（选课与志愿，`background: warm`）：顶部四类课程 segmented（主修（必修）/ 主修专业（限选）/ 素质选修课 / 体育项目），每类一个 `collection` 绑定对应分类池（`selectionPools01/91/10/05`），条目展示课程名、教学班徽标、课程号、学分、已选人数、学时、课程组；下方「已选与志愿」`collection` 绑定 `selections`，条目展示课程名、状态徽标（已选上 / 待筛选）、类别、第 N 志愿、调剂文案、教学班、教师、上课时间、地点、`已选 taken/容量`。入口：综合页新增「选课与志愿」面板按钮（`openSelection` → `selection`），未改 `manifest.json` 的 `ui.navTab` 与 `settings.entry`。
+- `pages.selection.actions.syncSelection` → flow `loadSelection`，与 `auth` 页一样遵循「动作名与 flow id 同名或显式映射」的约定（此处为显式映射，键名与 flow id 不同但取值一致）。
+
 - 成绩页：`segmented` 由两段扩到三段（成绩 / 考试 / 评价）。索引固定为 成绩=0、考试=1、评价=2，既有两段内容未改动；新增 `when equals=2` 分支，内含暖色「教学评价」面板（`evaluationCount` + 「评价状态以教务为准」）与 `evaluationsList` 列表（空态「暂无评价数据」，按课程名 / 评分排序，条目展示课程名、状态徽标、教师、教学班、评分）。
 - 成绩卡保留绩点、加权均分、必修绩点、学分进度；成绩列表支持按课程名/性质/学期搜索，排序为绩点、学分、学期、课程名。
 - 考试页：列表改为 `courseName / examName / examTime / examRoom / seatNo`，排序改为考试时间、考场。
 - 综合页：顶部新增轻量「我的学籍」面板（学院 / 专业 / 年级 + 学年学期说明行），数据全部走 `{field: ...}` 绑定，缺值时渲染为空文本而不是报错。
-- 学分页：`/pyfa/*` 培养方案接口确已 404（「系统维护页面」），但学业情况查询页 `/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default` 是服务端渲染，计划课程统计与 GPA 可解析；本页顶部改为「学业进度（来自学业情况查询页）」面板（计划课程 / 已通过 / 未修 / 在读四个指标 + `planSummary` 汇总行 + `gpaPage` 一行），原「培养方案模块已下线」说明文字改为「学分要求明细以学业情况查询页为准，本页只读取汇总」，下方保留由成绩聚合的学分进度（`creditRate` / `creditProgressText` / `earnedCredit`）。
+- 学分页：`/pyfa/*` 培养方案接口确已 404（「系统维护页面」），但学业情况查询页 `/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default` 是服务端渲染，计划课程统计与 GPA 可解析；本页顶部改为「学业进度（来自学业情况查询页）」面板（计划课程 / 已通过 / 未修 / 在读四个指标 + `planSummary` 汇总行 + `gpaPage` 一行），原「培养方案模块已下线」说明文字改为「学分要求明细以学业情况查询页为准，本页只读取汇总」，下方保留由成绩聚合的学分进度（`creditRate` / `creditProgressText` / `earnedCredit`）；「学业进度」面板下方新增可折叠的「培养方案文档（PDF）」面板（`collapsible`，副标题「来自学生信息查询页的培养方案标签」，内容为 `planPdfText` 正文，折叠态默认收起）。
+- 成绩页：`segmented` 由三段扩到四段（成绩 / 考试 / 评价 / 选课）。索引固定为 成绩=0、考试=1、评价=2、选课=3，既有 0/1/2 三段内容一字未动；新增 `when equals=3` 分支，内含暖色「选课记录」面板（`selectionCount` + 「已选课程以教务为准」）与 `selectionsList` 列表（空态「暂无选课记录」，按课程名 / 教学班排序，条目展示课程名、教学班徽标、教师、教学地点、上课时间）。
 - 认证页：改为统一身份认证会话导入（在应用内浏览器完成认证后回来重试），不再有账号密码表单；保留「需校园网 / aTrust」提示；抓取结果预览仍绑定 `courses` / `sessions`。
 - 本版同时修复一处既有缺陷：`mapSemesters` 的 `input` 原写成了步骤 id `semesterRows`，而 `group_rows` 的输出变量是 `semesters`，导致整条 `loginAndTimetable` 在学期聚合处报 `FLOW_VARIABLE_MISSING`；现改为 `semesters`。
 
@@ -143,6 +253,7 @@ flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer
 - 学籍正则：`xm` / `yhm` / `njmc` / `jgmc` / `zymc` / `xxmc` / `xnmc` / `xqmc` 用 `[,{]\s*"key"\s*:\s*"(值)"` 从 `/xbsy/xbsy_cxGrxx.html` 的 JSON 文本里提取，需真机确认字段都在同一层 `data` 对象里、且值不是 HTML 实体。
 - 导入的会话 Cookie 是否完整覆盖统一身份认证回跳后所需字段（需在真机上从应用内浏览器完成认证后直接同步验证）。
 - `.html` 端点必须带 `Referer: https://jwxt.swust.edu.cn/jw-base/` 的行为。
+- 选课记录：`totalResult` 与 `items` 的关系（默认返回条数上限）未验证，若某学期记录超过默认分页大小需补 `queryModel.showCount`；`jxdd`（线上课）与 `sksj` 的真实为空情况、`kcgsmc`（课程归属）是否也需要上屏，待真机核对。
 - 重打包签名：改动 `views.json` 后 `plugin.gnplugin` / `plugin.sig.json` / `plugin.gnplugin.zip` 均为旧产物，发布前需重新 pack。
 
 ## 本地校验
@@ -152,3 +263,7 @@ dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2
 ```
 
 本版（加入学业进度解析后）实测输出：`VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=2682619266971c068497d2fd2d9eb8bf700582e4fc9eb393fcc1125242a4a657`；flows 经 `DeclarativeFlow.fromDocument` 深度解析通过（`loginAndTimetable` 114 步、8 次请求，未超 128 步 / 16 请求上限），views 经 `DeclarativeViews.parse` 载入通过（10 个页面，含 `credit`）；并用合成传输跑通一次 `loginAndTimetable`：学业情况页合成 HTML 上 `planTotalCourses=96`、`planPassedCourses=13`、`planFailedCourses=0`、`planNotStartedCourses=57`、`planInProgressCourses=26`、`planOutOfPlanPassed=2`、`gpaPage=3.516`、`planSummary=计划 96 门 · 通过 13 门 · 在读 26 门 · 未修 57 门`；同一次合成运行里既有字段照常产出（`gpa=3.5`、`gradeCount=1`、`studentName` 有值），说明新增步骤没有影响既有链路。
+
+本次（加入「选课记录」后）实测：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 仍返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=97ae4999cf0653a521de2fb4fd8776eaba0328ed3067d0133c03cf0fc96326b5`（digest 不含 README，改文档不会改它）；`DeclarativeFlow.fromDocument` 对全部 3 个流程深度解析通过（`loginAndTimetable` 顶层 128 步 / 含 `repeat` 子步骤 136 步 / 11 次请求，均未超 128 与 16 上限），`DeclarativeViews.parse` 载入 10 个页面通过；另用合成传输单独跑通 `selectionRecords` 容器：恰好 1 次请求命中 `/xsxxxggl/xsxxwh_cxXsxkxx.html`，两行合成记录映射出 `courseName` / `courseCode` / `teacher` / `className` / `location` / `classTime` / `category` / `college`，缺 `jxdd` / `sksj` 的行按 `default: ""` 落空串，`selectionCount=2`，`id` 按模板拼成 `s-ONL7-网课01班`。
+
+本次（加入「选课与志愿」`loadSelection` 后）实测：`dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0` 返回 `VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=3db273e7efb1abf650b1b4c77b8608c280b1ea052f38543ce11c995652f12c87`；`DeclarativeFlow.fromDocument` 对全部 4 个流程深度解析通过（`loadSelection` 49 步 / 6 次请求 / 11 次 `emit`，`loginAndTimetable` 顶层 128 步 / 11 次请求，均未超 128 步与 16 次请求上限），`DeclarativeViews.parse` 载入 11 个页面通过（新增 `selection`）；并用真实会话对四类池与已选接口各取一次数据后，按流程内的 `map_records` 规格离线复算映射：池条目 14 / 2 / 219 / 119 共 354 条、合并去重后 `selectionPools` 仍为 354，`selections` 为 22 条（其中 `jdlx=1` 占位行 3 条被 `filter_list` 丢弃后应为 19 条），`statusText` 已选上 16 / 待筛选 6，`teacher` 正则从 `1020030017/蔡波/讲师（高校）` 得到 `蔡波`，`seatText` 形如 `已选 101/100`。
