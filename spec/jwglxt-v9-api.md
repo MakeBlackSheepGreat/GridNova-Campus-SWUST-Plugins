@@ -93,8 +93,14 @@
 ### 用 `doType=query` 打不通、且页面为 JS 渲染的模块
 学籍信息、学业情况（含 GPA/加权趋势）、学分绩点（designer 页）、选课、毕业设计：直接 POST `?doType=query&gnmkdm=…&layout=default` 返回的是页面 HTML（35–357 KB），无 JSON items；页面内也未观察到可复用的 XHR（数据可能在页面脚本里二次请求，需在页面内点「查询」后再抓）。
 
-### 已下线
-`/pyfa/*`、`/xsxxxggl/xsxxxggl_cxXsPyfa.html`、`/jxzxjh/*`、`/xsjhsy/*` → 404「系统维护页面」。培养方案不可抓。
+### 培养方案：接口下线，但汇总可解析（2026-12-31 更正）
+- `/pyfa/*`、`/xsxxxggl/xsxxxggl_cxXsPyfa.html`、`/jxzxjh/*`、`/xsjhsy/*` 仍 404「系统维护页面」，**课程级培养方案明细接口确实不可用**。
+- 但 `GET /xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default` 是**服务端渲染**，HTML 内直接带培养方案/学分要求汇总：
+  - `平均学分绩点<!-- 平均学分绩点 -->（GPA）： <font ...> 3.516 </font>`
+  - `计划总课程<!-- 计划总课程 -->&nbsp;96&nbsp; 门 通过<!-- 通过 -->&nbsp;13&nbsp; 门，未通过<!-- 未通过 --> &nbsp;0&nbsp;门；未修<!-- 未修 -->&nbsp;57&nbsp; 门；`
+  - 另有「在读」「计划外 通过 N 门」
+- 解析注意：关键字与数字之间夹着 `<!-- 注释 -->` 和**带数字属性的标签**（如 `<font size="4">`），正则必须用标签感知写法 `(?:[^0-9<>]|<[^>]*>)`，否则会把标签里的数字当成数据。
+- 学分绩点页 `/design/viewFunc_cxDesignFuncPageIndex.html?doType=query&gnmkdm=N3050199&layout=default` 也是服务端渲染页面，但未见课程级数据。
 
 ### 其他线索
 - 学生照片：`/photo/photo_cxEncodedXszp.html?type=2&encodeXhid=<密文>&zplx=rxqzp|rxhzp|syzp|bdzp`，需从学籍页拿 `encodeXhid`，暂未使用。

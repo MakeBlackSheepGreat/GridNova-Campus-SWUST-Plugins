@@ -1223,6 +1223,104 @@
           "saveAs": "profile"
         },
         {
+          "id": "fetchAcademicStatus",
+          "op": "request",
+          "method": "GET",
+          "url": "https://jwxt.swust.edu.cn/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default",
+          "headers": {
+            "User-Agent": "{{uaDesktop}}",
+            "Referer": "https://jwxt.swust.edu.cn/jw-base/",
+            "Accept": "text/html,application/xhtml+xml"
+          },
+          "responseType": "text",
+          "saveAs": "academicStatusPage",
+          "saveStatusAs": "academicStatusStatus",
+          "onHttpError": "continue"
+        },
+        {
+          "id": "extractGpaPage",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "平均学分绩点(?:[^0-9<>]|<[^>]*>){0,200}?(\\d+(?:\\.\\d+)?)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "gpaPage"
+        },
+        {
+          "id": "extractPlanTotalCourses",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "计划总课程(?:[^0-9<>]|<[^>]*>){0,200}?(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planTotalCourses"
+        },
+        {
+          "id": "extractPlanPassedCourses",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "通过(?:[^0-9<>]|<[^>]*>){0,60}?(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planPassedCourses"
+        },
+        {
+          "id": "extractPlanFailedCourses",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "未通过(?:[^0-9<>]|<[^>]*>){0,60}?(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planFailedCourses"
+        },
+        {
+          "id": "extractPlanNotStartedCourses",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "未修(?:[^0-9<>]|<[^>]*>){0,60}?(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planNotStartedCourses"
+        },
+        {
+          "id": "extractPlanInProgressCourses",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "在读(?:[^0-9<>]|<[^>]*>){0,60}?(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planInProgressCourses"
+        },
+        {
+          "id": "extractPlanOutOfPlanPassed",
+          "op": "extract",
+          "input": "academicStatusPage",
+          "format": "regex",
+          "pattern": "计划外(?:[^0-9<>]|<[^>]*>){0,80}?通过(?:[^0-9<>]|<[^>]*>){0,60}?(\\d+)",
+          "group": 1,
+          "optional": true,
+          "default": "",
+          "saveAs": "planOutOfPlanPassed"
+        },
+        {
+          "id": "buildPlanSummary",
+          "op": "set",
+          "value": "计划 {{planTotalCourses}} 门 · 通过 {{planPassedCourses}} 门 · 在读 {{planInProgressCourses}} 门 · 未修 {{planNotStartedCourses}} 门",
+          "saveAs": "planSummary"
+        },
+        {
           "id": "e0Grades",
           "op": "emit",
           "input": "grades",
@@ -1491,6 +1589,54 @@
           "op": "emit",
           "input": "termName",
           "saveAs": "termName"
+        },
+        {
+          "id": "e45PlanTotalCourses",
+          "op": "emit",
+          "input": "planTotalCourses",
+          "saveAs": "planTotalCourses"
+        },
+        {
+          "id": "e46PlanPassedCourses",
+          "op": "emit",
+          "input": "planPassedCourses",
+          "saveAs": "planPassedCourses"
+        },
+        {
+          "id": "e47PlanFailedCourses",
+          "op": "emit",
+          "input": "planFailedCourses",
+          "saveAs": "planFailedCourses"
+        },
+        {
+          "id": "e48PlanNotStartedCourses",
+          "op": "emit",
+          "input": "planNotStartedCourses",
+          "saveAs": "planNotStartedCourses"
+        },
+        {
+          "id": "e49PlanInProgressCourses",
+          "op": "emit",
+          "input": "planInProgressCourses",
+          "saveAs": "planInProgressCourses"
+        },
+        {
+          "id": "e50PlanOutOfPlanPassed",
+          "op": "emit",
+          "input": "planOutOfPlanPassed",
+          "saveAs": "planOutOfPlanPassed"
+        },
+        {
+          "id": "e51GpaPage",
+          "op": "emit",
+          "input": "gpaPage",
+          "saveAs": "gpaPage"
+        },
+        {
+          "id": "e52PlanSummary",
+          "op": "emit",
+          "input": "planSummary",
+          "saveAs": "planSummary"
         }
       ]
     }

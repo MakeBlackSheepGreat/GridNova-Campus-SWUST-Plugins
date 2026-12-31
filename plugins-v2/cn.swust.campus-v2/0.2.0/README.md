@@ -75,9 +75,35 @@
 | 课表 | `POST /kbcx/xskbcx_cxXsKb.html?gnmkdm=N2151` | `courses` / `sessions` | 可用 |
 | 个人信息 / 当前学期 | `GET /xbsy/xbsy_cxGrxx.html` | `profile` + 扁平学籍字段 | 可用 |
 | 教学评价 | `POST /xspjgl/xspj_cxXspjIndex.html?doType=query&gnmkdm=N401605&layout=default` | `evaluations` / `evaluationCount` | 可用（实测 200 JSON，19 条） |
-| 培养方案 | `/pyfa/*` | 无 | **不可用**：接口已下线（404「系统维护页面」），学分页只保留由成绩聚合的进度 |
+| 学业进度（计划课程统计 + GPA） | `GET /xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default`（服务端渲染 HTML） | `planTotalCourses` / `planPassedCourses` / `planFailedCourses` / `planNotStartedCourses` / `planInProgressCourses` / `planOutOfPlanPassed` / `gpaPage` / `planSummary` | 可用（正则解析服务端渲染文本） |
+| 培养方案课程级明细 | `/pyfa/*` | 无 | **不可用**：接口已下线（404「系统维护页面」），课程级列表取不到；计划课程**汇总数**与 GPA 改由上一行学业情况查询页提供 |
 
 所有 `.html` 端点都要带 `Referer: https://jwxt.swust.edu.cn/jw-base/`；请求前必须先有统一身份认证会话 Cookie。
+
+### 学业情况查询页（计划课程统计与 GPA）
+
+`GET https://jwxt.swust.edu.cn/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default` 是**服务端渲染**，HTML 里直接带培养方案 / 学分要求统计，形如：
+
+```text
+计划总课程<!-- 计划总课程 -->&nbsp;96&nbsp; 门 通过<!-- 通过 -->&nbsp;13&nbsp; 门，未通过<!-- 未通过 --> &nbsp;0&nbsp;门；未修<!-- 未修 -->&nbsp;57&nbsp; 门；在读<!-- 在读 -->&nbsp;26&nbsp; 门
+平均学分绩点<!-- 平均学分绩点 -->（GPA）： <font ...> 3.516 </font>
+还有「计划外 通过 N 门」。
+```
+
+flow 侧步骤：`fetchAcademicStatus`（`GET`、`responseType: text`、`Referer: /jw-base/`、`onHttpError: continue`）→ 7 条 `extract`（`format: regex`）→ `buildPlanSummary`（`set` 模板拼汇总句）→ 逐个扁平 `emit` 给视图 `{field: ...}` 绑定。所有 `extract` 都是 `optional: true` + `default: ""`，页面取不到时只让这些字段为空，不中断整轮同步。
+
+| 输出字段 | 页面文本锚点 | 正则（`group: 1`） | 说明 |
+| --- | --- | --- | --- |
+| `planTotalCourses` | 计划总课程 | `计划总课程(?:[^0-9<>]|<[^>]*>){0,200}?(\d+)` | 计划总课程门数 |
+| `planPassedCourses` | 通过 | `通过(?:[^0-9<>]|<[^>]*>){0,60}?(\d+)` | 已通过门数 |
+| `planFailedCourses` | 未通过 | `未通过(?:[^0-9<>]|<[^>]*>){0,60}?(\d+)` | 未通过门数 |
+| `planNotStartedCourses` | 未修 | `未修(?:[^0-9<>]|<[^>]*>){0,60}?(\d+)` | 未修门数 |
+| `planInProgressCourses` | 在读 | `在读(?:[^0-9<>]|<[^>]*>){0,60}?(\d+)` | 在读门数 |
+| `planOutOfPlanPassed` | 计划外 … 通过 | `计划外(?:[^0-9<>]|<[^>]*>){0,80}?通过(?:[^0-9<>]|<[^>]*>){0,60}?(\d+)` | 计划外已通过门数 |
+| `gpaPage` | 平均学分绩点 | `平均学分绩点(?:[^0-9<>]|<[^>]*>){0,200}?(\d+(?:\.\d+)?)` | 学业情况页给出的 GPA |
+| `planSummary` | — | 由上方 4 个计数拼出：`计划 96 门 · 通过 13 门 · 在读 26 门 · 未修 57 门` | 视图一行汇总 |
+
+**为什么不直接用 `[^0-9]{0,200}?` 跨**：关键字与数字之间夹着 `<!-- 计划总课程 -->` 注释，`[^0-9]` 确实能跨过注释；但同一段里也可能夹带**属性里含数字的标签**（例如 `平均学分绩点<!-- 平均学分绩点 -->（GPA）： <font color="red" size="4"> 3.516 </font>`）。实测 `平均学分绩点[^0-9]{0,200}?(\d+\.?\d*)` 会先在 `size="4"` 上命中、返回 `4` 而不是 `3.516`，`color="#c00"` 一类属性会得到 `00`。所以这里统一把完整标签当作不透明片段跳过：`(?:[^0-9<>]|<[^>]*>)` 只吃「非数字非尖括号字符」或「整段 `<...>`」，注释与标签都能跨，标签内数字不会被误取。合成 HTML 对拍结果：`[^0-9]` 版 `gpaPage=4`，标签感知版 `gpaPage=3.516`；六个计数两种写法结果一致。
 
 ### 原版页面深链（供后续做跳转用）
 
@@ -102,7 +128,7 @@
 - 成绩卡保留绩点、加权均分、必修绩点、学分进度；成绩列表支持按课程名/性质/学期搜索，排序为绩点、学分、学期、课程名。
 - 考试页：列表改为 `courseName / examName / examTime / examRoom / seatNo`，排序改为考试时间、考场。
 - 综合页：顶部新增轻量「我的学籍」面板（学院 / 专业 / 年级 + 学年学期说明行），数据全部走 `{field: ...}` 绑定，缺值时渲染为空文本而不是报错。
-- 学分页：`/pyfa/*` 培养方案接口已下线（404「系统维护页面」），本页改为「培养方案模块已下线」说明卡 + 由成绩聚合的学分进度（`creditRate` / `creditProgressText` / `earnedCredit`），不再保留培养方案课程列表，避免误导。
+- 学分页：`/pyfa/*` 培养方案接口确已 404（「系统维护页面」），但学业情况查询页 `/xsxy/xsxyqk_cxXsxyqkIndex.html?gnmkdm=N105515&layout=default` 是服务端渲染，计划课程统计与 GPA 可解析；本页顶部改为「学业进度（来自学业情况查询页）」面板（计划课程 / 已通过 / 未修 / 在读四个指标 + `planSummary` 汇总行 + `gpaPage` 一行），原「培养方案模块已下线」说明文字改为「学分要求明细以学业情况查询页为准，本页只读取汇总」，下方保留由成绩聚合的学分进度（`creditRate` / `creditProgressText` / `earnedCredit`）。
 - 认证页：改为统一身份认证会话导入（在应用内浏览器完成认证后回来重试），不再有账号密码表单；保留「需校园网 / aTrust」提示；抓取结果预览仍绑定 `courses` / `sessions`。
 - 本版同时修复一处既有缺陷：`mapSemesters` 的 `input` 原写成了步骤 id `semesterRows`，而 `group_rows` 的输出变量是 `semesters`，导致整条 `loginAndTimetable` 在学期聚合处报 `FLOW_VARIABLE_MISSING`；现改为 `semesters`。
 
@@ -111,7 +137,8 @@
 - `courseType`（`kcxzmc`）真实取值：列表筛选项仍写「必修/限选/任选/体育」，若真实值为「必修课」「专业选修课」这类带后缀文本，需按实际值校正筛选。
 - `semesterName` 拼装规则与排序是否可读（是否包含学年前缀）。
 - `examTime`（`kssj`）是否已是可直接展示的时间文本、`seatNo`（`zwh`）为空时的展示。
-- 学分进度的分母来源：成绩聚合只有已获学分，`creditRate` 的分母需要计划学分，缺该字段时进度条只体现已获学分。
+- 学分进度的分母来源：成绩聚合只有已获学分，`creditRate` 的分母需要计划学分；本版新增的 `planTotalCourses`（学业情况查询页的服务端渲染汇总）可作为口径参考，但 `creditRate` 目前仍走本地计划学分字段，尚未接这条汇总。
+- 学业情况查询页正则的**首个命中位置**需真机核对：`通过` / `未修` / `在读` 用 `{0,60}?` 惰性跨标签，若整页更早处另有一处「通过…数字」（例如表头或其它统计卡片）会先命中它，届时需要给正则加左侧锚点（如要求紧跟在 `计划总课程 … 门` 之后）。
 - 教学评价：`pjzt` 的真实取值集合（当前按 `0` = 未评、其余按文本原样展示），以及 `bfzpf` 是「评分」还是「评分分值上限」；`jxdd` / `sksj` 为空时列表只留课程名与状态。
 - 学籍正则：`xm` / `yhm` / `njmc` / `jgmc` / `zymc` / `xxmc` / `xnmc` / `xqmc` 用 `[,{]\s*"key"\s*:\s*"(值)"` 从 `/xbsy/xbsy_cxGrxx.html` 的 JSON 文本里提取，需真机确认字段都在同一层 `data` 对象里、且值不是 HTML 实体。
 - 导入的会话 Cookie 是否完整覆盖统一身份认证回跳后所需字段（需在真机上从应用内浏览器完成认证后直接同步验证）。
@@ -124,4 +151,4 @@
 dart run tool/plugin_sdk.dart validate third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.2.0
 ```
 
-本版实测输出：`VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=80e302816a8a5b3479ccfc0aa4393b5c3aaa5be0fb6c7b2d6c7216cf8f8c0e40`；另用 `DeclarativeViews.parse` 载入本目录 `views.json` 通过（10 个页面，`academics`→`gpaTrial`、`auth`→`loginAndTimetable` 两个动作均能在 `flows.json` 找到），并用合成传输跑通一次 `loginAndTimetable`：`evaluations` 2 条（其中缺 `jsxm` 的那条教师由 `jzgmc` 补齐）、`evaluationCount=2`、`profile.college/major/grade/termYear/termName` 与扁平 `studentNo` 均有值。
+本版（加入学业进度解析后）实测输出：`VALID plugin=cn.swust.campus-v2 version=0.2.0 digest=2682619266971c068497d2fd2d9eb8bf700582e4fc9eb393fcc1125242a4a657`；flows 经 `DeclarativeFlow.fromDocument` 深度解析通过（`loginAndTimetable` 114 步、8 次请求，未超 128 步 / 16 请求上限），views 经 `DeclarativeViews.parse` 载入通过（10 个页面，含 `credit`）；并用合成传输跑通一次 `loginAndTimetable`：学业情况页合成 HTML 上 `planTotalCourses=96`、`planPassedCourses=13`、`planFailedCourses=0`、`planNotStartedCourses=57`、`planInProgressCourses=26`、`planOutOfPlanPassed=2`、`gpaPage=3.516`、`planSummary=计划 96 门 · 通过 13 门 · 在读 26 门 · 未修 57 门`；同一次合成运行里既有字段照常产出（`gpa=3.5`、`gradeCount=1`、`studentName` 有值），说明新增步骤没有影响既有链路。

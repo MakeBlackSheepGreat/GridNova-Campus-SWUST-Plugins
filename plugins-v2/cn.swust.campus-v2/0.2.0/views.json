@@ -1178,19 +1178,68 @@
             "children": [
               {
                 "type": "styledText",
-                "value": "培养方案模块已下线",
+                "value": "学业进度（来自学业情况查询页）",
                 "style": "title",
                 "color": "warm"
               },
               {
                 "type": "styledText",
-                "value": "新版教务（正方 jw-base 9.2）已下线 /pyfa/* 培养方案相关接口，插件不再抓取培养方案，本页也不再展示培养方案课程列表。",
+                "value": "学分要求明细以学业情况查询页为准，本页只读取汇总。",
                 "style": "caption"
               },
               {
-                "type": "badge",
-                "label": "学分改由成绩聚合",
-                "tone": "warning"
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "计划课程",
+                    "value": {
+                      "field": "planTotalCourses"
+                    },
+                    "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "已通过",
+                    "value": {
+                      "field": "planPassedCourses"
+                    },
+                    "tone": "warm"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "未修",
+                    "value": {
+                      "field": "planNotStartedCourses"
+                    },
+                    "tone": "warm"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "在读",
+                    "value": {
+                      "field": "planInProgressCourses"
+                    },
+                    "tone": "warm"
+                  }
+                ]
+              },
+              {
+                "type": "styledText",
+                "value": {
+                  "field": "planSummary"
+                },
+                "style": "body"
+              },
+              {
+                "type": "styledText",
+                "value": "学业情况页 GPA：{{gpaPage}}",
+                "style": "caption"
               }
             ]
           },
