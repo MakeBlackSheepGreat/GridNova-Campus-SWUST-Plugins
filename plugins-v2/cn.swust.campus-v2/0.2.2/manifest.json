@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "id": "cn.swust.campus-v2",
+  "name": "西南科技大学校本助手 v2",
+  "description": "按外部插件运行时 v2 重制的校本插件：适配正方新版教学管理信息服务平台（jw-base / 9.2），复用统一身份认证会话 Cookie，提供成绩、考试、课表数据抓取流程。",
+  "functionType": "page",
+  "category": "campus",
+  "version": "0.2.2",
+  "hostRange": ">=1.0.0 <2.0.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "capability": "data.read",
+      "origins": []
+    },
+    {
+      "capability": "storage.plugin",
+      "origins": []
+    },
+    {
+      "capability": "network.request",
+      "origins": [
+        "https://jwxt.swust.edu.cn",
+        "https://cas.swust.edu.cn"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "entry": {
+    "flows": "flows.json",
+    "views": "views.json"
+  },
+  "contributes": [
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "academics",
+      "id": "v2-academics",
+      "label": "成绩",
+      "icon": "school",
+      "order": 20,
+      "showAppBar": false
+    },
+    {
+      "slot": "ui.navTab",
+      "flow": "preview",
+      "view": "hub",
+      "id": "v2-hub",
+      "label": "综合",
+      "icon": "grid",
+      "order": 25,
+      "showAppBar": false
+    },
+    {
+      "slot": "settings.entry",
+      "flow": "preview",
+      "view": "auth",
+      "id": "v2-auth-sync",
+      "label": "登录与同步",
+      "icon": "sync",
+      "order": 10
+    }
+  ],
+  "features": [
+    "手机号 + 短信验证码登录（插件内直接完成统一身份认证，不导入会话 Cookie）",
+    "成绩抓取（新字段映射）",
+    "考试安排抓取",
+    "课表抓取",
+    "成绩/考试/学分/综合页 v2 视图"
+  ],
+  "requestBudget": 120
+}

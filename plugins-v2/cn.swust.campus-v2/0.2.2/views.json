@@ -1,0 +1,2363 @@
+{
+  "schemaVersion": 2,
+  "pages": {
+    "academics": {
+      "title": "成绩",
+      "actions": {
+        "trialGpa": "gpaTrial"
+      },
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "segmented",
+            "id": "gradesSegment",
+            "options": [
+              "成绩",
+              "考试",
+              "评价",
+              "选课"
+            ],
+            "selected": 0
+          },
+          {
+            "type": "when",
+            "segment": "gradesSegment",
+            "equals": 0,
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
+                    "children": [
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "metric",
+                            "label": "平均学分绩点",
+                            "value": {
+                              "field": "gpa"
+                            },
+                            "tone": "surface",
+                            "caption": "满分 5.0"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "加权平均分",
+                            "value": {
+                              "field": "weightedAverage"
+                            },
+                            "tone": "surface"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "必修绩点",
+                            "value": {
+                              "field": "requiredGpaText"
+                            },
+                            "tone": "surface"
+                          }
+                        ],
+                        "gap": 10
+                      },
+                      {
+                        "type": "progress",
+                        "value": {
+                          "field": "creditRate"
+                        },
+                        "label": "学分进度",
+                        "trailing": {
+                          "field": "creditProgressText"
+                        },
+                        "tone": "accent"
+                      },
+                      {
+                        "type": "row",
+                        "gap": 0,
+                        "mainAxisAlignment": "end",
+                        "flex": [
+                          0
+                        ],
+                        "children": [
+                          {
+                            "type": "button",
+                            "label": "查看学分进度",
+                            "action": "openCredit",
+                            "tone": "surface",
+                            "height": 34,
+                            "enabled": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
+                    "children": [
+                      {
+                        "type": "row",
+                        "gap": 8,
+                        "flex": [
+                          1,
+                          0
+                        ],
+                        "children": [
+                          {
+                            "type": "styledText",
+                            "value": "目标绩点试算",
+                            "style": "subtitle"
+                          },
+                          {
+                            "type": "button",
+                            "label": "试算",
+                            "action": "trialGpa",
+                            "tone": "surface",
+                            "height": 34,
+                            "enabled": true
+                          }
+                        ]
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "metric",
+                            "label": "试算后绩点",
+                            "value": {
+                              "field": "trialProjected"
+                            },
+                            "tone": "surface"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "所需预计分数",
+                            "value": {
+                              "field": "trialRequired"
+                            },
+                            "tone": "surface"
+                          },
+                          {
+                            "type": "metric",
+                            "label": "目标是否可达",
+                            "value": {
+                              "field": "trialReachable"
+                            },
+                            "tone": "surface"
+                          }
+                        ],
+                        "gap": 10
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collapsible",
+                    "title": "成绩分析",
+                    "subtitle": "分布与计算口径",
+                    "children": [
+                      {
+                        "type": "styledText",
+                        "value": {
+                          "field": "analysisSummary"
+                        },
+                        "style": "body"
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket90Text"
+                            },
+                            "tone": "success"
+                          },
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket80Text"
+                            },
+                            "tone": "accent"
+                          },
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket70Text"
+                            },
+                            "tone": "warm"
+                          }
+                        ],
+                        "gap": 8
+                      },
+                      {
+                        "type": "row",
+                        "children": [
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucket60Text"
+                            },
+                            "tone": "warning"
+                          },
+                          {
+                            "type": "badge",
+                            "label": {
+                              "field": "bucketFailText"
+                            },
+                            "tone": "danger"
+                          }
+                        ],
+                        "gap": 8
+                      },
+                      {
+                        "type": "styledText",
+                        "value": "按累计修读课程的数值成绩计算",
+                        "style": "caption"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collection",
+                    "id": "gradesList",
+                    "bind": "grades",
+                    "titleField": "courseName",
+                    "searchHint": "搜索课程 / 性质 / 学期",
+                    "searchFields": [
+                      "courseName",
+                      "courseType",
+                      "semesterName"
+                    ],
+                    "emptyText": "暂无成绩",
+                    "filters": [
+                      {
+                        "label": "必修",
+                        "field": "courseType",
+                        "value": "必修"
+                      },
+                      {
+                        "label": "限选",
+                        "field": "courseType",
+                        "value": "限选"
+                      },
+                      {
+                        "label": "任选",
+                        "field": "courseType",
+                        "value": "任选"
+                      },
+                      {
+                        "label": "体育",
+                        "field": "courseType",
+                        "value": "体育"
+                      }
+                    ],
+                    "sorts": [
+                      {
+                        "label": "绩点从高到低",
+                        "field": "gradePoint",
+                        "numeric": true,
+                        "descending": true
+                      },
+                      {
+                        "label": "学分",
+                        "field": "credit",
+                        "numeric": true,
+                        "descending": true
+                      },
+                      {
+                        "label": "学期",
+                        "field": "semesterName"
+                      },
+                      {
+                        "label": "课程名",
+                        "field": "courseName"
+                      }
+                    ],
+                    "item": {
+                      "type": "panel",
+                      "tone": "surface",
+                      "padding": 12,
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseName"
+                              },
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "badge",
+                              "label": {
+                                "field": "scoreText"
+                              },
+                              "tone": "warm"
+                            }
+                          ],
+                          "alignment": "center"
+                        },
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseType"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "credit"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "gradePoint"
+                              },
+                              "style": "caption"
+                            }
+                          ],
+                          "gap": 8
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "semesterName"
+                          },
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "gap": 14
+              }
+            ]
+          },
+          {
+            "type": "when",
+            "segment": "gradesSegment",
+            "equals": 1,
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
+                    "children": [
+                      {
+                        "type": "metric",
+                        "label": "考试场次",
+                        "value": {
+                          "field": "examCount"
+                        },
+                        "tone": "surface",
+                        "caption": "含时间待定"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collection",
+                    "id": "examsList",
+                    "bind": "exams",
+                    "titleField": "courseName",
+                    "searchHint": "搜索考试",
+                    "searchFields": [
+                      "courseName",
+                      "examName",
+                      "examRoom"
+                    ],
+                    "emptyText": "暂无考试安排",
+                    "sorts": [
+                      {
+                        "label": "考试时间",
+                        "field": "examTime"
+                      },
+                      {
+                        "label": "考场",
+                        "field": "examRoom"
+                      }
+                    ],
+                    "item": {
+                      "type": "panel",
+                      "tone": "surface",
+                      "padding": 12,
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseName"
+                              },
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "badge",
+                              "label": {
+                                "field": "examName"
+                              },
+                              "tone": "warm"
+                            }
+                          ],
+                          "alignment": "center"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "examTime"
+                          },
+                          "style": "body"
+                        },
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "examRoom"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "seatNo"
+                              },
+                              "style": "caption"
+                            }
+                          ],
+                          "gap": 8
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "gap": 14
+              }
+            ]
+          },
+          {
+            "type": "when",
+            "segment": "gradesSegment",
+            "equals": 2,
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
+                    "children": [
+                      {
+                        "type": "metric",
+                        "label": "评价记录",
+                        "value": {
+                          "field": "evaluationCount"
+                        },
+                        "tone": "surface",
+                        "caption": "以教务系统为准"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collection",
+                    "id": "evaluationsList",
+                    "bind": "evaluations",
+                    "titleField": "courseName",
+                    "searchHint": "搜索课程",
+                    "searchFields": [
+                      "courseName",
+                      "teacher",
+                      "className"
+                    ],
+                    "emptyText": "暂无评价记录",
+                    "sorts": [
+                      {
+                        "label": "课程名",
+                        "field": "courseName"
+                      },
+                      {
+                        "label": "评分",
+                        "field": "rating",
+                        "numeric": true,
+                        "descending": true
+                      }
+                    ],
+                    "item": {
+                      "type": "panel",
+                      "tone": "surface",
+                      "padding": 12,
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseName"
+                              },
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "badge",
+                              "label": {
+                                "field": "statusText"
+                              },
+                              "tone": "warm"
+                            }
+                          ],
+                          "alignment": "center"
+                        },
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "teacher"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "className"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "rating"
+                              },
+                              "style": "caption"
+                            }
+                          ],
+                          "gap": 8
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "gap": 14
+              }
+            ]
+          },
+          {
+            "type": "when",
+            "segment": "gradesSegment",
+            "equals": 3,
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "panel",
+                    "tone": "surface",
+                    "padding": 14,
+                    "gap": 10,
+                    "children": [
+                      {
+                        "type": "metric",
+                        "label": "选课记录",
+                        "value": {
+                          "field": "selectionCount"
+                        },
+                        "tone": "surface",
+                        "caption": "以教务系统为准"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "collection",
+                    "id": "selectionsList",
+                    "bind": "selections",
+                    "titleField": "courseName",
+                    "searchHint": "搜索课程",
+                    "searchFields": [
+                      "courseName",
+                      "teacher",
+                      "className"
+                    ],
+                    "emptyText": "暂无选课记录",
+                    "sorts": [
+                      {
+                        "label": "课程名",
+                        "field": "courseName"
+                      },
+                      {
+                        "label": "教学班",
+                        "field": "className"
+                      }
+                    ],
+                    "item": {
+                      "type": "panel",
+                      "tone": "surface",
+                      "padding": 12,
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "courseName"
+                              },
+                              "style": "subtitle"
+                            },
+                            {
+                              "type": "badge",
+                              "label": {
+                                "field": "className"
+                              },
+                              "tone": "warm"
+                            }
+                          ],
+                          "alignment": "center"
+                        },
+                        {
+                          "type": "row",
+                          "children": [
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "teacher"
+                              },
+                              "style": "caption"
+                            },
+                            {
+                              "type": "styledText",
+                              "value": {
+                                "field": "location"
+                              },
+                              "style": "caption"
+                            }
+                          ],
+                          "gap": 8
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "classTime"
+                          },
+                          "style": "caption"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "gap": 14
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      },
+      "background": "warm",
+      "routes": {
+        "openCredit": "credit"
+      }
+    },
+    "hub": {
+      "title": "综合",
+      "actions": {},
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 8,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "我的学籍",
+                "style": "subtitle"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "styledText",
+                    "value": {
+                      "field": "college"
+                    },
+                    "style": "caption"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": {
+                      "field": "major"
+                    },
+                    "style": "caption"
+                  },
+                  {
+                    "type": "styledText",
+                    "value": {
+                      "field": "grade"
+                    },
+                    "style": "caption"
+                  }
+                ],
+                "gap": 10
+              },
+              {
+                "type": "styledText",
+                "value": "{{termYear}} · {{termName}}",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "教务系统",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 0,
+            "gap": 0,
+            "children": [
+              {
+                "type": "actionRow",
+                "label": "选课与志愿",
+                "subtitle": "四类课程池 · 志愿填报",
+                "icon": "school",
+                "action": "openSelection",
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "老教务",
+                "subtitle": "成绩 · 考试 · 课表",
+                "icon": "historyEdu",
+                "action": "openOldJw",
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "实验教务",
+                "subtitle": "实验安排 · 选课",
+                "icon": "science",
+                "action": "openLabJw",
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "一站式大厅",
+                "subtitle": "校园服务聚合入口",
+                "icon": "apps",
+                "action": "openHall",
+                "trailingIcon": "chevronRight"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "校园服务",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 0,
+            "gap": 0,
+            "children": [
+              {
+                "type": "actionRow",
+                "label": "完整校历",
+                "subtitle": "月历 · 放假安排 · 我的日程",
+                "icon": "event",
+                "action": "openCalendar",
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "创新实践班",
+                "subtitle": "2026 年 · 25 个班",
+                "icon": "autoAwesome",
+                "action": "openInnovation",
+                "trailingIcon": "chevronRight"
+              },
+              {
+                "type": "divider",
+                "indent": 48,
+                "alpha": 0.26
+              },
+              {
+                "type": "actionRow",
+                "label": "校园班车",
+                "subtitle": "时刻 · 站点 · 线路",
+                "icon": "directionsBus",
+                "action": "openBus",
+                "trailingIcon": "chevronRight"
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "教务相关入口需连接校园网或 aTrust",
+            "style": "caption"
+          }
+        ],
+        "gap": 14
+      },
+      "background": "warm",
+      "routes": {
+        "openCalendar": "calendar",
+        "openOldJw": "oldJw",
+        "openLabJw": "labJw",
+        "openHall": "hall",
+        "openInnovation": "innovation",
+        "openBus": "bus",
+        "openSelection": "selection"
+      }
+    },
+    "calendar": {
+      "title": "完整校历",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "metric",
+                "label": "日程",
+                "value": {
+                  "field": "calendarEventCount"
+                },
+                "tone": "surface",
+                "caption": "来自本地日程"
+              }
+            ]
+          },
+          {
+            "type": "collection",
+            "id": "calendarEventsList",
+            "bind": "calendarEvents",
+            "titleField": "title",
+            "searchHint": "搜索日程",
+            "emptyText": "暂无日程",
+            "sorts": [
+              {
+                "label": "开始时间",
+                "field": "startAt"
+              }
+            ],
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 12,
+              "gap": 8,
+              "children": [
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "title"
+                      },
+                      "style": "subtitle"
+                    },
+                    {
+                      "type": "badge",
+                      "label": "日程",
+                      "tone": "warm"
+                    }
+                  ],
+                  "alignment": "center"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "location"
+                  },
+                  "style": "body"
+                },
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "startAt"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "note"
+                      },
+                      "style": "caption"
+                    }
+                  ],
+                  "gap": 8
+                }
+              ]
+            }
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "hall": {
+      "title": "一站式大厅",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "一站式大厅",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "校园服务聚合入口",
+                "style": "caption"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "innovation": {
+      "title": "创新实践班",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "创新实践班",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "2026 年 · 25 个班",
+                "style": "caption"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "bus": {
+      "title": "校园班车",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "校园班车",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "时刻 · 站点 · 线路",
+                "style": "caption"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "oldJw": {
+      "title": "老教务",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "老教务",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "成绩 · 考试 · 课表",
+                "style": "caption"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "labJw": {
+      "title": "实验教务",
+      "actions": {},
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "实验教务",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "实验安排 · 选课",
+                "style": "caption"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "规划中",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "credit": {
+      "title": "学分进度",
+      "actions": {},
+      "routes": {
+        "back": "academics"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "学业进度",
+                "style": "subtitle"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "计划课程",
+                    "value": {
+                      "field": "planTotalCourses"
+                    },
+                    "tone": "surface"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "已通过",
+                    "value": {
+                      "field": "planPassedCourses"
+                    },
+                    "tone": "surface"
+                  }
+                ],
+                "gap": 10
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "未修",
+                    "value": {
+                      "field": "planNotStartedCourses"
+                    },
+                    "tone": "surface"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "在读",
+                    "value": {
+                      "field": "planInProgressCourses"
+                    },
+                    "tone": "surface"
+                  }
+                ],
+                "gap": 10
+              },
+              {
+                "type": "styledText",
+                "value": {
+                  "field": "planSummary"
+                },
+                "style": "body"
+              },
+              {
+                "type": "styledText",
+                "value": "学业情况页 GPA：{{gpaPage}}",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "学分进度",
+                "style": "subtitle"
+              },
+              {
+                "type": "progress",
+                "value": {
+                  "field": "creditRate"
+                },
+                "label": "已修学分",
+                "trailing": {
+                  "field": "creditProgressText"
+                },
+                "tone": "accent"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "已获学分",
+                    "value": {
+                      "field": "earnedCredit"
+                    },
+                    "tone": "surface"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "平均学分绩点",
+                    "value": {
+                      "field": "gpa"
+                    },
+                    "tone": "surface",
+                    "caption": "满分 5.0"
+                  }
+                ],
+                "gap": 10
+              },
+              {
+                "type": "styledText",
+                "value": "分母取本地计划学分，缺失时只显示已获学分",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "collapsible",
+            "title": "培养方案（PDF）",
+            "subtitle": "来自学生信息页",
+            "initiallyExpanded": false,
+            "children": [
+              {
+                "type": "styledText",
+                "value": {
+                  "field": "planPdfText"
+                },
+                "style": "caption"
+              }
+            ]
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "auth": {
+      "title": "登录与同步",
+      "actions": {
+        "loginAndTimetable": "loginAndTimetable",
+        "smsSendCode": "smsSendCode",
+        "smsLogin": "smsLogin"
+      },
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "styledText",
+                "value": "统一身份认证",
+                "style": "subtitle"
+              },
+              {
+                "type": "styledText",
+                "value": "学校所有教务系统共用这个身份。验证一次手机号，全部系统都能同步。",
+                "style": "caption"
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "需校园网 / aTrust",
+                    "tone": "warning"
+                  }
+                ],
+                "flex": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "gap": 10,
+            "children": [
+              {
+                "type": "row",
+                "gap": 10,
+                "flex": [
+                  1,
+                  1
+                ],
+                "children": [
+                  {
+                    "type": "button",
+                    "label": "获取动态码",
+                    "action": "smsSendCode",
+                    "tone": "surface",
+                    "height": 38,
+                    "enabled": true
+                  },
+                  {
+                    "type": "button",
+                    "label": "登录",
+                    "action": "smsLogin",
+                    "tone": "accent",
+                    "height": 38,
+                    "enabled": true
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "label": "同步成绩与课表",
+                "action": "loginAndTimetable",
+                "tone": "surface",
+                "height": 40,
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": {
+              "field": "smsSendMessage"
+            },
+            "style": "caption"
+          },
+          {
+            "type": "styledText",
+            "value": {
+              "field": "loginResultText"
+            },
+            "style": "caption"
+          },
+          {
+            "type": "styledText",
+            "value": "抓取结果",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
+          },
+          {
+            "type": "collection",
+            "id": "fetchedCourses",
+            "bind": "courses",
+            "titleField": "name",
+            "searchHint": "搜索抓取课程",
+            "emptyText": "尚未抓取到课程",
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 12,
+              "gap": 8,
+              "children": [
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "name"
+                  },
+                  "style": "subtitle"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "teacher"
+                  },
+                  "style": "caption"
+                }
+              ]
+            }
+          },
+          {
+            "type": "collection",
+            "id": "fetchedSessions",
+            "bind": "sessions",
+            "titleField": "courseId",
+            "searchHint": "搜索抓取时段",
+            "emptyText": "尚未抓取到时段",
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 12,
+              "gap": 8,
+              "children": [
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "courseId"
+                  },
+                  "style": "subtitle"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "location"
+                  },
+                  "style": "caption"
+                }
+              ]
+            }
+          }
+        ],
+        "gap": 14
+      }
+    },
+    "selection": {
+      "title": "选课与志愿",
+      "actions": {
+        "syncSelection": "loadSelection"
+      },
+      "routes": {
+        "back": "hub"
+      },
+      "background": "warm",
+      "root": {
+        "type": "column",
+        "children": [
+          {
+            "type": "panel",
+            "tone": "surface",
+            "padding": 14,
+            "gap": 10,
+            "children": [
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "metric",
+                    "label": "课程池条目",
+                    "value": {
+                      "field": "selectionPoolCount"
+                    },
+                    "tone": "surface"
+                  },
+                  {
+                    "type": "metric",
+                    "label": "已选 / 志愿",
+                    "value": {
+                      "field": "selectionEntryCount"
+                    },
+                    "tone": "surface"
+                  }
+                ],
+                "gap": 10
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "badge",
+                    "label": "志愿制",
+                    "tone": "accent"
+                  },
+                  {
+                    "type": "badge",
+                    "label": "需校园网 / aTrust",
+                    "tone": "warning"
+                  }
+                ],
+                "gap": 8
+              },
+              {
+                "type": "styledText",
+                "value": "必修与限选由计划预置，素质选修与体育按志愿填报。",
+                "style": "caption"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "gap": 0,
+            "mainAxisAlignment": "end",
+            "flex": [
+              0
+            ],
+            "children": [
+              {
+                "type": "button",
+                "label": "同步选课与志愿",
+                "action": "syncSelection",
+                "tone": "surface",
+                "height": 38,
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "type": "segmented",
+            "id": "selCategory",
+            "options": [
+              "主修（必修）",
+              "主修专业（限选）",
+              "素质选修课",
+              "体育项目"
+            ],
+            "selected": 0
+          },
+          {
+            "type": "when",
+            "segment": "selCategory",
+            "equals": 0,
+            "children": [
+              {
+                "type": "collection",
+                "id": "selPoolList01",
+                "bind": "selectionPools01",
+                "titleField": "courseName",
+                "searchHint": "搜索课程 / 教学班 / 课程组",
+                "searchFields": [
+                  "courseName",
+                  "className",
+                  "groupName",
+                  "courseCode"
+                ],
+                "emptyText": "暂无课程池数据",
+                "sorts": [
+                  {
+                    "label": "已选人数",
+                    "field": "taken",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "学分",
+                    "field": "credit",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "课程名",
+                    "field": "courseName"
+                  }
+                ],
+                "item": {
+                  "type": "panel",
+                  "tone": "surface",
+                  "padding": 12,
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseName"
+                          },
+                          "style": "subtitle"
+                        },
+                        {
+                          "type": "badge",
+                          "label": {
+                            "field": "className"
+                          },
+                          "tone": "accent"
+                        }
+                      ],
+                      "alignment": "center"
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseCode"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "creditText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "takenText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "groupName"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "hoursText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "when",
+            "segment": "selCategory",
+            "equals": 1,
+            "children": [
+              {
+                "type": "collection",
+                "id": "selPoolList91",
+                "bind": "selectionPools91",
+                "titleField": "courseName",
+                "searchHint": "搜索课程 / 教学班 / 课程组",
+                "searchFields": [
+                  "courseName",
+                  "className",
+                  "groupName",
+                  "courseCode"
+                ],
+                "emptyText": "暂无课程池数据",
+                "sorts": [
+                  {
+                    "label": "已选人数",
+                    "field": "taken",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "学分",
+                    "field": "credit",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "课程名",
+                    "field": "courseName"
+                  }
+                ],
+                "item": {
+                  "type": "panel",
+                  "tone": "surface",
+                  "padding": 12,
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseName"
+                          },
+                          "style": "subtitle"
+                        },
+                        {
+                          "type": "badge",
+                          "label": {
+                            "field": "className"
+                          },
+                          "tone": "accent"
+                        }
+                      ],
+                      "alignment": "center"
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseCode"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "creditText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "takenText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "groupName"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "hoursText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "when",
+            "segment": "selCategory",
+            "equals": 2,
+            "children": [
+              {
+                "type": "collection",
+                "id": "selPoolList10",
+                "bind": "selectionPools10",
+                "titleField": "courseName",
+                "searchHint": "搜索课程 / 教学班 / 课程组",
+                "searchFields": [
+                  "courseName",
+                  "className",
+                  "groupName",
+                  "courseCode"
+                ],
+                "emptyText": "暂无课程池数据",
+                "sorts": [
+                  {
+                    "label": "已选人数",
+                    "field": "taken",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "学分",
+                    "field": "credit",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "课程名",
+                    "field": "courseName"
+                  }
+                ],
+                "item": {
+                  "type": "panel",
+                  "tone": "surface",
+                  "padding": 12,
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseName"
+                          },
+                          "style": "subtitle"
+                        },
+                        {
+                          "type": "badge",
+                          "label": {
+                            "field": "className"
+                          },
+                          "tone": "accent"
+                        }
+                      ],
+                      "alignment": "center"
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseCode"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "creditText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "takenText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "groupName"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "hoursText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "when",
+            "segment": "selCategory",
+            "equals": 3,
+            "children": [
+              {
+                "type": "collection",
+                "id": "selPoolList05",
+                "bind": "selectionPools05",
+                "titleField": "courseName",
+                "searchHint": "搜索课程 / 教学班 / 课程组",
+                "searchFields": [
+                  "courseName",
+                  "className",
+                  "groupName",
+                  "courseCode"
+                ],
+                "emptyText": "暂无课程池数据",
+                "sorts": [
+                  {
+                    "label": "已选人数",
+                    "field": "taken",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "学分",
+                    "field": "credit",
+                    "numeric": true,
+                    "descending": true
+                  },
+                  {
+                    "label": "课程名",
+                    "field": "courseName"
+                  }
+                ],
+                "item": {
+                  "type": "panel",
+                  "tone": "surface",
+                  "padding": 12,
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseName"
+                          },
+                          "style": "subtitle"
+                        },
+                        {
+                          "type": "badge",
+                          "label": {
+                            "field": "className"
+                          },
+                          "tone": "accent"
+                        }
+                      ],
+                      "alignment": "center"
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "courseCode"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "creditText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "takenText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "groupName"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "hoursText"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "detailState"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "teacher"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "location"
+                          },
+                          "style": "caption"
+                        },
+                        {
+                          "type": "styledText",
+                          "value": {
+                            "field": "capacityText"
+                          },
+                          "style": "caption"
+                        }
+                      ],
+                      "gap": 8
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "classTime"
+                      },
+                      "style": "caption"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "styledText",
+            "value": "已选与志愿",
+            "style": "subtitle",
+            "fontSize": 13.5,
+            "color": "neutral"
+          },
+          {
+            "type": "collection",
+            "id": "selChosen",
+            "bind": "selectionEntries",
+            "titleField": "courseName",
+            "searchHint": "搜索已选课程 / 教学班 / 教师",
+            "searchFields": [
+              "courseName",
+              "className",
+              "teacher",
+              "classTime"
+            ],
+            "emptyText": "暂无已选或志愿记录",
+            "sorts": [
+              {
+                "label": "类别",
+                "field": "category"
+              },
+              {
+                "label": "志愿",
+                "field": "volunteer",
+                "numeric": true
+              },
+              {
+                "label": "课程名",
+                "field": "courseName"
+              }
+            ],
+            "item": {
+              "type": "panel",
+              "tone": "surface",
+              "padding": 12,
+              "gap": 8,
+              "children": [
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "courseName"
+                      },
+                      "style": "subtitle"
+                    },
+                    {
+                      "type": "badge",
+                      "label": {
+                        "field": "statusText"
+                      },
+                      "tone": "success"
+                    }
+                  ],
+                  "alignment": "center"
+                },
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "badge",
+                      "label": {
+                        "field": "category"
+                      },
+                      "tone": "accent"
+                    },
+                    {
+                      "type": "badge",
+                      "label": {
+                        "field": "volunteerText"
+                      },
+                      "tone": "warm"
+                    }
+                  ],
+                  "gap": 8
+                },
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "className"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "teacher"
+                      },
+                      "style": "caption"
+                    }
+                  ],
+                  "gap": 8
+                },
+                {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "adjustText"
+                      },
+                      "style": "caption"
+                    },
+                    {
+                      "type": "styledText",
+                      "value": {
+                        "field": "seatText"
+                      },
+                      "style": "caption"
+                    }
+                  ],
+                  "gap": 8
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "classTime"
+                  },
+                  "style": "caption"
+                },
+                {
+                  "type": "styledText",
+                  "value": {
+                    "field": "location"
+                  },
+                  "style": "caption"
+                }
+              ]
+            }
+          }
+        ],
+        "gap": 14
+      }
+    }
+  }
+}
