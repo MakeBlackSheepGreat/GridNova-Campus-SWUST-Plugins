@@ -14,9 +14,10 @@ import 'dart:typed_data';
 import 'package:gridnova_campus/plugins/runtime/declarative_flow.dart';
 import 'package:gridnova_campus/plugins/runtime/external_plugin.dart';
 import 'package:gridnova_campus/plugins/runtime/host_broker.dart';
-import 'package:gridnova_campus/plugins/runtime/plugin_manifest.dart';
+import 'package:gridnova_campus/plugins/contracts/plugin_manifest.dart';
 import 'package:gridnova_campus/plugins/runtime/plugin_storage.dart';
 import 'package:gridnova_campus/plugins/sdk/plugin_package.dart';
+import 'package:gridnova_campus/plugins/runtime/plugin_package_bridge.dart';
 
 const String _pluginId = 'cn.swust.campus-v2';
 const String _baseDir =

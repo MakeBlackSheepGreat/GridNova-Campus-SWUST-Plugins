@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:gridnova_campus/plugins/runtime/declarative_views.dart';
 import 'package:gridnova_campus/plugins/sdk/plugin_package.dart';
+import 'package:gridnova_campus/plugins/runtime/plugin_package_bridge.dart';
 
 Future<void> main(List<String> args) async {
   if (args.length != 1) {

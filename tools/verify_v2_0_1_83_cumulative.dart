@@ -13,10 +13,11 @@ import 'dart:io';
 import 'package:gridnova_campus/plugins/runtime/declarative_flow.dart';
 import 'package:gridnova_campus/plugins/runtime/external_plugin.dart';
 import 'package:gridnova_campus/plugins/runtime/host_broker.dart';
-import 'package:gridnova_campus/plugins/runtime/host_version.dart';
-import 'package:gridnova_campus/plugins/runtime/plugin_manifest.dart';
+import 'package:gridnova_campus/plugins/contracts/host_version.dart';
+import 'package:gridnova_campus/plugins/contracts/plugin_manifest.dart';
 import 'package:gridnova_campus/plugins/runtime/plugin_storage.dart';
 import 'package:gridnova_campus/plugins/sdk/plugin_package.dart';
+import 'package:gridnova_campus/plugins/runtime/plugin_package_bridge.dart';
 
 const String _phoneMessage = '手机号格式不正确';
 const String _codeMessage = '请输入短信动态码';

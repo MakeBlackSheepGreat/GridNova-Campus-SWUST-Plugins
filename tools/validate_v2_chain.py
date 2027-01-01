@@ -34,7 +34,7 @@ TOOLS = ROOT / "tools"
 PLUGINS_V2 = ROOT / "plugins-v2"
 CHAIN_ID = "cn.swust.campus-v2"
 VERSIONS = PLUGINS_V2 / CHAIN_ID
-DEFAULT_HOST_FILE = ROOT.parent.parent / "lib" / "plugins" / "runtime" / "host_version.dart"
+DEFAULT_HOST_FILE = ROOT.parent.parent / "lib" / "plugins" / "contracts" / "host_version.dart"
 
 SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 MANIFEST_KEYS = {
@@ -826,7 +826,10 @@ def main() -> int:
 
     host = host_protocol_version(pathlib.Path(args.host_file), report)
     host_semver = parse_semver(host) if host else None
-    runtime_dir = pathlib.Path(args.host_file).parent
+    # host_file 指到 lib/plugins/contracts/host_version.dart，而 flow/views 运行时在
+    # lib/plugins/runtime/ 下：两者必须解耦，否则 op 白名单与节点类型两道门会退化成
+    # 「找不到 → 跳过」，只剩最弱的协议门在生效（且只打 NOTE 不报错）。
+    runtime_dir = pathlib.Path(args.host_file).parent.parent / "runtime"
     operations = host_flow_operations(runtime_dir / "declarative_flow.dart", report)
     node_types = host_view_types(runtime_dir / "declarative_views_v2.dart", report)
     for version in versions:

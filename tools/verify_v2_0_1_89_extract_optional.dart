@@ -14,10 +14,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gridnova_campus/plugins/runtime/declarative_flow.dart';
 import 'package:gridnova_campus/plugins/runtime/host_broker.dart';
-import 'package:gridnova_campus/plugins/runtime/host_version.dart';
-import 'package:gridnova_campus/plugins/runtime/plugin_manifest.dart';
+import 'package:gridnova_campus/plugins/contracts/host_version.dart';
+import 'package:gridnova_campus/plugins/contracts/plugin_manifest.dart';
 import 'package:gridnova_campus/plugins/runtime/plugin_storage.dart';
 import 'package:gridnova_campus/plugins/sdk/plugin_package.dart';
+import 'package:gridnova_campus/plugins/runtime/plugin_package_bridge.dart';
 
 const String _pluginId = 'cn.swust.campus-v2';
 const String _targetDir =

@@ -18,10 +18,11 @@ import 'package:gridnova_campus/plugins/runtime/declarative_page.dart';
 import 'package:gridnova_campus/plugins/runtime/declarative_views.dart';
 import 'package:gridnova_campus/plugins/runtime/external_plugin.dart';
 import 'package:gridnova_campus/plugins/runtime/host_broker.dart';
-import 'package:gridnova_campus/plugins/runtime/host_version.dart';
-import 'package:gridnova_campus/plugins/runtime/plugin_manifest.dart';
+import 'package:gridnova_campus/plugins/contracts/host_version.dart';
+import 'package:gridnova_campus/plugins/contracts/plugin_manifest.dart';
 import 'package:gridnova_campus/plugins/runtime/plugin_storage.dart';
 import 'package:gridnova_campus/plugins/sdk/plugin_package.dart';
+import 'package:gridnova_campus/plugins/runtime/plugin_package_bridge.dart';
 
 const String _targetDir =
     'third_party/swust_plugins_repo/plugins-v2/cn.swust.campus-v2/0.1.91';
