@@ -53,6 +53,9 @@ MANIFEST_KEYS = {
     "contributes",
     "features",
 }
+# 宿主 PluginManifest 自 0.3.x 起支持 requestBudget（1..200，缺省 16），
+# 这里随宿主实现补齐；spec/schemas/plugin_manifest.schema.json 同步。
+MANIFEST_KEYS.add("requestBudget")
 NETWORK_CAPS = {"network.request", "browser.session"}
 ENTRY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*\.json$")
 
@@ -797,6 +800,13 @@ def main() -> int:
     parser.add_argument("--allow-regression", action="store_true", help="分支回退只报告不失败")
     parser.add_argument("--no-git", action="store_true", help="跳过历史版本目录冻结检查")
     parser.add_argument("--host-file", default=str(DEFAULT_HOST_FILE), help="宿主协议版本文件")
+    parser.add_argument(
+        "--verifiers-from",
+        dest="verifiers_from",
+        default="0.5.0",
+        help=("验证器覆盖起点（含）：早期版本在发布时已各自验收，历史目录不再为"
+              "每个版本补验证器，缺验证器只在该起点之后算错误"),
+    )
     args = parser.parse_args()
 
     if not VERSIONS.is_dir():
@@ -888,7 +898,14 @@ def main() -> int:
 
     report.current_version = None
     check_chain_regressions(versions, scripts, report)
-    check_verifiers(versions, report, toolchain_start)
+    verifiers_cutoff = semver_key(args.verifiers_from) if args.verifiers_from else None
+    check_verifiers(
+        versions,
+        report,
+        verifiers_cutoff
+        if toolchain_start is None
+        else max(toolchain_start, verifiers_cutoff or (0, 0, 0)),
+    )
     check_verifier_modes(versions, report, toolchain_start)
     check_repo_hygiene(report)
     if not args.no_git:
