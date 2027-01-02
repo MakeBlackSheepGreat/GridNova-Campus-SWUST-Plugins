@@ -23,18 +23,18 @@
       "name": "西南科技大学校本助手 v2",
       "summary": "声明式 v2 校本插件：成绩与考试、学分与培养方案、校历、综合页与创新实践班，新教务/实验教务/老教务分源同步，全量按数据项独立写回。",
       "description": "完全由声明式 flow v2 + 视图 v2 实现的校本助手：包含成绩、考试、学分、培养方案、校历、综合页、创新实践班与登录同步页；新教务、实验教务（AEXP）、老教务（matrix）三源独立同步，全量同步按数据项（课表/考试/成绩/培养方案/学籍）分别校验写回，单项失败保留原有数据。仅使用网络与会话能力，运行期在宿主内处理账号与 Cookie。",
-      "version": "0.5.23",
+      "version": "0.5.24",
       "license": "MIT",
       "functionType": "page",
       "category": "campus",
       "status": "signed",
       "sizeBytes": 835451,
-      "sha256": "73fb3a5446d9c9d14cfbcc43440be3e0c3e513c78ac36e95d25a8a7240cb6e59",
+      "sha256": "81810d781a1c54ea3864c7f4f68bd2642d57d69064e6398c0462f557f021a145",
       "paths": {
-        "readme": "plugins-v2/cn.swust.campus-v2/0.5.23/README.md",
-        "artifact": "plugins-v2/cn.swust.campus-v2/0.5.23/plugin.gnplugin",
-        "signature": "plugins-v2/cn.swust.campus-v2/0.5.23/plugin.sig.json",
-        "publisher": "plugins-v2/cn.swust.campus-v2/0.5.23/publisher.json"
+        "readme": "plugins-v2/cn.swust.campus-v2/0.5.24/README.md",
+        "artifact": "plugins-v2/cn.swust.campus-v2/0.5.24/plugin.gnplugin",
+        "signature": "plugins-v2/cn.swust.campus-v2/0.5.24/plugin.sig.json",
+        "publisher": "plugins-v2/cn.swust.campus-v2/0.5.24/publisher.json"
       },
       "publisherKeyId": "ed25519:c152c23e418c28d8",
       "features": [
