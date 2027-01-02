@@ -3,7 +3,7 @@
   "id": "cn.swust.plugins",
   "name": "西南科技大学校本插件市场",
   "description": "存放西南科技大学校本功能相关插件，提供规范元数据、签名制品与应用安装索引。",
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2027-01-02",
   "repositories": [
     {
       "provider": "atomgit",
@@ -23,24 +23,23 @@
       "name": "西南科技大学校本助手 v2",
       "summary": "声明式 v2 校本插件：成绩与考试、学分与培养方案、校历、综合页与创新实践班，新教务/实验教务/老教务分源同步，全量按数据项独立写回。",
       "description": "完全由声明式 flow v2 + 视图 v2 实现的校本助手：包含成绩、考试、学分、培养方案、校历、综合页、创新实践班与登录同步页；新教务、实验教务（AEXP）、老教务（matrix）三源独立同步，全量同步按数据项（课表/考试/成绩/培养方案/学籍）分别校验写回，单项失败保留原有数据。仅使用网络与会话能力，运行期在宿主内处理账号与 Cookie。",
-      "version": "0.1.95",
+      "version": "0.5.21",
       "license": "MIT",
       "functionType": "page",
       "category": "campus",
       "status": "signed",
-      "sizeBytes": 793355,
-      "sha256": "506d1c73f2fab65af83e01f6f8ccf3775cae3d63e09c74fc5d590d4da984d55d",
+      "sizeBytes": 835583,
+      "sha256": "3a0f1f4d02d5a76823e20d5f6e4f335179e2d701d33da1a7e96b26800a4bb82c",
       "paths": {
-        "readme": "plugins-v2/cn.swust.campus-v2/0.1.95/README.md",
-        "artifact": "plugins-v2/cn.swust.campus-v2/0.1.95/plugin.gnplugin",
-        "signature": "plugins-v2/cn.swust.campus-v2/0.1.95/plugin.sig.json",
-        "publisher": "plugins-v2/cn.swust.campus-v2/0.1.95/publisher.json"
+        "readme": "plugins-v2/cn.swust.campus-v2/0.5.21/README.md",
+        "artifact": "plugins-v2/cn.swust.campus-v2/0.5.21/plugin.gnplugin",
+        "signature": "plugins-v2/cn.swust.campus-v2/0.5.21/plugin.sig.json",
+        "publisher": "plugins-v2/cn.swust.campus-v2/0.5.21/publisher.json"
       },
       "publisherKeyId": "ed25519:c152c23e418c28d8",
       "features": [
         "三源独立状态与进度持久化（state/progress/detail 各自记录）",
         "源卡短状态、色调、进度与结构化最近错误详情按源对齐，批次结果优先",
-        "最近同步详情按数据源列出短状态、色调与对应详情",
         "数据源页（三张真实可切换源卡/账号卡/重验退出/轻量全量按钮）",
         "新教务轻量/全量同步与全量学籍/培养方案写回（空结果保留旧值）",
         "实验教务 AEXP 当前学期有界分页同步与老教务 matrix 成绩考试同步",
@@ -57,7 +56,8 @@
         "培养方案按学期分组、学位课单列与总学分统计",
         "未登录不沿用缓存学籍；退出与新登录清理 plan_major/plan_grade",
         "培养方案空态判定与成绩分析对比口径",
-        "按数据项独立写回与批次明细；成绩保留重修记录并防单页截断"
+        "综合页补回特色培养 / 校园与生活两行与校园班车 / 校园电话 / 校园服务三块内容",
+        "学分页分组默认展开（expandAll，协议 1.41.0）"
       ],
       "permissions": [
         {
@@ -140,7 +140,7 @@
         "experiment",
         "beta"
       ],
-      "hostRange": ">=1.31.0 <2.0.0",
+      "hostRange": ">=1.41.0 <2.0.0",
       "supportedAppVersions": ">=5.2.0-pre.9 <6.0.0",
       "channel": "beta"
     }
